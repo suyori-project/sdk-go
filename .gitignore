@@ -1,0 +1,15 @@
+# Binaries and test outputs
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.txt
+coverage.html
+
+# Workspace / editor files
+go.work
+go.work.sum
+.DS_Store

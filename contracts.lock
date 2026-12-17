@@ -1,0 +1,3 @@
+repository = "https://github.com/suyori-project/contracts"
+commit = "c6a64cdd790f7c9c3546236977e0aa48209e7dab"
+contract_version = "v1"
