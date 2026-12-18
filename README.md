@@ -1,5 +1,7 @@
 # Suyori Go SDK
 
+> **Status:** Pre-alpha SDK (`0.x`, contracts unfrozen) — paused pending Milestone 1. Generated ConnectRPC/Protobuf bindings and unit tests exist; streaming auth error propagation, category-level conformance probes, and live cross-SDK/core integration tests are tracked for post-Milestone 1. See [issue #1](https://github.com/suyori-project/sdk-go/issues/1) and the [Suyori Roadmap](https://github.com/orgs/suyori-project/projects/1).
+
 Official Go bindings, plugin runtime helpers, conformance harness, and API client facades for [Suyori](https://github.com/suyori-project), dual-licensed under `MIT OR Apache-2.0`.
 
 ## Installation
