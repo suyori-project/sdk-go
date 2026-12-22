@@ -248,22 +248,25 @@ func (x *TrackerAuthContext) GetExpiresAt() *timestamppb.Timestamp {
 }
 
 type RemoteLibraryEntry struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	ExternalId      *v1.ExternalId         `protobuf:"bytes,1,opt,name=external_id,json=externalId,proto3" json:"external_id,omitempty"`
-	Status          v1.WatchStatus         `protobuf:"varint,2,opt,name=status,proto3,enum=suyori.common.v1.WatchStatus" json:"status,omitempty"`
-	ProgressCount   uint32                 `protobuf:"varint,3,opt,name=progress_count,json=progressCount,proto3" json:"progress_count,omitempty"`
-	WatchedEpisodes []*v1.EpisodeRef       `protobuf:"bytes,4,rep,name=watched_episodes,json=watchedEpisodes,proto3" json:"watched_episodes,omitempty"`
-	RewatchCount    uint32                 `protobuf:"varint,5,opt,name=rewatch_count,json=rewatchCount,proto3" json:"rewatch_count,omitempty"`
-	ScoreNormalized *uint32                `protobuf:"varint,6,opt,name=score_normalized,json=scoreNormalized,proto3,oneof" json:"score_normalized,omitempty"`
-	StartedAt       *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=started_at,json=startedAt,proto3,oneof" json:"started_at,omitempty"`
-	CompletedAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=completed_at,json=completedAt,proto3,oneof" json:"completed_at,omitempty"`
-	UpdatedAt       *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=updated_at,json=updatedAt,proto3,oneof" json:"updated_at,omitempty"`
-	Notes           string                 `protobuf:"bytes,10,opt,name=notes,proto3" json:"notes,omitempty"`
-	IsPrivate       bool                   `protobuf:"varint,11,opt,name=is_private,json=isPrivate,proto3" json:"is_private,omitempty"`
-	CustomLists     []string               `protobuf:"bytes,12,rep,name=custom_lists,json=customLists,proto3" json:"custom_lists,omitempty"`
-	RemoteEntryId   string                 `protobuf:"bytes,13,opt,name=remote_entry_id,json=remoteEntryId,proto3" json:"remote_entry_id,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	ExternalId       *v1.ExternalId         `protobuf:"bytes,1,opt,name=external_id,json=externalId,proto3" json:"external_id,omitempty"`
+	Status           v1.WatchStatus         `protobuf:"varint,2,opt,name=status,proto3,enum=suyori.common.v1.WatchStatus" json:"status,omitempty"`
+	ProgressCount    uint32                 `protobuf:"varint,3,opt,name=progress_count,json=progressCount,proto3" json:"progress_count,omitempty"`
+	WatchedEpisodes  []*v1.EpisodeRef       `protobuf:"bytes,4,rep,name=watched_episodes,json=watchedEpisodes,proto3" json:"watched_episodes,omitempty"`
+	RewatchCount     uint32                 `protobuf:"varint,5,opt,name=rewatch_count,json=rewatchCount,proto3" json:"rewatch_count,omitempty"`
+	ScoreNormalized  *uint32                `protobuf:"varint,6,opt,name=score_normalized,json=scoreNormalized,proto3,oneof" json:"score_normalized,omitempty"`
+	StartedAt        *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=started_at,json=startedAt,proto3,oneof" json:"started_at,omitempty"`
+	CompletedAt      *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=completed_at,json=completedAt,proto3,oneof" json:"completed_at,omitempty"`
+	UpdatedAt        *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=updated_at,json=updatedAt,proto3,oneof" json:"updated_at,omitempty"`
+	Notes            string                 `protobuf:"bytes,10,opt,name=notes,proto3" json:"notes,omitempty"`
+	IsPrivate        bool                   `protobuf:"varint,11,opt,name=is_private,json=isPrivate,proto3" json:"is_private,omitempty"`
+	CustomLists      []string               `protobuf:"bytes,12,rep,name=custom_lists,json=customLists,proto3" json:"custom_lists,omitempty"`
+	RemoteEntryId    string                 `protobuf:"bytes,13,opt,name=remote_entry_id,json=remoteEntryId,proto3" json:"remote_entry_id,omitempty"`
+	ClearScore       bool                   `protobuf:"varint,14,opt,name=clear_score,json=clearScore,proto3" json:"clear_score,omitempty"`
+	ClearNotes       bool                   `protobuf:"varint,15,opt,name=clear_notes,json=clearNotes,proto3" json:"clear_notes,omitempty"`
+	ClearCustomLists bool                   `protobuf:"varint,16,opt,name=clear_custom_lists,json=clearCustomLists,proto3" json:"clear_custom_lists,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *RemoteLibraryEntry) Reset() {
@@ -385,6 +388,27 @@ func (x *RemoteLibraryEntry) GetRemoteEntryId() string {
 		return x.RemoteEntryId
 	}
 	return ""
+}
+
+func (x *RemoteLibraryEntry) GetClearScore() bool {
+	if x != nil {
+		return x.ClearScore
+	}
+	return false
+}
+
+func (x *RemoteLibraryEntry) GetClearNotes() bool {
+	if x != nil {
+		return x.ClearNotes
+	}
+	return false
+}
+
+func (x *RemoteLibraryEntry) GetClearCustomLists() bool {
+	if x != nil {
+		return x.ClearCustomLists
+	}
+	return false
 }
 
 type GetLibraryCapabilitiesRequest struct {
@@ -696,6 +720,7 @@ type ListRemoteDeltaRequest struct {
 	Auth          *TrackerAuthContext    `protobuf:"bytes,1,opt,name=auth,proto3" json:"auth,omitempty"`
 	Domain        v1.MediaDomain         `protobuf:"varint,2,opt,name=domain,proto3,enum=suyori.common.v1.MediaDomain" json:"domain,omitempty"`
 	SinceCursor   string                 `protobuf:"bytes,3,opt,name=since_cursor,json=sinceCursor,proto3" json:"since_cursor,omitempty"`
+	PageToken     string                 `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -751,13 +776,24 @@ func (x *ListRemoteDeltaRequest) GetSinceCursor() string {
 	return ""
 }
 
+func (x *ListRemoteDeltaRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
 type ListRemoteDeltaResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Upserted      []*RemoteLibraryEntry  `protobuf:"bytes,1,rep,name=upserted,proto3" json:"upserted,omitempty"`
-	Deleted       []*v1.ExternalId       `protobuf:"bytes,2,rep,name=deleted,proto3" json:"deleted,omitempty"`
-	NextCursor    string                 `protobuf:"bytes,3,opt,name=next_cursor,json=nextCursor,proto3" json:"next_cursor,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	Upserted   []*RemoteLibraryEntry  `protobuf:"bytes,1,rep,name=upserted,proto3" json:"upserted,omitempty"`
+	Deleted    []*v1.ExternalId       `protobuf:"bytes,2,rep,name=deleted,proto3" json:"deleted,omitempty"`
+	NextCursor string                 `protobuf:"bytes,3,opt,name=next_cursor,json=nextCursor,proto3" json:"next_cursor,omitempty"`
+	// When true, `upserted` contains the provider's complete current snapshot for the domain
+	// so core computes remote deletions by diffing against the prior sync snapshot.
+	IsFullSnapshot bool   `protobuf:"varint,4,opt,name=is_full_snapshot,json=isFullSnapshot,proto3" json:"is_full_snapshot,omitempty"`
+	NextPageToken  string `protobuf:"bytes,5,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *ListRemoteDeltaResponse) Reset() {
@@ -807,6 +843,20 @@ func (x *ListRemoteDeltaResponse) GetDeleted() []*v1.ExternalId {
 func (x *ListRemoteDeltaResponse) GetNextCursor() string {
 	if x != nil {
 		return x.NextCursor
+	}
+	return ""
+}
+
+func (x *ListRemoteDeltaResponse) GetIsFullSnapshot() bool {
+	if x != nil {
+		return x.IsFullSnapshot
+	}
+	return false
+}
+
+func (x *ListRemoteDeltaResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
 	}
 	return ""
 }
@@ -1066,8 +1116,12 @@ func (x *StartTrackerOAuthRequest) GetState() string {
 type StartTrackerOAuthResponse struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	AuthorizationUrl string                 `protobuf:"bytes,1,opt,name=authorization_url,json=authorizationUrl,proto3" json:"authorization_url,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Private per-flow data such as a PKCE verifier. Core protects non-empty
+	// values with the pending state, scoped to the owner, profile, provider
+	// and redirect URI. Never return this field to a client or log it.
+	FlowContext   []byte `protobuf:"bytes,2,opt,name=flow_context,json=flowContext,proto3" json:"flow_context,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *StartTrackerOAuthResponse) Reset() {
@@ -1107,10 +1161,20 @@ func (x *StartTrackerOAuthResponse) GetAuthorizationUrl() string {
 	return ""
 }
 
+func (x *StartTrackerOAuthResponse) GetFlowContext() []byte {
+	if x != nil {
+		return x.FlowContext
+	}
+	return nil
+}
+
 type ExchangeTrackerOAuthRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
-	RedirectUri   string                 `protobuf:"bytes,2,opt,name=redirect_uri,json=redirectUri,proto3" json:"redirect_uri,omitempty"`
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Code        string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	RedirectUri string                 `protobuf:"bytes,2,opt,name=redirect_uri,json=redirectUri,proto3" json:"redirect_uri,omitempty"`
+	// Echo the original opaque bytes only after consuming the matching,
+	// unexpired state. Providers requiring a context reject an empty value.
+	FlowContext   []byte `protobuf:"bytes,3,opt,name=flow_context,json=flowContext,proto3" json:"flow_context,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1159,6 +1223,13 @@ func (x *ExchangeTrackerOAuthRequest) GetRedirectUri() string {
 	return ""
 }
 
+func (x *ExchangeTrackerOAuthRequest) GetFlowContext() []byte {
+	if x != nil {
+		return x.FlowContext
+	}
+	return nil
+}
+
 type ExchangeTrackerOAuthResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Auth          *TrackerAuthContext    `protobuf:"bytes,1,opt,name=auth,proto3" json:"auth,omitempty"`
@@ -1204,8 +1275,10 @@ func (x *ExchangeTrackerOAuthResponse) GetAuth() *TrackerAuthContext {
 }
 
 type RefreshTrackerOAuthRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	RefreshToken  string                 `protobuf:"bytes,1,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	RefreshToken string                 `protobuf:"bytes,1,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
+	// The original redirect URI for providers that require it on refresh.
+	RedirectUri   string `protobuf:"bytes,2,opt,name=redirect_uri,json=redirectUri,proto3" json:"redirect_uri,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1243,6 +1316,13 @@ func (*RefreshTrackerOAuthRequest) Descriptor() ([]byte, []int) {
 func (x *RefreshTrackerOAuthRequest) GetRefreshToken() string {
 	if x != nil {
 		return x.RefreshToken
+	}
+	return ""
+}
+
+func (x *RefreshTrackerOAuthRequest) GetRedirectUri() string {
+	if x != nil {
+		return x.RedirectUri
 	}
 	return ""
 }
@@ -1319,7 +1399,7 @@ const file_suyori_plugin_v1_library_proto_rawDesc = "" +
 	"\faccess_token\x18\x02 \x01(\tR\vaccessToken\x12#\n" +
 	"\rrefresh_token\x18\x03 \x01(\tR\frefreshToken\x129\n" +
 	"\n" +
-	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"\xd7\x05\n" +
+	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"\xc7\x06\n" +
 	"\x12RemoteLibraryEntry\x12=\n" +
 	"\vexternal_id\x18\x01 \x01(\v2\x1c.suyori.common.v1.ExternalIdR\n" +
 	"externalId\x125\n" +
@@ -1338,7 +1418,12 @@ const file_suyori_plugin_v1_library_proto_rawDesc = "" +
 	"\n" +
 	"is_private\x18\v \x01(\bR\tisPrivate\x12!\n" +
 	"\fcustom_lists\x18\f \x03(\tR\vcustomLists\x12&\n" +
-	"\x0fremote_entry_id\x18\r \x01(\tR\rremoteEntryIdB\x13\n" +
+	"\x0fremote_entry_id\x18\r \x01(\tR\rremoteEntryId\x12\x1f\n" +
+	"\vclear_score\x18\x0e \x01(\bR\n" +
+	"clearScore\x12\x1f\n" +
+	"\vclear_notes\x18\x0f \x01(\bR\n" +
+	"clearNotes\x12,\n" +
+	"\x12clear_custom_lists\x18\x10 \x01(\bR\x10clearCustomListsB\x13\n" +
 	"\x11_score_normalizedB\r\n" +
 	"\v_started_atB\x0f\n" +
 	"\r_completed_atB\r\n" +
@@ -1360,16 +1445,20 @@ const file_suyori_plugin_v1_library_proto_rawDesc = "" +
 	"\x19ListRemoteEntriesResponse\x12>\n" +
 	"\aentries\x18\x01 \x03(\v2$.suyori.plugin.v1.RemoteLibraryEntryR\aentries\x122\n" +
 	"\x04page\x18\x02 \x01(\v2\x1e.suyori.common.v1.PageResponseR\x04page\x12\x1c\n" +
-	"\twatermark\x18\x03 \x01(\tR\twatermark\"\xac\x01\n" +
+	"\twatermark\x18\x03 \x01(\tR\twatermark\"\xcb\x01\n" +
 	"\x16ListRemoteDeltaRequest\x128\n" +
 	"\x04auth\x18\x01 \x01(\v2$.suyori.plugin.v1.TrackerAuthContextR\x04auth\x125\n" +
 	"\x06domain\x18\x02 \x01(\x0e2\x1d.suyori.common.v1.MediaDomainR\x06domain\x12!\n" +
-	"\fsince_cursor\x18\x03 \x01(\tR\vsinceCursor\"\xb4\x01\n" +
+	"\fsince_cursor\x18\x03 \x01(\tR\vsinceCursor\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x04 \x01(\tR\tpageToken\"\x86\x02\n" +
 	"\x17ListRemoteDeltaResponse\x12@\n" +
 	"\bupserted\x18\x01 \x03(\v2$.suyori.plugin.v1.RemoteLibraryEntryR\bupserted\x126\n" +
 	"\adeleted\x18\x02 \x03(\v2\x1c.suyori.common.v1.ExternalIdR\adeleted\x12\x1f\n" +
 	"\vnext_cursor\x18\x03 \x01(\tR\n" +
-	"nextCursor\"\x96\x01\n" +
+	"nextCursor\x12(\n" +
+	"\x10is_full_snapshot\x18\x04 \x01(\bR\x0eisFullSnapshot\x12&\n" +
+	"\x0fnext_page_token\x18\x05 \x01(\tR\rnextPageToken\"\x96\x01\n" +
 	"\x1aUpsertRemoteEntriesRequest\x128\n" +
 	"\x04auth\x18\x01 \x01(\v2$.suyori.plugin.v1.TrackerAuthContextR\x04auth\x12>\n" +
 	"\aentries\x18\x02 \x03(\v2$.suyori.plugin.v1.RemoteLibraryEntryR\aentries\"\x89\x01\n" +
@@ -1383,16 +1472,19 @@ const file_suyori_plugin_v1_library_proto_rawDesc = "" +
 	"\x14deleted_external_ids\x18\x01 \x03(\tR\x12deletedExternalIds\"S\n" +
 	"\x18StartTrackerOAuthRequest\x12!\n" +
 	"\fredirect_uri\x18\x01 \x01(\tR\vredirectUri\x12\x14\n" +
-	"\x05state\x18\x02 \x01(\tR\x05state\"H\n" +
+	"\x05state\x18\x02 \x01(\tR\x05state\"k\n" +
 	"\x19StartTrackerOAuthResponse\x12+\n" +
-	"\x11authorization_url\x18\x01 \x01(\tR\x10authorizationUrl\"T\n" +
+	"\x11authorization_url\x18\x01 \x01(\tR\x10authorizationUrl\x12!\n" +
+	"\fflow_context\x18\x02 \x01(\fR\vflowContext\"w\n" +
 	"\x1bExchangeTrackerOAuthRequest\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\tR\x04code\x12!\n" +
-	"\fredirect_uri\x18\x02 \x01(\tR\vredirectUri\"X\n" +
+	"\fredirect_uri\x18\x02 \x01(\tR\vredirectUri\x12!\n" +
+	"\fflow_context\x18\x03 \x01(\fR\vflowContext\"X\n" +
 	"\x1cExchangeTrackerOAuthResponse\x128\n" +
-	"\x04auth\x18\x01 \x01(\v2$.suyori.plugin.v1.TrackerAuthContextR\x04auth\"A\n" +
+	"\x04auth\x18\x01 \x01(\v2$.suyori.plugin.v1.TrackerAuthContextR\x04auth\"d\n" +
 	"\x1aRefreshTrackerOAuthRequest\x12#\n" +
-	"\rrefresh_token\x18\x01 \x01(\tR\frefreshToken\"W\n" +
+	"\rrefresh_token\x18\x01 \x01(\tR\frefreshToken\x12!\n" +
+	"\fredirect_uri\x18\x02 \x01(\tR\vredirectUri\"W\n" +
 	"\x1bRefreshTrackerOAuthResponse\x128\n" +
 	"\x04auth\x18\x01 \x01(\v2$.suyori.plugin.v1.TrackerAuthContextR\x04auth2\xa1\b\n" +
 	"\x14LibraryPluginService\x12{\n" +

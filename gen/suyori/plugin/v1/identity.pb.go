@@ -285,6 +285,7 @@ type StartAuthorizationRequest struct {
 	CodeChallenge       string                 `protobuf:"bytes,3,opt,name=code_challenge,json=codeChallenge,proto3" json:"code_challenge,omitempty"`
 	CodeChallengeMethod string                 `protobuf:"bytes,4,opt,name=code_challenge_method,json=codeChallengeMethod,proto3" json:"code_challenge_method,omitempty"`
 	Scopes              []string               `protobuf:"bytes,5,rep,name=scopes,proto3" json:"scopes,omitempty"`
+	Nonce               string                 `protobuf:"bytes,6,opt,name=nonce,proto3" json:"nonce,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -354,6 +355,13 @@ func (x *StartAuthorizationRequest) GetScopes() []string {
 	return nil
 }
 
+func (x *StartAuthorizationRequest) GetNonce() string {
+	if x != nil {
+		return x.Nonce
+	}
+	return ""
+}
+
 type StartAuthorizationResponse struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	AuthorizationUrl string                 `protobuf:"bytes,1,opt,name=authorization_url,json=authorizationUrl,proto3" json:"authorization_url,omitempty"`
@@ -403,6 +411,7 @@ type CompleteAuthorizationRequest struct {
 	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
 	RedirectUri   string                 `protobuf:"bytes,2,opt,name=redirect_uri,json=redirectUri,proto3" json:"redirect_uri,omitempty"`
 	CodeVerifier  string                 `protobuf:"bytes,3,opt,name=code_verifier,json=codeVerifier,proto3" json:"code_verifier,omitempty"`
+	ExpectedNonce string                 `protobuf:"bytes,4,opt,name=expected_nonce,json=expectedNonce,proto3" json:"expected_nonce,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -454,6 +463,13 @@ func (x *CompleteAuthorizationRequest) GetRedirectUri() string {
 func (x *CompleteAuthorizationRequest) GetCodeVerifier() string {
 	if x != nil {
 		return x.CodeVerifier
+	}
+	return ""
+}
+
+func (x *CompleteAuthorizationRequest) GetExpectedNonce() string {
+	if x != nil {
+		return x.ExpectedNonce
 	}
 	return ""
 }
@@ -894,19 +910,132 @@ func (x *ValidateCredentialResponse) GetExpiresAt() *timestamppb.Timestamp {
 	return nil
 }
 
+type RefreshTokenRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RefreshToken  string                 `protobuf:"bytes,1,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RefreshTokenRequest) Reset() {
+	*x = RefreshTokenRequest{}
+	mi := &file_suyori_plugin_v1_identity_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RefreshTokenRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RefreshTokenRequest) ProtoMessage() {}
+
+func (x *RefreshTokenRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_suyori_plugin_v1_identity_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RefreshTokenRequest.ProtoReflect.Descriptor instead.
+func (*RefreshTokenRequest) Descriptor() ([]byte, []int) {
+	return file_suyori_plugin_v1_identity_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *RefreshTokenRequest) GetRefreshToken() string {
+	if x != nil {
+		return x.RefreshToken
+	}
+	return ""
+}
+
+type RefreshTokenResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Principal     *IdentityPrincipal     `protobuf:"bytes,1,opt,name=principal,proto3" json:"principal,omitempty"`
+	AccessToken   string                 `protobuf:"bytes,2,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
+	RefreshToken  string                 `protobuf:"bytes,3,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RefreshTokenResponse) Reset() {
+	*x = RefreshTokenResponse{}
+	mi := &file_suyori_plugin_v1_identity_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RefreshTokenResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RefreshTokenResponse) ProtoMessage() {}
+
+func (x *RefreshTokenResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_suyori_plugin_v1_identity_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RefreshTokenResponse.ProtoReflect.Descriptor instead.
+func (*RefreshTokenResponse) Descriptor() ([]byte, []int) {
+	return file_suyori_plugin_v1_identity_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *RefreshTokenResponse) GetPrincipal() *IdentityPrincipal {
+	if x != nil {
+		return x.Principal
+	}
+	return nil
+}
+
+func (x *RefreshTokenResponse) GetAccessToken() string {
+	if x != nil {
+		return x.AccessToken
+	}
+	return ""
+}
+
+func (x *RefreshTokenResponse) GetRefreshToken() string {
+	if x != nil {
+		return x.RefreshToken
+	}
+	return ""
+}
+
+func (x *RefreshTokenResponse) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
 type HandleScimRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Method        string                 `protobuf:"bytes,1,opt,name=method,proto3" json:"method,omitempty"`
 	Path          string                 `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`
 	Body          []byte                 `protobuf:"bytes,3,opt,name=body,proto3" json:"body,omitempty"`
 	Headers       map[string]string      `protobuf:"bytes,4,rep,name=headers,proto3" json:"headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	QueryString   string                 `protobuf:"bytes,5,opt,name=query_string,json=queryString,proto3" json:"query_string,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *HandleScimRequest) Reset() {
 	*x = HandleScimRequest{}
-	mi := &file_suyori_plugin_v1_identity_proto_msgTypes[14]
+	mi := &file_suyori_plugin_v1_identity_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -918,7 +1047,7 @@ func (x *HandleScimRequest) String() string {
 func (*HandleScimRequest) ProtoMessage() {}
 
 func (x *HandleScimRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_identity_proto_msgTypes[14]
+	mi := &file_suyori_plugin_v1_identity_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -931,7 +1060,7 @@ func (x *HandleScimRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HandleScimRequest.ProtoReflect.Descriptor instead.
 func (*HandleScimRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_identity_proto_rawDescGZIP(), []int{14}
+	return file_suyori_plugin_v1_identity_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *HandleScimRequest) GetMethod() string {
@@ -962,19 +1091,27 @@ func (x *HandleScimRequest) GetHeaders() map[string]string {
 	return nil
 }
 
+func (x *HandleScimRequest) GetQueryString() string {
+	if x != nil {
+		return x.QueryString
+	}
+	return ""
+}
+
 type HandleScimResponse struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	StatusCode          uint32                 `protobuf:"varint,1,opt,name=status_code,json=statusCode,proto3" json:"status_code,omitempty"`
 	Body                []byte                 `protobuf:"bytes,2,opt,name=body,proto3" json:"body,omitempty"`
 	UpsertedPrincipals  []*IdentityPrincipal   `protobuf:"bytes,3,rep,name=upserted_principals,json=upsertedPrincipals,proto3" json:"upserted_principals,omitempty"`
 	DeactivatedSubjects []string               `protobuf:"bytes,4,rep,name=deactivated_subjects,json=deactivatedSubjects,proto3" json:"deactivated_subjects,omitempty"`
+	Headers             map[string]string      `protobuf:"bytes,5,rep,name=headers,proto3" json:"headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
 
 func (x *HandleScimResponse) Reset() {
 	*x = HandleScimResponse{}
-	mi := &file_suyori_plugin_v1_identity_proto_msgTypes[15]
+	mi := &file_suyori_plugin_v1_identity_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -986,7 +1123,7 @@ func (x *HandleScimResponse) String() string {
 func (*HandleScimResponse) ProtoMessage() {}
 
 func (x *HandleScimResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_identity_proto_msgTypes[15]
+	mi := &file_suyori_plugin_v1_identity_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -999,7 +1136,7 @@ func (x *HandleScimResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HandleScimResponse.ProtoReflect.Descriptor instead.
 func (*HandleScimResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_identity_proto_rawDescGZIP(), []int{15}
+	return file_suyori_plugin_v1_identity_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *HandleScimResponse) GetStatusCode() uint32 {
@@ -1030,6 +1167,13 @@ func (x *HandleScimResponse) GetDeactivatedSubjects() []string {
 	return nil
 }
 
+func (x *HandleScimResponse) GetHeaders() map[string]string {
+	if x != nil {
+		return x.Headers
+	}
+	return nil
+}
+
 var File_suyori_plugin_v1_identity_proto protoreflect.FileDescriptor
 
 const file_suyori_plugin_v1_identity_proto_rawDesc = "" +
@@ -1055,19 +1199,21 @@ const file_suyori_plugin_v1_identity_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\" \n" +
 	"\x1eGetIdentityCapabilitiesRequest\"m\n" +
 	"\x1fGetIdentityCapabilitiesResponse\x12J\n" +
-	"\fcapabilities\x18\x01 \x01(\v2&.suyori.plugin.v1.IdentityCapabilitiesR\fcapabilities\"\xc7\x01\n" +
+	"\fcapabilities\x18\x01 \x01(\v2&.suyori.plugin.v1.IdentityCapabilitiesR\fcapabilities\"\xdd\x01\n" +
 	"\x19StartAuthorizationRequest\x12!\n" +
 	"\fredirect_uri\x18\x01 \x01(\tR\vredirectUri\x12\x14\n" +
 	"\x05state\x18\x02 \x01(\tR\x05state\x12%\n" +
 	"\x0ecode_challenge\x18\x03 \x01(\tR\rcodeChallenge\x122\n" +
 	"\x15code_challenge_method\x18\x04 \x01(\tR\x13codeChallengeMethod\x12\x16\n" +
-	"\x06scopes\x18\x05 \x03(\tR\x06scopes\"I\n" +
+	"\x06scopes\x18\x05 \x03(\tR\x06scopes\x12\x14\n" +
+	"\x05nonce\x18\x06 \x01(\tR\x05nonce\"I\n" +
 	"\x1aStartAuthorizationResponse\x12+\n" +
-	"\x11authorization_url\x18\x01 \x01(\tR\x10authorizationUrl\"z\n" +
+	"\x11authorization_url\x18\x01 \x01(\tR\x10authorizationUrl\"\xa1\x01\n" +
 	"\x1cCompleteAuthorizationRequest\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\tR\x04code\x12!\n" +
 	"\fredirect_uri\x18\x02 \x01(\tR\vredirectUri\x12#\n" +
-	"\rcode_verifier\x18\x03 \x01(\tR\fcodeVerifier\"\xe5\x01\n" +
+	"\rcode_verifier\x18\x03 \x01(\tR\fcodeVerifier\x12%\n" +
+	"\x0eexpected_nonce\x18\x04 \x01(\tR\rexpectedNonce\"\xe5\x01\n" +
 	"\x1dCompleteAuthorizationResponse\x12A\n" +
 	"\tprincipal\x18\x01 \x01(\v2#.suyori.plugin.v1.IdentityPrincipalR\tprincipal\x12!\n" +
 	"\faccess_token\x18\x02 \x01(\tR\vaccessToken\x12#\n" +
@@ -1107,28 +1253,42 @@ const file_suyori_plugin_v1_identity_proto_rawDesc = "" +
 	"\x05valid\x18\x01 \x01(\bR\x05valid\x12A\n" +
 	"\tprincipal\x18\x02 \x01(\v2#.suyori.plugin.v1.IdentityPrincipalR\tprincipal\x129\n" +
 	"\n" +
-	"expires_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"\xdb\x01\n" +
+	"expires_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\":\n" +
+	"\x13RefreshTokenRequest\x12#\n" +
+	"\rrefresh_token\x18\x01 \x01(\tR\frefreshToken\"\xdc\x01\n" +
+	"\x14RefreshTokenResponse\x12A\n" +
+	"\tprincipal\x18\x01 \x01(\v2#.suyori.plugin.v1.IdentityPrincipalR\tprincipal\x12!\n" +
+	"\faccess_token\x18\x02 \x01(\tR\vaccessToken\x12#\n" +
+	"\rrefresh_token\x18\x03 \x01(\tR\frefreshToken\x129\n" +
+	"\n" +
+	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"\xfe\x01\n" +
 	"\x11HandleScimRequest\x12\x16\n" +
 	"\x06method\x18\x01 \x01(\tR\x06method\x12\x12\n" +
 	"\x04path\x18\x02 \x01(\tR\x04path\x12\x12\n" +
 	"\x04body\x18\x03 \x01(\fR\x04body\x12J\n" +
-	"\aheaders\x18\x04 \x03(\v20.suyori.plugin.v1.HandleScimRequest.HeadersEntryR\aheaders\x1a:\n" +
+	"\aheaders\x18\x04 \x03(\v20.suyori.plugin.v1.HandleScimRequest.HeadersEntryR\aheaders\x12!\n" +
+	"\fquery_string\x18\x05 \x01(\tR\vqueryString\x1a:\n" +
 	"\fHeadersEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xd2\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xdb\x02\n" +
 	"\x12HandleScimResponse\x12\x1f\n" +
 	"\vstatus_code\x18\x01 \x01(\rR\n" +
 	"statusCode\x12\x12\n" +
 	"\x04body\x18\x02 \x01(\fR\x04body\x12T\n" +
 	"\x13upserted_principals\x18\x03 \x03(\v2#.suyori.plugin.v1.IdentityPrincipalR\x12upsertedPrincipals\x121\n" +
-	"\x14deactivated_subjects\x18\x04 \x03(\tR\x13deactivatedSubjects2\x99\x06\n" +
+	"\x14deactivated_subjects\x18\x04 \x03(\tR\x13deactivatedSubjects\x12K\n" +
+	"\aheaders\x18\x05 \x03(\v21.suyori.plugin.v1.HandleScimResponse.HeadersEntryR\aheaders\x1a:\n" +
+	"\fHeadersEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x012\xf8\x06\n" +
 	"\x15IdentityPluginService\x12~\n" +
 	"\x17GetIdentityCapabilities\x120.suyori.plugin.v1.GetIdentityCapabilitiesRequest\x1a1.suyori.plugin.v1.GetIdentityCapabilitiesResponse\x12o\n" +
 	"\x12StartAuthorization\x12+.suyori.plugin.v1.StartAuthorizationRequest\x1a,.suyori.plugin.v1.StartAuthorizationResponse\x12x\n" +
 	"\x15CompleteAuthorization\x12..suyori.plugin.v1.CompleteAuthorizationRequest\x1a/.suyori.plugin.v1.CompleteAuthorizationResponse\x12f\n" +
 	"\x0fStartDeviceFlow\x12(.suyori.plugin.v1.StartDeviceFlowRequest\x1a).suyori.plugin.v1.StartDeviceFlowResponse\x12c\n" +
 	"\x0ePollDeviceFlow\x12'.suyori.plugin.v1.PollDeviceFlowRequest\x1a(.suyori.plugin.v1.PollDeviceFlowResponse\x12o\n" +
-	"\x12ValidateCredential\x12+.suyori.plugin.v1.ValidateCredentialRequest\x1a,.suyori.plugin.v1.ValidateCredentialResponse\x12W\n" +
+	"\x12ValidateCredential\x12+.suyori.plugin.v1.ValidateCredentialRequest\x1a,.suyori.plugin.v1.ValidateCredentialResponse\x12]\n" +
+	"\fRefreshToken\x12%.suyori.plugin.v1.RefreshTokenRequest\x1a&.suyori.plugin.v1.RefreshTokenResponse\x12W\n" +
 	"\n" +
 	"HandleScim\x12#.suyori.plugin.v1.HandleScimRequest\x1a$.suyori.plugin.v1.HandleScimResponseb\x06proto3"
 
@@ -1144,7 +1304,7 @@ func file_suyori_plugin_v1_identity_proto_rawDescGZIP() []byte {
 	return file_suyori_plugin_v1_identity_proto_rawDescData
 }
 
-var file_suyori_plugin_v1_identity_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
+var file_suyori_plugin_v1_identity_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_suyori_plugin_v1_identity_proto_goTypes = []any{
 	(*IdentityCapabilities)(nil),            // 0: suyori.plugin.v1.IdentityCapabilities
 	(*IdentityPrincipal)(nil),               // 1: suyori.plugin.v1.IdentityPrincipal
@@ -1160,44 +1320,52 @@ var file_suyori_plugin_v1_identity_proto_goTypes = []any{
 	(*PollDeviceFlowResponse)(nil),          // 11: suyori.plugin.v1.PollDeviceFlowResponse
 	(*ValidateCredentialRequest)(nil),       // 12: suyori.plugin.v1.ValidateCredentialRequest
 	(*ValidateCredentialResponse)(nil),      // 13: suyori.plugin.v1.ValidateCredentialResponse
-	(*HandleScimRequest)(nil),               // 14: suyori.plugin.v1.HandleScimRequest
-	(*HandleScimResponse)(nil),              // 15: suyori.plugin.v1.HandleScimResponse
-	nil,                                     // 16: suyori.plugin.v1.IdentityPrincipal.ClaimsEntry
-	nil,                                     // 17: suyori.plugin.v1.ValidateCredentialRequest.HeadersEntry
-	nil,                                     // 18: suyori.plugin.v1.HandleScimRequest.HeadersEntry
-	(*timestamppb.Timestamp)(nil),           // 19: google.protobuf.Timestamp
+	(*RefreshTokenRequest)(nil),             // 14: suyori.plugin.v1.RefreshTokenRequest
+	(*RefreshTokenResponse)(nil),            // 15: suyori.plugin.v1.RefreshTokenResponse
+	(*HandleScimRequest)(nil),               // 16: suyori.plugin.v1.HandleScimRequest
+	(*HandleScimResponse)(nil),              // 17: suyori.plugin.v1.HandleScimResponse
+	nil,                                     // 18: suyori.plugin.v1.IdentityPrincipal.ClaimsEntry
+	nil,                                     // 19: suyori.plugin.v1.ValidateCredentialRequest.HeadersEntry
+	nil,                                     // 20: suyori.plugin.v1.HandleScimRequest.HeadersEntry
+	nil,                                     // 21: suyori.plugin.v1.HandleScimResponse.HeadersEntry
+	(*timestamppb.Timestamp)(nil),           // 22: google.protobuf.Timestamp
 }
 var file_suyori_plugin_v1_identity_proto_depIdxs = []int32{
-	16, // 0: suyori.plugin.v1.IdentityPrincipal.claims:type_name -> suyori.plugin.v1.IdentityPrincipal.ClaimsEntry
+	18, // 0: suyori.plugin.v1.IdentityPrincipal.claims:type_name -> suyori.plugin.v1.IdentityPrincipal.ClaimsEntry
 	0,  // 1: suyori.plugin.v1.GetIdentityCapabilitiesResponse.capabilities:type_name -> suyori.plugin.v1.IdentityCapabilities
 	1,  // 2: suyori.plugin.v1.CompleteAuthorizationResponse.principal:type_name -> suyori.plugin.v1.IdentityPrincipal
-	19, // 3: suyori.plugin.v1.CompleteAuthorizationResponse.expires_at:type_name -> google.protobuf.Timestamp
+	22, // 3: suyori.plugin.v1.CompleteAuthorizationResponse.expires_at:type_name -> google.protobuf.Timestamp
 	1,  // 4: suyori.plugin.v1.PollDeviceFlowResponse.principal:type_name -> suyori.plugin.v1.IdentityPrincipal
-	19, // 5: suyori.plugin.v1.PollDeviceFlowResponse.expires_at:type_name -> google.protobuf.Timestamp
-	17, // 6: suyori.plugin.v1.ValidateCredentialRequest.headers:type_name -> suyori.plugin.v1.ValidateCredentialRequest.HeadersEntry
+	22, // 5: suyori.plugin.v1.PollDeviceFlowResponse.expires_at:type_name -> google.protobuf.Timestamp
+	19, // 6: suyori.plugin.v1.ValidateCredentialRequest.headers:type_name -> suyori.plugin.v1.ValidateCredentialRequest.HeadersEntry
 	1,  // 7: suyori.plugin.v1.ValidateCredentialResponse.principal:type_name -> suyori.plugin.v1.IdentityPrincipal
-	19, // 8: suyori.plugin.v1.ValidateCredentialResponse.expires_at:type_name -> google.protobuf.Timestamp
-	18, // 9: suyori.plugin.v1.HandleScimRequest.headers:type_name -> suyori.plugin.v1.HandleScimRequest.HeadersEntry
-	1,  // 10: suyori.plugin.v1.HandleScimResponse.upserted_principals:type_name -> suyori.plugin.v1.IdentityPrincipal
-	2,  // 11: suyori.plugin.v1.IdentityPluginService.GetIdentityCapabilities:input_type -> suyori.plugin.v1.GetIdentityCapabilitiesRequest
-	4,  // 12: suyori.plugin.v1.IdentityPluginService.StartAuthorization:input_type -> suyori.plugin.v1.StartAuthorizationRequest
-	6,  // 13: suyori.plugin.v1.IdentityPluginService.CompleteAuthorization:input_type -> suyori.plugin.v1.CompleteAuthorizationRequest
-	8,  // 14: suyori.plugin.v1.IdentityPluginService.StartDeviceFlow:input_type -> suyori.plugin.v1.StartDeviceFlowRequest
-	10, // 15: suyori.plugin.v1.IdentityPluginService.PollDeviceFlow:input_type -> suyori.plugin.v1.PollDeviceFlowRequest
-	12, // 16: suyori.plugin.v1.IdentityPluginService.ValidateCredential:input_type -> suyori.plugin.v1.ValidateCredentialRequest
-	14, // 17: suyori.plugin.v1.IdentityPluginService.HandleScim:input_type -> suyori.plugin.v1.HandleScimRequest
-	3,  // 18: suyori.plugin.v1.IdentityPluginService.GetIdentityCapabilities:output_type -> suyori.plugin.v1.GetIdentityCapabilitiesResponse
-	5,  // 19: suyori.plugin.v1.IdentityPluginService.StartAuthorization:output_type -> suyori.plugin.v1.StartAuthorizationResponse
-	7,  // 20: suyori.plugin.v1.IdentityPluginService.CompleteAuthorization:output_type -> suyori.plugin.v1.CompleteAuthorizationResponse
-	9,  // 21: suyori.plugin.v1.IdentityPluginService.StartDeviceFlow:output_type -> suyori.plugin.v1.StartDeviceFlowResponse
-	11, // 22: suyori.plugin.v1.IdentityPluginService.PollDeviceFlow:output_type -> suyori.plugin.v1.PollDeviceFlowResponse
-	13, // 23: suyori.plugin.v1.IdentityPluginService.ValidateCredential:output_type -> suyori.plugin.v1.ValidateCredentialResponse
-	15, // 24: suyori.plugin.v1.IdentityPluginService.HandleScim:output_type -> suyori.plugin.v1.HandleScimResponse
-	18, // [18:25] is the sub-list for method output_type
-	11, // [11:18] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	22, // 8: suyori.plugin.v1.ValidateCredentialResponse.expires_at:type_name -> google.protobuf.Timestamp
+	1,  // 9: suyori.plugin.v1.RefreshTokenResponse.principal:type_name -> suyori.plugin.v1.IdentityPrincipal
+	22, // 10: suyori.plugin.v1.RefreshTokenResponse.expires_at:type_name -> google.protobuf.Timestamp
+	20, // 11: suyori.plugin.v1.HandleScimRequest.headers:type_name -> suyori.plugin.v1.HandleScimRequest.HeadersEntry
+	1,  // 12: suyori.plugin.v1.HandleScimResponse.upserted_principals:type_name -> suyori.plugin.v1.IdentityPrincipal
+	21, // 13: suyori.plugin.v1.HandleScimResponse.headers:type_name -> suyori.plugin.v1.HandleScimResponse.HeadersEntry
+	2,  // 14: suyori.plugin.v1.IdentityPluginService.GetIdentityCapabilities:input_type -> suyori.plugin.v1.GetIdentityCapabilitiesRequest
+	4,  // 15: suyori.plugin.v1.IdentityPluginService.StartAuthorization:input_type -> suyori.plugin.v1.StartAuthorizationRequest
+	6,  // 16: suyori.plugin.v1.IdentityPluginService.CompleteAuthorization:input_type -> suyori.plugin.v1.CompleteAuthorizationRequest
+	8,  // 17: suyori.plugin.v1.IdentityPluginService.StartDeviceFlow:input_type -> suyori.plugin.v1.StartDeviceFlowRequest
+	10, // 18: suyori.plugin.v1.IdentityPluginService.PollDeviceFlow:input_type -> suyori.plugin.v1.PollDeviceFlowRequest
+	12, // 19: suyori.plugin.v1.IdentityPluginService.ValidateCredential:input_type -> suyori.plugin.v1.ValidateCredentialRequest
+	14, // 20: suyori.plugin.v1.IdentityPluginService.RefreshToken:input_type -> suyori.plugin.v1.RefreshTokenRequest
+	16, // 21: suyori.plugin.v1.IdentityPluginService.HandleScim:input_type -> suyori.plugin.v1.HandleScimRequest
+	3,  // 22: suyori.plugin.v1.IdentityPluginService.GetIdentityCapabilities:output_type -> suyori.plugin.v1.GetIdentityCapabilitiesResponse
+	5,  // 23: suyori.plugin.v1.IdentityPluginService.StartAuthorization:output_type -> suyori.plugin.v1.StartAuthorizationResponse
+	7,  // 24: suyori.plugin.v1.IdentityPluginService.CompleteAuthorization:output_type -> suyori.plugin.v1.CompleteAuthorizationResponse
+	9,  // 25: suyori.plugin.v1.IdentityPluginService.StartDeviceFlow:output_type -> suyori.plugin.v1.StartDeviceFlowResponse
+	11, // 26: suyori.plugin.v1.IdentityPluginService.PollDeviceFlow:output_type -> suyori.plugin.v1.PollDeviceFlowResponse
+	13, // 27: suyori.plugin.v1.IdentityPluginService.ValidateCredential:output_type -> suyori.plugin.v1.ValidateCredentialResponse
+	15, // 28: suyori.plugin.v1.IdentityPluginService.RefreshToken:output_type -> suyori.plugin.v1.RefreshTokenResponse
+	17, // 29: suyori.plugin.v1.IdentityPluginService.HandleScim:output_type -> suyori.plugin.v1.HandleScimResponse
+	22, // [22:30] is the sub-list for method output_type
+	14, // [14:22] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_suyori_plugin_v1_identity_proto_init() }
@@ -1211,7 +1379,7 @@ func file_suyori_plugin_v1_identity_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_suyori_plugin_v1_identity_proto_rawDesc), len(file_suyori_plugin_v1_identity_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   19,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

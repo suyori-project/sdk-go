@@ -1,6 +1,6 @@
 # Suyori Go SDK
 
-> **Status:** Pre-alpha SDK (`0.x`, contracts unfrozen) — paused pending Milestone 1. Generated ConnectRPC/Protobuf bindings and unit tests exist; streaming auth error propagation, category-level conformance probes, and live cross-SDK/core integration tests are tracked for post-Milestone 1. See [issue #1](https://github.com/suyori-project/sdk-go/issues/1) and the [Suyori Roadmap](https://github.com/orgs/suyori-project/projects/1).
+> **Status:** Pre-alpha SDK (`0.x`, contracts unfrozen). Generated ConnectRPC/Protobuf v1 bindings, streaming auth error propagation, 16-category conformance probes, and binary Protobuf + ProtoJSON wire tests are verified locally and in CI. Live end-to-end integration against `suyori-core` is tracked on the [Suyori Roadmap](https://github.com/orgs/suyori-project/projects/1).
 
 Official Go bindings, plugin runtime helpers, conformance harness, and API client facades for [Suyori](https://github.com/suyori-project), dual-licensed under `MIT OR Apache-2.0`.
 
@@ -14,11 +14,11 @@ Generated Protobuf and ConnectRPC v1 bindings from [`suyori-project/contracts`](
 
 ## Packages
 
-- `gen/suyori/...` — Pre-generated `google.golang.org/protobuf` messages and `connectrpc.com/connect` v1 clients/handlers (`commonv1`, `apiv1`/`apiv1connect`, `opsv1`/`opsv1connect`, `pluginv1`/`pluginv1connect`).
+- `gen/suyori/...` — Pre-generated `google.golang.org/protobuf` messages and `connectrpc.com/connect` v1 clients/handlers (`commonv1`, `apiv1`/`apiv1connect`, `opsv1`/`opsv1connect`, `pluginv1`/`pluginv1connect`), pinned in `contracts.lock`.
 - `secrets` — Redacted `SecretString` (`String`, `GoString`, `MarshalJSON`, `MarshalText`, `LogValue`) and `ReadSecretFile` supporting `file://` URIs and local paths.
 - `plugin` — Validated `ManifestBuilder`, `Lifecycle` interface + `NewLifecycleHandler` implementing `PluginServiceHandler`, and `Server` hosting `PluginService` plus category handlers over HTTP/1.1 and HTTP/2 (`h2c`) with graceful `Shutdown`.
-- `conformance` — Live `httptest.Server` ConnectRPC conformance harness (`AssertPluginConformance`, `CheckPluginConformance`, `CheckPluginConformanceURL`).
-- `client` — Typed `NewPublicClient` facade covering all 7 Public API services (`Auth`, `Profile`, `Library`, `Media`, `View`, `Playback`, `WatchTogether`), read-only `NewOpsClient`, bearer-token interceptors, and RFC 7636 PKCE S256 helpers (`GeneratePKCE`, `DerivePKCEChallenge`).
+- `conformance` — Live `httptest.Server` ConnectRPC conformance harness (`AssertPluginConformance`, `CheckPluginConformance`, `CheckPluginConformanceURL`, `CheckWireSemantics`) verifying all 4 base `PluginService` RPCs, declared category capability/existence probes across all 16 `PluginCategory` values, `CodeUnimplemented` on undeclared categories, and ConnectRPC `application/proto` + `application/json` + HTTP 404/415 wire semantics.
+- `client` — Typed `NewPublicClient` facade covering all 8 Public API services (`Auth`, `Profile`, `Library`, `Media`, `View`, `Playback`, `WatchTogether`, `DataPortability`), read-only `NewOpsClient`, bearer-token interceptors (propagating `tokenFn` errors cleanly on both unary and streaming RPCs without sending unauthenticated requests or leaking secrets), and RFC 7636 PKCE S256 helpers (`GeneratePKCE`, `DerivePKCEChallenge`).
 
 ## Quickstart
 
@@ -62,7 +62,7 @@ func main() {
 }
 ```
 
-Verify mandatory `PluginService` contract compliance in your tests:
+Verify `PluginService`, declared category handlers, undeclared `CodeUnimplemented` behavior, and ConnectRPC wire semantics in your tests:
 
 ```go
 conformance.AssertPluginConformance(t, srv.Handler())
@@ -78,8 +78,12 @@ ops := client.NewOpsClient(http.DefaultClient, "https://ops.suyori.example.com")
 
 ## Development & Validation
 
+CI runs `gofmt`, `go vet`, `staticcheck`, `go test -race`, and repository hygiene checks on every push and pull request:
+
 ```bash
+test -z "$(gofmt -l .)"
 go vet ./...
+staticcheck ./...
 go test -race ./...
 ```
 

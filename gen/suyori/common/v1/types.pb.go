@@ -716,6 +716,120 @@ func (HdrProfile) EnumDescriptor() ([]byte, []int) {
 	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{11}
 }
 
+// Compatibility of a Dolby Vision release with an HDR10-only client.
+type DolbyVisionProfile int32
+
+const (
+	// No reliable compatibility information. Do not assume an HDR10 base.
+	DolbyVisionProfile_DOLBY_VISION_PROFILE_UNSPECIFIED DolbyVisionProfile = 0
+	// Dolby Vision required (dv_only, e.g. profile 5).
+	DolbyVisionProfile_DOLBY_VISION_PROFILE_DV_ONLY DolbyVisionProfile = 1
+	// HDR10-compatible base layer (dv_hdr10, e.g. profile 8.1).
+	DolbyVisionProfile_DOLBY_VISION_PROFILE_DV_HDR10 DolbyVisionProfile = 2
+)
+
+// Enum value maps for DolbyVisionProfile.
+var (
+	DolbyVisionProfile_name = map[int32]string{
+		0: "DOLBY_VISION_PROFILE_UNSPECIFIED",
+		1: "DOLBY_VISION_PROFILE_DV_ONLY",
+		2: "DOLBY_VISION_PROFILE_DV_HDR10",
+	}
+	DolbyVisionProfile_value = map[string]int32{
+		"DOLBY_VISION_PROFILE_UNSPECIFIED": 0,
+		"DOLBY_VISION_PROFILE_DV_ONLY":     1,
+		"DOLBY_VISION_PROFILE_DV_HDR10":    2,
+	}
+)
+
+func (x DolbyVisionProfile) Enum() *DolbyVisionProfile {
+	p := new(DolbyVisionProfile)
+	*p = x
+	return p
+}
+
+func (x DolbyVisionProfile) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (DolbyVisionProfile) Descriptor() protoreflect.EnumDescriptor {
+	return file_suyori_common_v1_types_proto_enumTypes[12].Descriptor()
+}
+
+func (DolbyVisionProfile) Type() protoreflect.EnumType {
+	return &file_suyori_common_v1_types_proto_enumTypes[12]
+}
+
+func (x DolbyVisionProfile) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use DolbyVisionProfile.Descriptor instead.
+func (DolbyVisionProfile) EnumDescriptor() ([]byte, []int) {
+	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{12}
+}
+
+// Only a READY result can carry a playable stream.
+type CacheState int32
+
+const (
+	// No observation. Never return this as the result of an acquisition.
+	CacheState_CACHE_STATE_UNSPECIFIED CacheState = 0
+	// Accepted and waiting to start.
+	CacheState_CACHE_STATE_QUEUED CacheState = 1
+	// The source is preparing the release.
+	CacheState_CACHE_STATE_CACHING CacheState = 2
+	// Available for playback.
+	CacheState_CACHE_STATE_READY CacheState = 3
+	// Terminal. Stop polling and release any remaining reservation.
+	CacheState_CACHE_STATE_FAILED CacheState = 4
+)
+
+// Enum value maps for CacheState.
+var (
+	CacheState_name = map[int32]string{
+		0: "CACHE_STATE_UNSPECIFIED",
+		1: "CACHE_STATE_QUEUED",
+		2: "CACHE_STATE_CACHING",
+		3: "CACHE_STATE_READY",
+		4: "CACHE_STATE_FAILED",
+	}
+	CacheState_value = map[string]int32{
+		"CACHE_STATE_UNSPECIFIED": 0,
+		"CACHE_STATE_QUEUED":      1,
+		"CACHE_STATE_CACHING":     2,
+		"CACHE_STATE_READY":       3,
+		"CACHE_STATE_FAILED":      4,
+	}
+)
+
+func (x CacheState) Enum() *CacheState {
+	p := new(CacheState)
+	*p = x
+	return p
+}
+
+func (x CacheState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (CacheState) Descriptor() protoreflect.EnumDescriptor {
+	return file_suyori_common_v1_types_proto_enumTypes[13].Descriptor()
+}
+
+func (CacheState) Type() protoreflect.EnumType {
+	return &file_suyori_common_v1_types_proto_enumTypes[13]
+}
+
+func (x CacheState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use CacheState.Descriptor instead.
+func (CacheState) EnumDescriptor() ([]byte, []int) {
+	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{13}
+}
+
 type HardwareAccelKind int32
 
 const (
@@ -755,11 +869,11 @@ func (x HardwareAccelKind) String() string {
 }
 
 func (HardwareAccelKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_suyori_common_v1_types_proto_enumTypes[12].Descriptor()
+	return file_suyori_common_v1_types_proto_enumTypes[14].Descriptor()
 }
 
 func (HardwareAccelKind) Type() protoreflect.EnumType {
-	return &file_suyori_common_v1_types_proto_enumTypes[12]
+	return &file_suyori_common_v1_types_proto_enumTypes[14]
 }
 
 func (x HardwareAccelKind) Number() protoreflect.EnumNumber {
@@ -768,7 +882,71 @@ func (x HardwareAccelKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use HardwareAccelKind.Descriptor instead.
 func (HardwareAccelKind) EnumDescriptor() ([]byte, []int) {
-	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{12}
+	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{14}
+}
+
+// Safe to expose to the owner. Never include provider handles or URLs.
+type CacheProgress struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Current source observation. An absent message means no observation.
+	State CacheState `protobuf:"varint,1,opt,name=state,proto3,enum=suyori.common.v1.CacheState" json:"state,omitempty"`
+	// Integer from 0 to 100 inclusive. Omit when unknown.
+	ProgressPercent *uint32 `protobuf:"varint,2,opt,name=progress_percent,json=progressPercent,proto3,oneof" json:"progress_percent,omitempty"`
+	// Positive minimum delay between polls for QUEUED or CACHING. Zero for terminal states.
+	RetryAfterSeconds uint32 `protobuf:"varint,3,opt,name=retry_after_seconds,json=retryAfterSeconds,proto3" json:"retry_after_seconds,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *CacheProgress) Reset() {
+	*x = CacheProgress{}
+	mi := &file_suyori_common_v1_types_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CacheProgress) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CacheProgress) ProtoMessage() {}
+
+func (x *CacheProgress) ProtoReflect() protoreflect.Message {
+	mi := &file_suyori_common_v1_types_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CacheProgress.ProtoReflect.Descriptor instead.
+func (*CacheProgress) Descriptor() ([]byte, []int) {
+	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *CacheProgress) GetState() CacheState {
+	if x != nil {
+		return x.State
+	}
+	return CacheState_CACHE_STATE_UNSPECIFIED
+}
+
+func (x *CacheProgress) GetProgressPercent() uint32 {
+	if x != nil && x.ProgressPercent != nil {
+		return *x.ProgressPercent
+	}
+	return 0
+}
+
+func (x *CacheProgress) GetRetryAfterSeconds() uint32 {
+	if x != nil {
+		return x.RetryAfterSeconds
+	}
+	return 0
 }
 
 // External identifier with provenance metadata.
@@ -785,7 +963,7 @@ type ExternalId struct {
 
 func (x *ExternalId) Reset() {
 	*x = ExternalId{}
-	mi := &file_suyori_common_v1_types_proto_msgTypes[0]
+	mi := &file_suyori_common_v1_types_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -797,7 +975,7 @@ func (x *ExternalId) String() string {
 func (*ExternalId) ProtoMessage() {}
 
 func (x *ExternalId) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_common_v1_types_proto_msgTypes[0]
+	mi := &file_suyori_common_v1_types_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -810,7 +988,7 @@ func (x *ExternalId) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExternalId.ProtoReflect.Descriptor instead.
 func (*ExternalId) Descriptor() ([]byte, []int) {
-	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{0}
+	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *ExternalId) GetProvider() string {
@@ -860,7 +1038,7 @@ type CanonicalRef struct {
 
 func (x *CanonicalRef) Reset() {
 	*x = CanonicalRef{}
-	mi := &file_suyori_common_v1_types_proto_msgTypes[1]
+	mi := &file_suyori_common_v1_types_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -872,7 +1050,7 @@ func (x *CanonicalRef) String() string {
 func (*CanonicalRef) ProtoMessage() {}
 
 func (x *CanonicalRef) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_common_v1_types_proto_msgTypes[1]
+	mi := &file_suyori_common_v1_types_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -885,7 +1063,7 @@ func (x *CanonicalRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CanonicalRef.ProtoReflect.Descriptor instead.
 func (*CanonicalRef) Descriptor() ([]byte, []int) {
-	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{1}
+	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *CanonicalRef) GetCanonicalId() string {
@@ -925,7 +1103,7 @@ type EpisodeRef struct {
 
 func (x *EpisodeRef) Reset() {
 	*x = EpisodeRef{}
-	mi := &file_suyori_common_v1_types_proto_msgTypes[2]
+	mi := &file_suyori_common_v1_types_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -937,7 +1115,7 @@ func (x *EpisodeRef) String() string {
 func (*EpisodeRef) ProtoMessage() {}
 
 func (x *EpisodeRef) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_common_v1_types_proto_msgTypes[2]
+	mi := &file_suyori_common_v1_types_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -950,7 +1128,7 @@ func (x *EpisodeRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EpisodeRef.ProtoReflect.Descriptor instead.
 func (*EpisodeRef) Descriptor() ([]byte, []int) {
-	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{2}
+	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *EpisodeRef) GetCanonicalEpisodeId() string {
@@ -1012,7 +1190,7 @@ type LocalizedText struct {
 
 func (x *LocalizedText) Reset() {
 	*x = LocalizedText{}
-	mi := &file_suyori_common_v1_types_proto_msgTypes[3]
+	mi := &file_suyori_common_v1_types_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1024,7 +1202,7 @@ func (x *LocalizedText) String() string {
 func (*LocalizedText) ProtoMessage() {}
 
 func (x *LocalizedText) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_common_v1_types_proto_msgTypes[3]
+	mi := &file_suyori_common_v1_types_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1037,7 +1215,7 @@ func (x *LocalizedText) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LocalizedText.ProtoReflect.Descriptor instead.
 func (*LocalizedText) Descriptor() ([]byte, []int) {
-	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{3}
+	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *LocalizedText) GetLanguage() string {
@@ -1068,7 +1246,7 @@ type Artwork struct {
 
 func (x *Artwork) Reset() {
 	*x = Artwork{}
-	mi := &file_suyori_common_v1_types_proto_msgTypes[4]
+	mi := &file_suyori_common_v1_types_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1080,7 +1258,7 @@ func (x *Artwork) String() string {
 func (*Artwork) ProtoMessage() {}
 
 func (x *Artwork) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_common_v1_types_proto_msgTypes[4]
+	mi := &file_suyori_common_v1_types_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1093,7 +1271,7 @@ func (x *Artwork) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Artwork.ProtoReflect.Descriptor instead.
 func (*Artwork) Descriptor() ([]byte, []int) {
-	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{4}
+	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *Artwork) GetKind() string {
@@ -1153,13 +1331,15 @@ type ClientCapabilities struct {
 	SupportsEmbeddedFonts  bool                   `protobuf:"varint,11,opt,name=supports_embedded_fonts,json=supportsEmbeddedFonts,proto3" json:"supports_embedded_fonts,omitempty"`
 	SupportsChapters       bool                   `protobuf:"varint,12,opt,name=supports_chapters,json=supportsChapters,proto3" json:"supports_chapters,omitempty"`
 	SupportsDirectRedirect bool                   `protobuf:"varint,13,opt,name=supports_direct_redirect,json=supportsDirectRedirect,proto3" json:"supports_direct_redirect,omitempty"`
+	SupportsCustomHeaders  bool                   `protobuf:"varint,14,opt,name=supports_custom_headers,json=supportsCustomHeaders,proto3" json:"supports_custom_headers,omitempty"`
+	MaxBitDepth            uint32                 `protobuf:"varint,15,opt,name=max_bit_depth,json=maxBitDepth,proto3" json:"max_bit_depth,omitempty"`
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
 }
 
 func (x *ClientCapabilities) Reset() {
 	*x = ClientCapabilities{}
-	mi := &file_suyori_common_v1_types_proto_msgTypes[5]
+	mi := &file_suyori_common_v1_types_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1171,7 +1351,7 @@ func (x *ClientCapabilities) String() string {
 func (*ClientCapabilities) ProtoMessage() {}
 
 func (x *ClientCapabilities) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_common_v1_types_proto_msgTypes[5]
+	mi := &file_suyori_common_v1_types_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1184,7 +1364,7 @@ func (x *ClientCapabilities) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClientCapabilities.ProtoReflect.Descriptor instead.
 func (*ClientCapabilities) Descriptor() ([]byte, []int) {
-	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{5}
+	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ClientCapabilities) GetClientId() string {
@@ -1278,6 +1458,20 @@ func (x *ClientCapabilities) GetSupportsDirectRedirect() bool {
 	return false
 }
 
+func (x *ClientCapabilities) GetSupportsCustomHeaders() bool {
+	if x != nil {
+		return x.SupportsCustomHeaders
+	}
+	return false
+}
+
+func (x *ClientCapabilities) GetMaxBitDepth() uint32 {
+	if x != nil {
+		return x.MaxBitDepth
+	}
+	return 0
+}
+
 type FallbackDecision struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Step          string                 `protobuf:"bytes,1,opt,name=step,proto3" json:"step,omitempty"`
@@ -1290,7 +1484,7 @@ type FallbackDecision struct {
 
 func (x *FallbackDecision) Reset() {
 	*x = FallbackDecision{}
-	mi := &file_suyori_common_v1_types_proto_msgTypes[6]
+	mi := &file_suyori_common_v1_types_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1302,7 +1496,7 @@ func (x *FallbackDecision) String() string {
 func (*FallbackDecision) ProtoMessage() {}
 
 func (x *FallbackDecision) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_common_v1_types_proto_msgTypes[6]
+	mi := &file_suyori_common_v1_types_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1315,7 +1509,7 @@ func (x *FallbackDecision) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FallbackDecision.ProtoReflect.Descriptor instead.
 func (*FallbackDecision) Descriptor() ([]byte, []int) {
-	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{6}
+	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *FallbackDecision) GetStep() string {
@@ -1360,7 +1554,7 @@ type FallbackTrace struct {
 
 func (x *FallbackTrace) Reset() {
 	*x = FallbackTrace{}
-	mi := &file_suyori_common_v1_types_proto_msgTypes[7]
+	mi := &file_suyori_common_v1_types_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1372,7 +1566,7 @@ func (x *FallbackTrace) String() string {
 func (*FallbackTrace) ProtoMessage() {}
 
 func (x *FallbackTrace) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_common_v1_types_proto_msgTypes[7]
+	mi := &file_suyori_common_v1_types_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1385,7 +1579,7 @@ func (x *FallbackTrace) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FallbackTrace.ProtoReflect.Descriptor instead.
 func (*FallbackTrace) Descriptor() ([]byte, []int) {
-	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{7}
+	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *FallbackTrace) GetTraceId() string {
@@ -1440,7 +1634,7 @@ type PageRequest struct {
 
 func (x *PageRequest) Reset() {
 	*x = PageRequest{}
-	mi := &file_suyori_common_v1_types_proto_msgTypes[8]
+	mi := &file_suyori_common_v1_types_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1452,7 +1646,7 @@ func (x *PageRequest) String() string {
 func (*PageRequest) ProtoMessage() {}
 
 func (x *PageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_common_v1_types_proto_msgTypes[8]
+	mi := &file_suyori_common_v1_types_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1465,7 +1659,7 @@ func (x *PageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PageRequest.ProtoReflect.Descriptor instead.
 func (*PageRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{8}
+	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *PageRequest) GetPageSize() uint32 {
@@ -1492,7 +1686,7 @@ type PageResponse struct {
 
 func (x *PageResponse) Reset() {
 	*x = PageResponse{}
-	mi := &file_suyori_common_v1_types_proto_msgTypes[9]
+	mi := &file_suyori_common_v1_types_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1504,7 +1698,7 @@ func (x *PageResponse) String() string {
 func (*PageResponse) ProtoMessage() {}
 
 func (x *PageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_common_v1_types_proto_msgTypes[9]
+	mi := &file_suyori_common_v1_types_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1517,7 +1711,7 @@ func (x *PageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PageResponse.ProtoReflect.Descriptor instead.
 func (*PageResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{9}
+	return file_suyori_common_v1_types_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *PageResponse) GetNextPageToken() string {
@@ -1538,7 +1732,12 @@ var File_suyori_common_v1_types_proto protoreflect.FileDescriptor
 
 const file_suyori_common_v1_types_proto_rawDesc = "" +
 	"\n" +
-	"\x1csuyori/common/v1/types.proto\x12\x10suyori.common.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xbf\x01\n" +
+	"\x1csuyori/common/v1/types.proto\x12\x10suyori.common.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb8\x01\n" +
+	"\rCacheProgress\x122\n" +
+	"\x05state\x18\x01 \x01(\x0e2\x1c.suyori.common.v1.CacheStateR\x05state\x12.\n" +
+	"\x10progress_percent\x18\x02 \x01(\rH\x00R\x0fprogressPercent\x88\x01\x01\x12.\n" +
+	"\x13retry_after_seconds\x18\x03 \x01(\rR\x11retryAfterSecondsB\x13\n" +
+	"\x11_progress_percent\"\xbf\x01\n" +
 	"\n" +
 	"ExternalId\x12\x1a\n" +
 	"\bprovider\x18\x01 \x01(\tR\bprovider\x125\n" +
@@ -1574,7 +1773,7 @@ const file_suyori_common_v1_types_proto_rawDesc = "" +
 	"\blanguage\x18\x05 \x01(\tR\blanguage\x12(\n" +
 	"\x10source_plugin_id\x18\x06 \x01(\tR\x0esourcePluginIdB\b\n" +
 	"\x06_widthB\t\n" +
-	"\a_height\"\xbd\x04\n" +
+	"\a_height\"\x99\x05\n" +
 	"\x12ClientCapabilities\x12\x1b\n" +
 	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x1a\n" +
 	"\bplatform\x18\x02 \x01(\tR\bplatform\x12#\n" +
@@ -1590,7 +1789,9 @@ const file_suyori_common_v1_types_proto_rawDesc = "" +
 	" \x01(\rR\x10maxAudioChannels\x126\n" +
 	"\x17supports_embedded_fonts\x18\v \x01(\bR\x15supportsEmbeddedFonts\x12+\n" +
 	"\x11supports_chapters\x18\f \x01(\bR\x10supportsChapters\x128\n" +
-	"\x18supports_direct_redirect\x18\r \x01(\bR\x16supportsDirectRedirect\"{\n" +
+	"\x18supports_direct_redirect\x18\r \x01(\bR\x16supportsDirectRedirect\x126\n" +
+	"\x17supports_custom_headers\x18\x0e \x01(\bR\x15supportsCustomHeaders\x12\"\n" +
+	"\rmax_bit_depth\x18\x0f \x01(\rR\vmaxBitDepth\"{\n" +
 	"\x10FallbackDecision\x12\x12\n" +
 	"\x04step\x18\x01 \x01(\tR\x04step\x12!\n" +
 	"\fcandidate_id\x18\x02 \x01(\tR\vcandidateId\x12\x18\n" +
@@ -1694,7 +1895,18 @@ const file_suyori_common_v1_types_proto_rawDesc = "" +
 	"\x11HDR_PROFILE_HDR10\x10\x02\x12\x1a\n" +
 	"\x16HDR_PROFILE_HDR10_PLUS\x10\x03\x12\x1c\n" +
 	"\x18HDR_PROFILE_DOLBY_VISION\x10\x04\x12\x13\n" +
-	"\x0fHDR_PROFILE_HLG\x10\x05*\xb1\x01\n" +
+	"\x0fHDR_PROFILE_HLG\x10\x05*\x7f\n" +
+	"\x12DolbyVisionProfile\x12$\n" +
+	" DOLBY_VISION_PROFILE_UNSPECIFIED\x10\x00\x12 \n" +
+	"\x1cDOLBY_VISION_PROFILE_DV_ONLY\x10\x01\x12!\n" +
+	"\x1dDOLBY_VISION_PROFILE_DV_HDR10\x10\x02*\x89\x01\n" +
+	"\n" +
+	"CacheState\x12\x1b\n" +
+	"\x17CACHE_STATE_UNSPECIFIED\x10\x00\x12\x16\n" +
+	"\x12CACHE_STATE_QUEUED\x10\x01\x12\x17\n" +
+	"\x13CACHE_STATE_CACHING\x10\x02\x12\x15\n" +
+	"\x11CACHE_STATE_READY\x10\x03\x12\x16\n" +
+	"\x12CACHE_STATE_FAILED\x10\x04*\xb1\x01\n" +
 	"\x11HardwareAccelKind\x12#\n" +
 	"\x1fHARDWARE_ACCEL_KIND_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18HARDWARE_ACCEL_KIND_NONE\x10\x01\x12\x1b\n" +
@@ -1714,8 +1926,8 @@ func file_suyori_common_v1_types_proto_rawDescGZIP() []byte {
 	return file_suyori_common_v1_types_proto_rawDescData
 }
 
-var file_suyori_common_v1_types_proto_enumTypes = make([]protoimpl.EnumInfo, 13)
-var file_suyori_common_v1_types_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_suyori_common_v1_types_proto_enumTypes = make([]protoimpl.EnumInfo, 15)
+var file_suyori_common_v1_types_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_suyori_common_v1_types_proto_goTypes = []any{
 	(MediaDomain)(0),              // 0: suyori.common.v1.MediaDomain
 	(AnimeFormat)(0),              // 1: suyori.common.v1.AnimeFormat
@@ -1729,34 +1941,38 @@ var file_suyori_common_v1_types_proto_goTypes = []any{
 	(CircuitBreakerState)(0),      // 9: suyori.common.v1.CircuitBreakerState
 	(DeliveryMode)(0),             // 10: suyori.common.v1.DeliveryMode
 	(HdrProfile)(0),               // 11: suyori.common.v1.HdrProfile
-	(HardwareAccelKind)(0),        // 12: suyori.common.v1.HardwareAccelKind
-	(*ExternalId)(nil),            // 13: suyori.common.v1.ExternalId
-	(*CanonicalRef)(nil),          // 14: suyori.common.v1.CanonicalRef
-	(*EpisodeRef)(nil),            // 15: suyori.common.v1.EpisodeRef
-	(*LocalizedText)(nil),         // 16: suyori.common.v1.LocalizedText
-	(*Artwork)(nil),               // 17: suyori.common.v1.Artwork
-	(*ClientCapabilities)(nil),    // 18: suyori.common.v1.ClientCapabilities
-	(*FallbackDecision)(nil),      // 19: suyori.common.v1.FallbackDecision
-	(*FallbackTrace)(nil),         // 20: suyori.common.v1.FallbackTrace
-	(*PageRequest)(nil),           // 21: suyori.common.v1.PageRequest
-	(*PageResponse)(nil),          // 22: suyori.common.v1.PageResponse
-	(*timestamppb.Timestamp)(nil), // 23: google.protobuf.Timestamp
+	(DolbyVisionProfile)(0),       // 12: suyori.common.v1.DolbyVisionProfile
+	(CacheState)(0),               // 13: suyori.common.v1.CacheState
+	(HardwareAccelKind)(0),        // 14: suyori.common.v1.HardwareAccelKind
+	(*CacheProgress)(nil),         // 15: suyori.common.v1.CacheProgress
+	(*ExternalId)(nil),            // 16: suyori.common.v1.ExternalId
+	(*CanonicalRef)(nil),          // 17: suyori.common.v1.CanonicalRef
+	(*EpisodeRef)(nil),            // 18: suyori.common.v1.EpisodeRef
+	(*LocalizedText)(nil),         // 19: suyori.common.v1.LocalizedText
+	(*Artwork)(nil),               // 20: suyori.common.v1.Artwork
+	(*ClientCapabilities)(nil),    // 21: suyori.common.v1.ClientCapabilities
+	(*FallbackDecision)(nil),      // 22: suyori.common.v1.FallbackDecision
+	(*FallbackTrace)(nil),         // 23: suyori.common.v1.FallbackTrace
+	(*PageRequest)(nil),           // 24: suyori.common.v1.PageRequest
+	(*PageResponse)(nil),          // 25: suyori.common.v1.PageResponse
+	(*timestamppb.Timestamp)(nil), // 26: google.protobuf.Timestamp
 }
 var file_suyori_common_v1_types_proto_depIdxs = []int32{
-	0,  // 0: suyori.common.v1.ExternalId.domain:type_name -> suyori.common.v1.MediaDomain
-	0,  // 1: suyori.common.v1.CanonicalRef.domain:type_name -> suyori.common.v1.MediaDomain
-	13, // 2: suyori.common.v1.CanonicalRef.external_ids:type_name -> suyori.common.v1.ExternalId
-	4,  // 3: suyori.common.v1.EpisodeRef.kind:type_name -> suyori.common.v1.EpisodeKind
-	13, // 4: suyori.common.v1.EpisodeRef.external_ids:type_name -> suyori.common.v1.ExternalId
-	11, // 5: suyori.common.v1.ClientCapabilities.hdr_profiles:type_name -> suyori.common.v1.HdrProfile
-	10, // 6: suyori.common.v1.FallbackTrace.selected_mode:type_name -> suyori.common.v1.DeliveryMode
-	19, // 7: suyori.common.v1.FallbackTrace.decisions:type_name -> suyori.common.v1.FallbackDecision
-	23, // 8: suyori.common.v1.FallbackTrace.evaluated_at:type_name -> google.protobuf.Timestamp
-	9,  // [9:9] is the sub-list for method output_type
-	9,  // [9:9] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	13, // 0: suyori.common.v1.CacheProgress.state:type_name -> suyori.common.v1.CacheState
+	0,  // 1: suyori.common.v1.ExternalId.domain:type_name -> suyori.common.v1.MediaDomain
+	0,  // 2: suyori.common.v1.CanonicalRef.domain:type_name -> suyori.common.v1.MediaDomain
+	16, // 3: suyori.common.v1.CanonicalRef.external_ids:type_name -> suyori.common.v1.ExternalId
+	4,  // 4: suyori.common.v1.EpisodeRef.kind:type_name -> suyori.common.v1.EpisodeKind
+	16, // 5: suyori.common.v1.EpisodeRef.external_ids:type_name -> suyori.common.v1.ExternalId
+	11, // 6: suyori.common.v1.ClientCapabilities.hdr_profiles:type_name -> suyori.common.v1.HdrProfile
+	10, // 7: suyori.common.v1.FallbackTrace.selected_mode:type_name -> suyori.common.v1.DeliveryMode
+	22, // 8: suyori.common.v1.FallbackTrace.decisions:type_name -> suyori.common.v1.FallbackDecision
+	26, // 9: suyori.common.v1.FallbackTrace.evaluated_at:type_name -> google.protobuf.Timestamp
+	10, // [10:10] is the sub-list for method output_type
+	10, // [10:10] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_suyori_common_v1_types_proto_init() }
@@ -1764,16 +1980,17 @@ func file_suyori_common_v1_types_proto_init() {
 	if File_suyori_common_v1_types_proto != nil {
 		return
 	}
-	file_suyori_common_v1_types_proto_msgTypes[2].OneofWrappers = []any{}
-	file_suyori_common_v1_types_proto_msgTypes[4].OneofWrappers = []any{}
-	file_suyori_common_v1_types_proto_msgTypes[9].OneofWrappers = []any{}
+	file_suyori_common_v1_types_proto_msgTypes[0].OneofWrappers = []any{}
+	file_suyori_common_v1_types_proto_msgTypes[3].OneofWrappers = []any{}
+	file_suyori_common_v1_types_proto_msgTypes[5].OneofWrappers = []any{}
+	file_suyori_common_v1_types_proto_msgTypes[10].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_suyori_common_v1_types_proto_rawDesc), len(file_suyori_common_v1_types_proto_rawDesc)),
-			NumEnums:      13,
-			NumMessages:   10,
+			NumEnums:      15,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

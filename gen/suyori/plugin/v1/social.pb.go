@@ -313,8 +313,13 @@ type PresenceCapabilities struct {
 	state                    protoimpl.MessageState `protogen:"open.v1"`
 	SupportsPlaybackProgress bool                   `protobuf:"varint,1,opt,name=supports_playback_progress,json=supportsPlaybackProgress,proto3" json:"supports_playback_progress,omitempty"`
 	SupportsPartyState       bool                   `protobuf:"varint,2,opt,name=supports_party_state,json=supportsPartyState,proto3" json:"supports_party_state,omitempty"`
-	unknownFields            protoimpl.UnknownFields
-	sizeCache                protoimpl.SizeCache
+	// Suyori profile UUID authorized for this endpoint. Absent or empty means
+	// unbound. Core must match the profile and its explicit plugin selection
+	// before sharing playback. The plugin must independently enforce the
+	// binding on both UpdatePresence and ClearPresence.
+	BoundProfileId *string `protobuf:"bytes,3,opt,name=bound_profile_id,json=boundProfileId,proto3,oneof" json:"bound_profile_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *PresenceCapabilities) Reset() {
@@ -359,6 +364,13 @@ func (x *PresenceCapabilities) GetSupportsPartyState() bool {
 		return x.SupportsPartyState
 	}
 	return false
+}
+
+func (x *PresenceCapabilities) GetBoundProfileId() string {
+	if x != nil && x.BoundProfileId != nil {
+		return *x.BoundProfileId
+	}
+	return ""
 }
 
 type GetPresenceCapabilitiesRequest struct {
@@ -1048,10 +1060,12 @@ const file_suyori_plugin_v1_social_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"h\n" +
 	"\x18SendNotificationResponse\x12\x1c\n" +
 	"\tdelivered\x18\x01 \x01(\bR\tdelivered\x12.\n" +
-	"\x13provider_message_id\x18\x02 \x01(\tR\x11providerMessageId\"\x86\x01\n" +
+	"\x13provider_message_id\x18\x02 \x01(\tR\x11providerMessageId\"\xca\x01\n" +
 	"\x14PresenceCapabilities\x12<\n" +
 	"\x1asupports_playback_progress\x18\x01 \x01(\bR\x18supportsPlaybackProgress\x120\n" +
-	"\x14supports_party_state\x18\x02 \x01(\bR\x12supportsPartyState\" \n" +
+	"\x14supports_party_state\x18\x02 \x01(\bR\x12supportsPartyState\x12-\n" +
+	"\x10bound_profile_id\x18\x03 \x01(\tH\x00R\x0eboundProfileId\x88\x01\x01B\x13\n" +
+	"\x11_bound_profile_id\" \n" +
 	"\x1eGetPresenceCapabilitiesRequest\"m\n" +
 	"\x1fGetPresenceCapabilitiesResponse\x12J\n" +
 	"\fcapabilities\x18\x01 \x01(\v2&.suyori.plugin.v1.PresenceCapabilitiesR\fcapabilities\"\xc5\x03\n" +
@@ -1181,6 +1195,7 @@ func file_suyori_plugin_v1_social_proto_init() {
 	if File_suyori_plugin_v1_social_proto != nil {
 		return
 	}
+	file_suyori_plugin_v1_social_proto_msgTypes[5].OneofWrappers = []any{}
 	file_suyori_plugin_v1_social_proto_msgTypes[8].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

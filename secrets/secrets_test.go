@@ -38,12 +38,13 @@ func TestSecretStringRedaction(t *testing.T) {
 	checks := map[string]string{
 		"String":   sec.String(),
 		"GoString": sec.GoString(),
-		"fmt_%s":   fmt.Sprintf("%s", sec),
-		"fmt_%v":   fmt.Sprintf("%v", sec),
-		"fmt_%+v":  fmt.Sprintf("%+v", sec),
-		"fmt_%#v":  fmt.Sprintf("%#v", sec),
-		"ptr_%v":   fmt.Sprintf("%v", &sec),
-		"ptr_%#v":  fmt.Sprintf("%#v", &sec),
+		//lint:ignore S1025 explicitly verify fmt %s formatting redaction
+		"fmt_%s":  fmt.Sprintf("%s", sec),
+		"fmt_%v":  fmt.Sprintf("%v", sec),
+		"fmt_%+v": fmt.Sprintf("%+v", sec),
+		"fmt_%#v": fmt.Sprintf("%#v", sec),
+		"ptr_%v":  fmt.Sprintf("%v", &sec),
+		"ptr_%#v": fmt.Sprintf("%#v", &sec),
 	}
 	for name, out := range checks {
 		if strings.Contains(out, raw) {

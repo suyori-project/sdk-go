@@ -10,6 +10,7 @@ import (
 	v1 "github.com/suyori-project/sdk-go/gen/suyori/common/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -92,8 +93,12 @@ type SubtitleTrack struct {
 	Forced          bool                   `protobuf:"varint,6,opt,name=forced,proto3" json:"forced,omitempty"`
 	SourcePluginId  string                 `protobuf:"bytes,7,opt,name=source_plugin_id,json=sourcePluginId,proto3" json:"source_plugin_id,omitempty"`
 	MatchConfidence *float32               `protobuf:"fixed32,8,opt,name=match_confidence,json=matchConfidence,proto3,oneof" json:"match_confidence,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Session-scoped font attachments for styled ASS/SSA rendering.
+	FontUrls []string `protobuf:"bytes,9,rep,name=font_urls,json=fontUrls,proto3" json:"font_urls,omitempty"`
+	// A signed URL for an extracted track. When absent use FetchSubtitle.
+	Url           *string `protobuf:"bytes,10,opt,name=url,proto3,oneof" json:"url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SubtitleTrack) Reset() {
@@ -182,13 +187,30 @@ func (x *SubtitleTrack) GetMatchConfidence() float32 {
 	return 0
 }
 
+func (x *SubtitleTrack) GetFontUrls() []string {
+	if x != nil {
+		return x.FontUrls
+	}
+	return nil
+}
+
+func (x *SubtitleTrack) GetUrl() string {
+	if x != nil && x.Url != nil {
+		return *x.Url
+	}
+	return ""
+}
+
 type SearchSubtitlesRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Media         *v1.CanonicalRef       `protobuf:"bytes,1,opt,name=media,proto3" json:"media,omitempty"`
-	Episode       *v1.EpisodeRef         `protobuf:"bytes,2,opt,name=episode,proto3,oneof" json:"episode,omitempty"`
-	Languages     []string               `protobuf:"bytes,3,rep,name=languages,proto3" json:"languages,omitempty"`
-	FileHash      string                 `protobuf:"bytes,4,opt,name=file_hash,json=fileHash,proto3" json:"file_hash,omitempty"`
-	ReleaseTitle  string                 `protobuf:"bytes,5,opt,name=release_title,json=releaseTitle,proto3" json:"release_title,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Media     *v1.CanonicalRef       `protobuf:"bytes,1,opt,name=media,proto3" json:"media,omitempty"`
+	Episode   *v1.EpisodeRef         `protobuf:"bytes,2,opt,name=episode,proto3,oneof" json:"episode,omitempty"`
+	Languages []string               `protobuf:"bytes,3,rep,name=languages,proto3" json:"languages,omitempty"`
+	// OpenSubtitles moviehash for the selected file. Empty if unknown.
+	FileHash     string `protobuf:"bytes,4,opt,name=file_hash,json=fileHash,proto3" json:"file_hash,omitempty"`
+	ReleaseTitle string `protobuf:"bytes,5,opt,name=release_title,json=releaseTitle,proto3" json:"release_title,omitempty"`
+	// Optional base filename for matching. Never include a directory or URL.
+	FileName      *string `protobuf:"bytes,6,opt,name=file_name,json=fileName,proto3,oneof" json:"file_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -254,6 +276,13 @@ func (x *SearchSubtitlesRequest) GetFileHash() string {
 func (x *SearchSubtitlesRequest) GetReleaseTitle() string {
 	if x != nil {
 		return x.ReleaseTitle
+	}
+	return ""
+}
+
+func (x *SearchSubtitlesRequest) GetFileName() string {
+	if x != nil && x.FileName != nil {
+		return *x.FileName
 	}
 	return ""
 }
@@ -542,8 +571,10 @@ type TrickplaySheet struct {
 	Columns         uint32                 `protobuf:"varint,4,opt,name=columns,proto3" json:"columns,omitempty"`
 	Rows            uint32                 `protobuf:"varint,5,opt,name=rows,proto3" json:"rows,omitempty"`
 	SpriteUrls      []string               `protobuf:"bytes,6,rep,name=sprite_urls,json=spriteUrls,proto3" json:"sprite_urls,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Optional WebVTT index with time cues and sprite coordinates.
+	VttUrl        *string `protobuf:"bytes,7,opt,name=vtt_url,json=vttUrl,proto3,oneof" json:"vtt_url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *TrickplaySheet) Reset() {
@@ -616,6 +647,13 @@ func (x *TrickplaySheet) GetSpriteUrls() []string {
 		return x.SpriteUrls
 	}
 	return nil
+}
+
+func (x *TrickplaySheet) GetVttUrl() string {
+	if x != nil && x.VttUrl != nil {
+		return *x.VttUrl
+	}
+	return ""
 }
 
 type GetPlaybackSegmentsRequest struct {
@@ -723,12 +761,13 @@ func (x *GetPlaybackSegmentsResponse) GetSegments() []*MediaSegment {
 }
 
 type GetChaptersRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Media         *v1.CanonicalRef       `protobuf:"bytes,1,opt,name=media,proto3" json:"media,omitempty"`
-	Episode       *v1.EpisodeRef         `protobuf:"bytes,2,opt,name=episode,proto3,oneof" json:"episode,omitempty"`
-	StreamUrl     string                 `protobuf:"bytes,3,opt,name=stream_url,json=streamUrl,proto3" json:"stream_url,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Media           *v1.CanonicalRef       `protobuf:"bytes,1,opt,name=media,proto3" json:"media,omitempty"`
+	Episode         *v1.EpisodeRef         `protobuf:"bytes,2,opt,name=episode,proto3,oneof" json:"episode,omitempty"`
+	StreamUrl       string                 `protobuf:"bytes,3,opt,name=stream_url,json=streamUrl,proto3" json:"stream_url,omitempty"`
+	RequiredHeaders map[string]string      `protobuf:"bytes,4,rep,name=required_headers,json=requiredHeaders,proto3" json:"required_headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *GetChaptersRequest) Reset() {
@@ -782,6 +821,13 @@ func (x *GetChaptersRequest) GetStreamUrl() string {
 	return ""
 }
 
+func (x *GetChaptersRequest) GetRequiredHeaders() map[string]string {
+	if x != nil {
+		return x.RequiredHeaders
+	}
+	return nil
+}
+
 type GetChaptersResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Chapters      []*ChapterMark         `protobuf:"bytes,1,rep,name=chapters,proto3" json:"chapters,omitempty"`
@@ -827,11 +873,13 @@ func (x *GetChaptersResponse) GetChapters() []*ChapterMark {
 }
 
 type GetTrickplayRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Media         *v1.CanonicalRef       `protobuf:"bytes,1,opt,name=media,proto3" json:"media,omitempty"`
-	Episode       *v1.EpisodeRef         `protobuf:"bytes,2,opt,name=episode,proto3,oneof" json:"episode,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Media           *v1.CanonicalRef       `protobuf:"bytes,1,opt,name=media,proto3" json:"media,omitempty"`
+	Episode         *v1.EpisodeRef         `protobuf:"bytes,2,opt,name=episode,proto3,oneof" json:"episode,omitempty"`
+	StreamUrl       string                 `protobuf:"bytes,3,opt,name=stream_url,json=streamUrl,proto3" json:"stream_url,omitempty"`
+	RequiredHeaders map[string]string      `protobuf:"bytes,4,rep,name=required_headers,json=requiredHeaders,proto3" json:"required_headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *GetTrickplayRequest) Reset() {
@@ -874,6 +922,20 @@ func (x *GetTrickplayRequest) GetMedia() *v1.CanonicalRef {
 func (x *GetTrickplayRequest) GetEpisode() *v1.EpisodeRef {
 	if x != nil {
 		return x.Episode
+	}
+	return nil
+}
+
+func (x *GetTrickplayRequest) GetStreamUrl() string {
+	if x != nil {
+		return x.StreamUrl
+	}
+	return ""
+}
+
+func (x *GetTrickplayRequest) GetRequiredHeaders() map[string]string {
+	if x != nil {
+		return x.RequiredHeaders
 	}
 	return nil
 }
@@ -933,8 +995,12 @@ type TransformCapabilities struct {
 	PreservesHdrMetadata   bool                   `protobuf:"varint,6,opt,name=preserves_hdr_metadata,json=preservesHdrMetadata,proto3" json:"preserves_hdr_metadata,omitempty"`
 	MaxConcurrentSessions  uint32                 `protobuf:"varint,7,opt,name=max_concurrent_sessions,json=maxConcurrentSessions,proto3" json:"max_concurrent_sessions,omitempty"`
 	ActiveSessions         uint32                 `protobuf:"varint,8,opt,name=active_sessions,json=activeSessions,proto3" json:"active_sessions,omitempty"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	// Supports bounded, stateless inspection of authorized media.
+	SupportsProbeMedia bool `protobuf:"varint,9,opt,name=supports_probe_media,json=supportsProbeMedia,proto3" json:"supports_probe_media,omitempty"`
+	// Supports standalone session-scoped preview generation.
+	SupportsGenerateTrickplay bool `protobuf:"varint,10,opt,name=supports_generate_trickplay,json=supportsGenerateTrickplay,proto3" json:"supports_generate_trickplay,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *TransformCapabilities) Reset() {
@@ -1021,6 +1087,20 @@ func (x *TransformCapabilities) GetActiveSessions() uint32 {
 		return x.ActiveSessions
 	}
 	return 0
+}
+
+func (x *TransformCapabilities) GetSupportsProbeMedia() bool {
+	if x != nil {
+		return x.SupportsProbeMedia
+	}
+	return false
+}
+
+func (x *TransformCapabilities) GetSupportsGenerateTrickplay() bool {
+	if x != nil {
+		return x.SupportsGenerateTrickplay
+	}
+	return false
 }
 
 type TransformPolicyLimits struct {
@@ -1389,8 +1469,16 @@ type StartTransformSessionResponse struct {
 	ActiveMode          v1.DeliveryMode        `protobuf:"varint,2,opt,name=active_mode,json=activeMode,proto3,enum=suyori.common.v1.DeliveryMode" json:"active_mode,omitempty"`
 	PlaylistOrStreamUrl string                 `protobuf:"bytes,3,opt,name=playlist_or_stream_url,json=playlistOrStreamUrl,proto3" json:"playlist_or_stream_url,omitempty"`
 	Headers             map[string]string      `protobuf:"bytes,4,rep,name=headers,proto3" json:"headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Extracted assets share the transform session's lifetime.
+	EmbeddedSubtitles []*SubtitleTrack `protobuf:"bytes,5,rep,name=embedded_subtitles,json=embeddedSubtitles,proto3" json:"embedded_subtitles,omitempty"`
+	Chapters          []*ChapterMark   `protobuf:"bytes,6,rep,name=chapters,proto3" json:"chapters,omitempty"`
+	Trickplay         *TrickplaySheet  `protobuf:"bytes,7,opt,name=trickplay,proto3,oneof" json:"trickplay,omitempty"`
+	// Effective output capabilities. When present the session ID, mode, URL
+	// and headers must match fields 1-4. Never copy input credentials or
+	// claim byte ranges, codecs or HDR based only on input metadata.
+	OutputStream  *MediaStreamDescriptor `protobuf:"bytes,8,opt,name=output_stream,json=outputStream,proto3,oneof" json:"output_stream,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *StartTransformSessionResponse) Reset() {
@@ -1451,6 +1539,554 @@ func (x *StartTransformSessionResponse) GetHeaders() map[string]string {
 	return nil
 }
 
+func (x *StartTransformSessionResponse) GetEmbeddedSubtitles() []*SubtitleTrack {
+	if x != nil {
+		return x.EmbeddedSubtitles
+	}
+	return nil
+}
+
+func (x *StartTransformSessionResponse) GetChapters() []*ChapterMark {
+	if x != nil {
+		return x.Chapters
+	}
+	return nil
+}
+
+func (x *StartTransformSessionResponse) GetTrickplay() *TrickplaySheet {
+	if x != nil {
+		return x.Trickplay
+	}
+	return nil
+}
+
+func (x *StartTransformSessionResponse) GetOutputStream() *MediaStreamDescriptor {
+	if x != nil {
+		return x.OutputStream
+	}
+	return nil
+}
+
+type ProbeMediaRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Authorized, range-readable input. The worker must bound bytes and wall
+	// time, validate the origin and keep input URLs and headers confidential.
+	SourceStream  *MediaStreamDescriptor `protobuf:"bytes,1,opt,name=source_stream,json=sourceStream,proto3" json:"source_stream,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ProbeMediaRequest) Reset() {
+	*x = ProbeMediaRequest{}
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ProbeMediaRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ProbeMediaRequest) ProtoMessage() {}
+
+func (x *ProbeMediaRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ProbeMediaRequest.ProtoReflect.Descriptor instead.
+func (*ProbeMediaRequest) Descriptor() ([]byte, []int) {
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *ProbeMediaRequest) GetSourceStream() *MediaStreamDescriptor {
+	if x != nil {
+		return x.SourceStream
+	}
+	return nil
+}
+
+// A real input stream identified by its absolute zero-based container index.
+// Omit optional fields when the corresponding metadata is unavailable.
+type ProbedAudioTrack struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Index in the original container, including non-audio streams.
+	StreamIndex uint32 `protobuf:"varint,1,opt,name=stream_index,json=streamIndex,proto3" json:"stream_index,omitempty"`
+	// Normalized audio codec name.
+	Codec string `protobuf:"bytes,2,opt,name=codec,proto3" json:"codec,omitempty"`
+	// Positive channel count.
+	Channels *uint32 `protobuf:"varint,3,opt,name=channels,proto3,oneof" json:"channels,omitempty"`
+	// Language tag from the track.
+	Language *string `protobuf:"bytes,4,opt,name=language,proto3,oneof" json:"language,omitempty"`
+	// Display title from the track.
+	Title *string `protobuf:"bytes,5,opt,name=title,proto3,oneof" json:"title,omitempty"`
+	// Declared default disposition.
+	IsDefault     bool `protobuf:"varint,6,opt,name=is_default,json=isDefault,proto3" json:"is_default,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ProbedAudioTrack) Reset() {
+	*x = ProbedAudioTrack{}
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ProbedAudioTrack) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ProbedAudioTrack) ProtoMessage() {}
+
+func (x *ProbedAudioTrack) ProtoReflect() protoreflect.Message {
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ProbedAudioTrack.ProtoReflect.Descriptor instead.
+func (*ProbedAudioTrack) Descriptor() ([]byte, []int) {
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *ProbedAudioTrack) GetStreamIndex() uint32 {
+	if x != nil {
+		return x.StreamIndex
+	}
+	return 0
+}
+
+func (x *ProbedAudioTrack) GetCodec() string {
+	if x != nil {
+		return x.Codec
+	}
+	return ""
+}
+
+func (x *ProbedAudioTrack) GetChannels() uint32 {
+	if x != nil && x.Channels != nil {
+		return *x.Channels
+	}
+	return 0
+}
+
+func (x *ProbedAudioTrack) GetLanguage() string {
+	if x != nil && x.Language != nil {
+		return *x.Language
+	}
+	return ""
+}
+
+func (x *ProbedAudioTrack) GetTitle() string {
+	if x != nil && x.Title != nil {
+		return *x.Title
+	}
+	return ""
+}
+
+func (x *ProbedAudioTrack) GetIsDefault() bool {
+	if x != nil {
+		return x.IsDefault
+	}
+	return false
+}
+
+// An embedded subtitle stream. This is metadata, never a download handle.
+type ProbedSubtitleTrack struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Absolute zero-based stream index in the original container.
+	StreamIndex uint32 `protobuf:"varint,1,opt,name=stream_index,json=streamIndex,proto3" json:"stream_index,omitempty"`
+	// Normalized subtitle codec name.
+	Codec string `protobuf:"bytes,2,opt,name=codec,proto3" json:"codec,omitempty"`
+	// Language tag, omitted if unknown.
+	Language *string `protobuf:"bytes,3,opt,name=language,proto3,oneof" json:"language,omitempty"`
+	// Display title, omitted if absent.
+	Title *string `protobuf:"bytes,4,opt,name=title,proto3,oneof" json:"title,omitempty"`
+	// Declared forced disposition.
+	Forced bool `protobuf:"varint,5,opt,name=forced,proto3" json:"forced,omitempty"`
+	// Declared default disposition.
+	IsDefault bool `protobuf:"varint,6,opt,name=is_default,json=isDefault,proto3" json:"is_default,omitempty"`
+	// Declared hearing-impaired disposition.
+	HearingImpaired bool `protobuf:"varint,7,opt,name=hearing_impaired,json=hearingImpaired,proto3" json:"hearing_impaired,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ProbedSubtitleTrack) Reset() {
+	*x = ProbedSubtitleTrack{}
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ProbedSubtitleTrack) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ProbedSubtitleTrack) ProtoMessage() {}
+
+func (x *ProbedSubtitleTrack) ProtoReflect() protoreflect.Message {
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ProbedSubtitleTrack.ProtoReflect.Descriptor instead.
+func (*ProbedSubtitleTrack) Descriptor() ([]byte, []int) {
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *ProbedSubtitleTrack) GetStreamIndex() uint32 {
+	if x != nil {
+		return x.StreamIndex
+	}
+	return 0
+}
+
+func (x *ProbedSubtitleTrack) GetCodec() string {
+	if x != nil {
+		return x.Codec
+	}
+	return ""
+}
+
+func (x *ProbedSubtitleTrack) GetLanguage() string {
+	if x != nil && x.Language != nil {
+		return *x.Language
+	}
+	return ""
+}
+
+func (x *ProbedSubtitleTrack) GetTitle() string {
+	if x != nil && x.Title != nil {
+		return *x.Title
+	}
+	return ""
+}
+
+func (x *ProbedSubtitleTrack) GetForced() bool {
+	if x != nil {
+		return x.Forced
+	}
+	return false
+}
+
+func (x *ProbedSubtitleTrack) GetIsDefault() bool {
+	if x != nil {
+		return x.IsDefault
+	}
+	return false
+}
+
+func (x *ProbedSubtitleTrack) GetHearingImpaired() bool {
+	if x != nil {
+		return x.HearingImpaired
+	}
+	return false
+}
+
+// Observations of the selected file. Exclude cover art from primary video.
+// Omit unknown properties. No URL, credentials or source session identifiers.
+type ProbeMediaResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Normalized container name detected by the probe.
+	Container string `protobuf:"bytes,1,opt,name=container,proto3" json:"container,omitempty"`
+	// Positive presentation duration, if available.
+	DurationSeconds *float64 `protobuf:"fixed64,2,opt,name=duration_seconds,json=durationSeconds,proto3,oneof" json:"duration_seconds,omitempty"`
+	// Primary video codec.
+	VideoCodec *string `protobuf:"bytes,3,opt,name=video_codec,json=videoCodec,proto3,oneof" json:"video_codec,omitempty"`
+	// Video width in pixels.
+	Width *uint32 `protobuf:"varint,4,opt,name=width,proto3,oneof" json:"width,omitempty"`
+	// Video height in pixels.
+	Height *uint32 `protobuf:"varint,5,opt,name=height,proto3,oneof" json:"height,omitempty"`
+	// Video bits per sample.
+	BitDepth *uint32 `protobuf:"varint,6,opt,name=bit_depth,json=bitDepth,proto3,oneof" json:"bit_depth,omitempty"`
+	// Signaled dynamic range. Do not infer SDR from missing metadata.
+	HdrProfile *v1.HdrProfile `protobuf:"varint,7,opt,name=hdr_profile,json=hdrProfile,proto3,enum=suyori.common.v1.HdrProfile,oneof" json:"hdr_profile,omitempty"`
+	// Dolby Vision base-layer compatibility when known.
+	DolbyVisionProfile *v1.DolbyVisionProfile `protobuf:"varint,8,opt,name=dolby_vision_profile,json=dolbyVisionProfile,proto3,enum=suyori.common.v1.DolbyVisionProfile,oneof" json:"dolby_vision_profile,omitempty"`
+	// Audio tracks in input order, empty when none are present.
+	AudioTracks []*ProbedAudioTrack `protobuf:"bytes,9,rep,name=audio_tracks,json=audioTracks,proto3" json:"audio_tracks,omitempty"`
+	// Subtitle tracks in input order, empty when none are present.
+	SubtitleTracks []*ProbedSubtitleTrack `protobuf:"bytes,10,rep,name=subtitle_tracks,json=subtitleTracks,proto3" json:"subtitle_tracks,omitempty"`
+	// Number of embedded attachments of all kinds, including fonts.
+	AttachmentCount uint32 `protobuf:"varint,11,opt,name=attachment_count,json=attachmentCount,proto3" json:"attachment_count,omitempty"`
+	// Number of recognized font attachments.
+	EmbeddedFontCount uint32 `protobuf:"varint,12,opt,name=embedded_font_count,json=embeddedFontCount,proto3" json:"embedded_font_count,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *ProbeMediaResponse) Reset() {
+	*x = ProbeMediaResponse{}
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ProbeMediaResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ProbeMediaResponse) ProtoMessage() {}
+
+func (x *ProbeMediaResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ProbeMediaResponse.ProtoReflect.Descriptor instead.
+func (*ProbeMediaResponse) Descriptor() ([]byte, []int) {
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *ProbeMediaResponse) GetContainer() string {
+	if x != nil {
+		return x.Container
+	}
+	return ""
+}
+
+func (x *ProbeMediaResponse) GetDurationSeconds() float64 {
+	if x != nil && x.DurationSeconds != nil {
+		return *x.DurationSeconds
+	}
+	return 0
+}
+
+func (x *ProbeMediaResponse) GetVideoCodec() string {
+	if x != nil && x.VideoCodec != nil {
+		return *x.VideoCodec
+	}
+	return ""
+}
+
+func (x *ProbeMediaResponse) GetWidth() uint32 {
+	if x != nil && x.Width != nil {
+		return *x.Width
+	}
+	return 0
+}
+
+func (x *ProbeMediaResponse) GetHeight() uint32 {
+	if x != nil && x.Height != nil {
+		return *x.Height
+	}
+	return 0
+}
+
+func (x *ProbeMediaResponse) GetBitDepth() uint32 {
+	if x != nil && x.BitDepth != nil {
+		return *x.BitDepth
+	}
+	return 0
+}
+
+func (x *ProbeMediaResponse) GetHdrProfile() v1.HdrProfile {
+	if x != nil && x.HdrProfile != nil {
+		return *x.HdrProfile
+	}
+	return v1.HdrProfile(0)
+}
+
+func (x *ProbeMediaResponse) GetDolbyVisionProfile() v1.DolbyVisionProfile {
+	if x != nil && x.DolbyVisionProfile != nil {
+		return *x.DolbyVisionProfile
+	}
+	return v1.DolbyVisionProfile(0)
+}
+
+func (x *ProbeMediaResponse) GetAudioTracks() []*ProbedAudioTrack {
+	if x != nil {
+		return x.AudioTracks
+	}
+	return nil
+}
+
+func (x *ProbeMediaResponse) GetSubtitleTracks() []*ProbedSubtitleTrack {
+	if x != nil {
+		return x.SubtitleTracks
+	}
+	return nil
+}
+
+func (x *ProbeMediaResponse) GetAttachmentCount() uint32 {
+	if x != nil {
+		return x.AttachmentCount
+	}
+	return 0
+}
+
+func (x *ProbeMediaResponse) GetEmbeddedFontCount() uint32 {
+	if x != nil {
+		return x.EmbeddedFontCount
+	}
+	return 0
+}
+
+type GenerateTrickplayRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Authorized video input, subject to the same origin checks as a transform.
+	SourceStream *MediaStreamDescriptor `protobuf:"bytes,1,opt,name=source_stream,json=sourceStream,proto3" json:"source_stream,omitempty"`
+	// Requested positive seconds between thumbnails. Omit for the worker default.
+	IntervalSeconds *uint32 `protobuf:"varint,2,opt,name=interval_seconds,json=intervalSeconds,proto3,oneof" json:"interval_seconds,omitempty"`
+	// Requested positive tile width in pixels. Omit for the worker default.
+	TileWidth *uint32 `protobuf:"varint,3,opt,name=tile_width,json=tileWidth,proto3,oneof" json:"tile_width,omitempty"`
+	// Requested positive tile height in pixels. Omit for the worker default.
+	TileHeight    *uint32 `protobuf:"varint,4,opt,name=tile_height,json=tileHeight,proto3,oneof" json:"tile_height,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GenerateTrickplayRequest) Reset() {
+	*x = GenerateTrickplayRequest{}
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GenerateTrickplayRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GenerateTrickplayRequest) ProtoMessage() {}
+
+func (x *GenerateTrickplayRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GenerateTrickplayRequest.ProtoReflect.Descriptor instead.
+func (*GenerateTrickplayRequest) Descriptor() ([]byte, []int) {
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *GenerateTrickplayRequest) GetSourceStream() *MediaStreamDescriptor {
+	if x != nil {
+		return x.SourceStream
+	}
+	return nil
+}
+
+func (x *GenerateTrickplayRequest) GetIntervalSeconds() uint32 {
+	if x != nil && x.IntervalSeconds != nil {
+		return *x.IntervalSeconds
+	}
+	return 0
+}
+
+func (x *GenerateTrickplayRequest) GetTileWidth() uint32 {
+	if x != nil && x.TileWidth != nil {
+		return *x.TileWidth
+	}
+	return 0
+}
+
+func (x *GenerateTrickplayRequest) GetTileHeight() uint32 {
+	if x != nil && x.TileHeight != nil {
+		return *x.TileHeight
+	}
+	return 0
+}
+
+type GenerateTrickplayResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Revocable preview lease. Bind it to the authenticated playback session
+	// and release via StopTransformSession on stop or failover.
+	TransformSessionId string `protobuf:"bytes,1,opt,name=transform_session_id,json=transformSessionId,proto3" json:"transform_session_id,omitempty"`
+	// Effective layout and ready WebVTT and JPEG URLs, scoped to this lease.
+	Trickplay *TrickplaySheet `protobuf:"bytes,2,opt,name=trickplay,proto3" json:"trickplay,omitempty"`
+	// Required lease deadline, never later than a known source expiry.
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GenerateTrickplayResponse) Reset() {
+	*x = GenerateTrickplayResponse{}
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GenerateTrickplayResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GenerateTrickplayResponse) ProtoMessage() {}
+
+func (x *GenerateTrickplayResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GenerateTrickplayResponse.ProtoReflect.Descriptor instead.
+func (*GenerateTrickplayResponse) Descriptor() ([]byte, []int) {
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *GenerateTrickplayResponse) GetTransformSessionId() string {
+	if x != nil {
+		return x.TransformSessionId
+	}
+	return ""
+}
+
+func (x *GenerateTrickplayResponse) GetTrickplay() *TrickplaySheet {
+	if x != nil {
+		return x.Trickplay
+	}
+	return nil
+}
+
+func (x *GenerateTrickplayResponse) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
 type StopTransformSessionRequest struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
 	TransformSessionId string                 `protobuf:"bytes,1,opt,name=transform_session_id,json=transformSessionId,proto3" json:"transform_session_id,omitempty"`
@@ -1460,7 +2096,7 @@ type StopTransformSessionRequest struct {
 
 func (x *StopTransformSessionRequest) Reset() {
 	*x = StopTransformSessionRequest{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[22]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1472,7 +2108,7 @@ func (x *StopTransformSessionRequest) String() string {
 func (*StopTransformSessionRequest) ProtoMessage() {}
 
 func (x *StopTransformSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[22]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1485,7 +2121,7 @@ func (x *StopTransformSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopTransformSessionRequest.ProtoReflect.Descriptor instead.
 func (*StopTransformSessionRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{22}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *StopTransformSessionRequest) GetTransformSessionId() string {
@@ -1503,7 +2139,7 @@ type StopTransformSessionResponse struct {
 
 func (x *StopTransformSessionResponse) Reset() {
 	*x = StopTransformSessionResponse{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[23]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1515,7 +2151,7 @@ func (x *StopTransformSessionResponse) String() string {
 func (*StopTransformSessionResponse) ProtoMessage() {}
 
 func (x *StopTransformSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[23]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1528,14 +2164,14 @@ func (x *StopTransformSessionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopTransformSessionResponse.ProtoReflect.Descriptor instead.
 func (*StopTransformSessionResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{23}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{29}
 }
 
 var File_suyori_plugin_v1_playback_proto protoreflect.FileDescriptor
 
 const file_suyori_plugin_v1_playback_proto_rawDesc = "" +
 	"\n" +
-	"\x1fsuyori/plugin/v1/playback.proto\x12\x10suyori.plugin.v1\x1a\x1csuyori/common/v1/types.proto\x1a\x1dsuyori/plugin/v1/source.proto\"\xa6\x02\n" +
+	"\x1fsuyori/plugin/v1/playback.proto\x12\x10suyori.plugin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1csuyori/common/v1/types.proto\x1a\x1dsuyori/plugin/v1/source.proto\"\xe2\x02\n" +
 	"\rSubtitleTrack\x12\x19\n" +
 	"\btrack_id\x18\x01 \x01(\tR\atrackId\x12\x1a\n" +
 	"\blanguage\x18\x02 \x01(\tR\blanguage\x12\x14\n" +
@@ -1544,16 +2180,23 @@ const file_suyori_plugin_v1_playback_proto_rawDesc = "" +
 	"\x10hearing_impaired\x18\x05 \x01(\bR\x0fhearingImpaired\x12\x16\n" +
 	"\x06forced\x18\x06 \x01(\bR\x06forced\x12(\n" +
 	"\x10source_plugin_id\x18\a \x01(\tR\x0esourcePluginId\x12.\n" +
-	"\x10match_confidence\x18\b \x01(\x02H\x00R\x0fmatchConfidence\x88\x01\x01B\x13\n" +
-	"\x11_match_confidence\"\xf7\x01\n" +
+	"\x10match_confidence\x18\b \x01(\x02H\x00R\x0fmatchConfidence\x88\x01\x01\x12\x1b\n" +
+	"\tfont_urls\x18\t \x03(\tR\bfontUrls\x12\x15\n" +
+	"\x03url\x18\n" +
+	" \x01(\tH\x01R\x03url\x88\x01\x01B\x13\n" +
+	"\x11_match_confidenceB\x06\n" +
+	"\x04_url\"\xa7\x02\n" +
 	"\x16SearchSubtitlesRequest\x124\n" +
 	"\x05media\x18\x01 \x01(\v2\x1e.suyori.common.v1.CanonicalRefR\x05media\x12;\n" +
 	"\aepisode\x18\x02 \x01(\v2\x1c.suyori.common.v1.EpisodeRefH\x00R\aepisode\x88\x01\x01\x12\x1c\n" +
 	"\tlanguages\x18\x03 \x03(\tR\tlanguages\x12\x1b\n" +
 	"\tfile_hash\x18\x04 \x01(\tR\bfileHash\x12#\n" +
-	"\rrelease_title\x18\x05 \x01(\tR\freleaseTitleB\n" +
+	"\rrelease_title\x18\x05 \x01(\tR\freleaseTitle\x12 \n" +
+	"\tfile_name\x18\x06 \x01(\tH\x01R\bfileName\x88\x01\x01B\n" +
 	"\n" +
-	"\b_episode\"R\n" +
+	"\b_episodeB\f\n" +
+	"\n" +
+	"_file_name\"R\n" +
 	"\x17SearchSubtitlesResponse\x127\n" +
 	"\x06tracks\x18\x01 \x03(\v2\x1f.suyori.plugin.v1.SubtitleTrackR\x06tracks\"1\n" +
 	"\x14FetchSubtitleRequest\x12\x19\n" +
@@ -1572,7 +2215,7 @@ const file_suyori_plugin_v1_playback_proto_rawDesc = "" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x12#\n" +
 	"\rstart_seconds\x18\x02 \x01(\x01R\fstartSeconds\x12\x1f\n" +
 	"\vend_seconds\x18\x03 \x01(\x01R\n" +
-	"endSeconds\"\xca\x01\n" +
+	"endSeconds\"\xf4\x01\n" +
 	"\x0eTrickplaySheet\x12)\n" +
 	"\x10interval_seconds\x18\x01 \x01(\rR\x0fintervalSeconds\x12\x1d\n" +
 	"\n" +
@@ -1582,7 +2225,10 @@ const file_suyori_plugin_v1_playback_proto_rawDesc = "" +
 	"\acolumns\x18\x04 \x01(\rR\acolumns\x12\x12\n" +
 	"\x04rows\x18\x05 \x01(\rR\x04rows\x12\x1f\n" +
 	"\vsprite_urls\x18\x06 \x03(\tR\n" +
-	"spriteUrls\"\xe0\x01\n" +
+	"spriteUrls\x12\x1c\n" +
+	"\avtt_url\x18\a \x01(\tH\x00R\x06vttUrl\x88\x01\x01B\n" +
+	"\n" +
+	"\b_vtt_url\"\xe0\x01\n" +
 	"\x1aGetPlaybackSegmentsRequest\x124\n" +
 	"\x05media\x18\x01 \x01(\v2\x1e.suyori.common.v1.CanonicalRefR\x05media\x12;\n" +
 	"\aepisode\x18\x02 \x01(\v2\x1c.suyori.common.v1.EpisodeRefH\x00R\aepisode\x88\x01\x01\x12.\n" +
@@ -1591,24 +2237,34 @@ const file_suyori_plugin_v1_playback_proto_rawDesc = "" +
 	"\b_episodeB\x13\n" +
 	"\x11_duration_seconds\"Y\n" +
 	"\x1bGetPlaybackSegmentsResponse\x12:\n" +
-	"\bsegments\x18\x01 \x03(\v2\x1e.suyori.plugin.v1.MediaSegmentR\bsegments\"\xb2\x01\n" +
+	"\bsegments\x18\x01 \x03(\v2\x1e.suyori.plugin.v1.MediaSegmentR\bsegments\"\xdc\x02\n" +
 	"\x12GetChaptersRequest\x124\n" +
 	"\x05media\x18\x01 \x01(\v2\x1e.suyori.common.v1.CanonicalRefR\x05media\x12;\n" +
 	"\aepisode\x18\x02 \x01(\v2\x1c.suyori.common.v1.EpisodeRefH\x00R\aepisode\x88\x01\x01\x12\x1d\n" +
 	"\n" +
-	"stream_url\x18\x03 \x01(\tR\tstreamUrlB\n" +
+	"stream_url\x18\x03 \x01(\tR\tstreamUrl\x12d\n" +
+	"\x10required_headers\x18\x04 \x03(\v29.suyori.plugin.v1.GetChaptersRequest.RequiredHeadersEntryR\x0frequiredHeaders\x1aB\n" +
+	"\x14RequiredHeadersEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\n" +
 	"\n" +
 	"\b_episode\"P\n" +
 	"\x13GetChaptersResponse\x129\n" +
-	"\bchapters\x18\x01 \x03(\v2\x1d.suyori.plugin.v1.ChapterMarkR\bchapters\"\x94\x01\n" +
+	"\bchapters\x18\x01 \x03(\v2\x1d.suyori.plugin.v1.ChapterMarkR\bchapters\"\xde\x02\n" +
 	"\x13GetTrickplayRequest\x124\n" +
 	"\x05media\x18\x01 \x01(\v2\x1e.suyori.common.v1.CanonicalRefR\x05media\x12;\n" +
-	"\aepisode\x18\x02 \x01(\v2\x1c.suyori.common.v1.EpisodeRefH\x00R\aepisode\x88\x01\x01B\n" +
+	"\aepisode\x18\x02 \x01(\v2\x1c.suyori.common.v1.EpisodeRefH\x00R\aepisode\x88\x01\x01\x12\x1d\n" +
+	"\n" +
+	"stream_url\x18\x03 \x01(\tR\tstreamUrl\x12e\n" +
+	"\x10required_headers\x18\x04 \x03(\v2:.suyori.plugin.v1.GetTrickplayRequest.RequiredHeadersEntryR\x0frequiredHeaders\x1aB\n" +
+	"\x14RequiredHeadersEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\n" +
 	"\n" +
 	"\b_episode\"]\n" +
 	"\x14GetTrickplayResponse\x12;\n" +
 	"\x05sheet\x18\x01 \x01(\v2 .suyori.plugin.v1.TrickplaySheetH\x00R\x05sheet\x88\x01\x01B\b\n" +
-	"\x06_sheet\"\xe4\x03\n" +
+	"\x06_sheet\"\xd6\x04\n" +
 	"\x15TransformCapabilities\x12G\n" +
 	"\x0fsupported_modes\x18\x01 \x03(\x0e2\x1e.suyori.common.v1.DeliveryModeR\x0esupportedModes\x12J\n" +
 	"\x0ehardware_accel\x18\x02 \x03(\x0e2#.suyori.common.v1.HardwareAccelKindR\rhardwareAccel\x126\n" +
@@ -1617,7 +2273,10 @@ const file_suyori_plugin_v1_playback_proto_rawDesc = "" +
 	"\x12preserves_chapters\x18\x05 \x01(\bR\x11preservesChapters\x124\n" +
 	"\x16preserves_hdr_metadata\x18\x06 \x01(\bR\x14preservesHdrMetadata\x126\n" +
 	"\x17max_concurrent_sessions\x18\a \x01(\rR\x15maxConcurrentSessions\x12'\n" +
-	"\x0factive_sessions\x18\b \x01(\rR\x0eactiveSessions\"\xf0\x02\n" +
+	"\x0factive_sessions\x18\b \x01(\rR\x0eactiveSessions\x120\n" +
+	"\x14supports_probe_media\x18\t \x01(\bR\x12supportsProbeMedia\x12>\n" +
+	"\x1bsupports_generate_trickplay\x18\n" +
+	" \x01(\bR\x19supportsGenerateTrickplay\"\xf0\x02\n" +
 	"\x15TransformPolicyLimits\x120\n" +
 	"\x14allow_lossless_remux\x18\x01 \x01(\bR\x12allowLosslessRemux\x122\n" +
 	"\x15allow_audio_transcode\x18\x02 \x01(\bR\x13allowAudioTranscode\x122\n" +
@@ -1642,16 +2301,86 @@ const file_suyori_plugin_v1_playback_proto_rawDesc = "" +
 	"\rsource_stream\x18\x01 \x01(\v2'.suyori.plugin.v1.MediaStreamDescriptorR\fsourceStream\x12<\n" +
 	"\x06client\x18\x02 \x01(\v2$.suyori.common.v1.ClientCapabilitiesR\x06client\x12?\n" +
 	"\x06limits\x18\x03 \x01(\v2'.suyori.plugin.v1.TransformPolicyLimitsR\x06limits\x124\n" +
-	"\x16start_position_seconds\x18\x04 \x01(\x01R\x14startPositionSeconds\"\xdb\x02\n" +
+	"\x16start_position_seconds\x18\x04 \x01(\x01R\x14startPositionSeconds\"\x9e\x05\n" +
 	"\x1dStartTransformSessionResponse\x120\n" +
 	"\x14transform_session_id\x18\x01 \x01(\tR\x12transformSessionId\x12?\n" +
 	"\vactive_mode\x18\x02 \x01(\x0e2\x1e.suyori.common.v1.DeliveryModeR\n" +
 	"activeMode\x123\n" +
 	"\x16playlist_or_stream_url\x18\x03 \x01(\tR\x13playlistOrStreamUrl\x12V\n" +
-	"\aheaders\x18\x04 \x03(\v2<.suyori.plugin.v1.StartTransformSessionResponse.HeadersEntryR\aheaders\x1a:\n" +
+	"\aheaders\x18\x04 \x03(\v2<.suyori.plugin.v1.StartTransformSessionResponse.HeadersEntryR\aheaders\x12N\n" +
+	"\x12embedded_subtitles\x18\x05 \x03(\v2\x1f.suyori.plugin.v1.SubtitleTrackR\x11embeddedSubtitles\x129\n" +
+	"\bchapters\x18\x06 \x03(\v2\x1d.suyori.plugin.v1.ChapterMarkR\bchapters\x12C\n" +
+	"\ttrickplay\x18\a \x01(\v2 .suyori.plugin.v1.TrickplaySheetH\x00R\ttrickplay\x88\x01\x01\x12Q\n" +
+	"\routput_stream\x18\b \x01(\v2'.suyori.plugin.v1.MediaStreamDescriptorH\x01R\foutputStream\x88\x01\x01\x1a:\n" +
 	"\fHeadersEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"O\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\f\n" +
+	"\n" +
+	"_trickplayB\x10\n" +
+	"\x0e_output_stream\"a\n" +
+	"\x11ProbeMediaRequest\x12L\n" +
+	"\rsource_stream\x18\x01 \x01(\v2'.suyori.plugin.v1.MediaStreamDescriptorR\fsourceStream\"\xeb\x01\n" +
+	"\x10ProbedAudioTrack\x12!\n" +
+	"\fstream_index\x18\x01 \x01(\rR\vstreamIndex\x12\x14\n" +
+	"\x05codec\x18\x02 \x01(\tR\x05codec\x12\x1f\n" +
+	"\bchannels\x18\x03 \x01(\rH\x00R\bchannels\x88\x01\x01\x12\x1f\n" +
+	"\blanguage\x18\x04 \x01(\tH\x01R\blanguage\x88\x01\x01\x12\x19\n" +
+	"\x05title\x18\x05 \x01(\tH\x02R\x05title\x88\x01\x01\x12\x1d\n" +
+	"\n" +
+	"is_default\x18\x06 \x01(\bR\tisDefaultB\v\n" +
+	"\t_channelsB\v\n" +
+	"\t_languageB\b\n" +
+	"\x06_title\"\x83\x02\n" +
+	"\x13ProbedSubtitleTrack\x12!\n" +
+	"\fstream_index\x18\x01 \x01(\rR\vstreamIndex\x12\x14\n" +
+	"\x05codec\x18\x02 \x01(\tR\x05codec\x12\x1f\n" +
+	"\blanguage\x18\x03 \x01(\tH\x00R\blanguage\x88\x01\x01\x12\x19\n" +
+	"\x05title\x18\x04 \x01(\tH\x01R\x05title\x88\x01\x01\x12\x16\n" +
+	"\x06forced\x18\x05 \x01(\bR\x06forced\x12\x1d\n" +
+	"\n" +
+	"is_default\x18\x06 \x01(\bR\tisDefault\x12)\n" +
+	"\x10hearing_impaired\x18\a \x01(\bR\x0fhearingImpairedB\v\n" +
+	"\t_languageB\b\n" +
+	"\x06_title\"\xe6\x05\n" +
+	"\x12ProbeMediaResponse\x12\x1c\n" +
+	"\tcontainer\x18\x01 \x01(\tR\tcontainer\x12.\n" +
+	"\x10duration_seconds\x18\x02 \x01(\x01H\x00R\x0fdurationSeconds\x88\x01\x01\x12$\n" +
+	"\vvideo_codec\x18\x03 \x01(\tH\x01R\n" +
+	"videoCodec\x88\x01\x01\x12\x19\n" +
+	"\x05width\x18\x04 \x01(\rH\x02R\x05width\x88\x01\x01\x12\x1b\n" +
+	"\x06height\x18\x05 \x01(\rH\x03R\x06height\x88\x01\x01\x12 \n" +
+	"\tbit_depth\x18\x06 \x01(\rH\x04R\bbitDepth\x88\x01\x01\x12B\n" +
+	"\vhdr_profile\x18\a \x01(\x0e2\x1c.suyori.common.v1.HdrProfileH\x05R\n" +
+	"hdrProfile\x88\x01\x01\x12[\n" +
+	"\x14dolby_vision_profile\x18\b \x01(\x0e2$.suyori.common.v1.DolbyVisionProfileH\x06R\x12dolbyVisionProfile\x88\x01\x01\x12E\n" +
+	"\faudio_tracks\x18\t \x03(\v2\".suyori.plugin.v1.ProbedAudioTrackR\vaudioTracks\x12N\n" +
+	"\x0fsubtitle_tracks\x18\n" +
+	" \x03(\v2%.suyori.plugin.v1.ProbedSubtitleTrackR\x0esubtitleTracks\x12)\n" +
+	"\x10attachment_count\x18\v \x01(\rR\x0fattachmentCount\x12.\n" +
+	"\x13embedded_font_count\x18\f \x01(\rR\x11embeddedFontCountB\x13\n" +
+	"\x11_duration_secondsB\x0e\n" +
+	"\f_video_codecB\b\n" +
+	"\x06_widthB\t\n" +
+	"\a_heightB\f\n" +
+	"\n" +
+	"_bit_depthB\x0e\n" +
+	"\f_hdr_profileB\x17\n" +
+	"\x15_dolby_vision_profile\"\x96\x02\n" +
+	"\x18GenerateTrickplayRequest\x12L\n" +
+	"\rsource_stream\x18\x01 \x01(\v2'.suyori.plugin.v1.MediaStreamDescriptorR\fsourceStream\x12.\n" +
+	"\x10interval_seconds\x18\x02 \x01(\rH\x00R\x0fintervalSeconds\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"tile_width\x18\x03 \x01(\rH\x01R\ttileWidth\x88\x01\x01\x12$\n" +
+	"\vtile_height\x18\x04 \x01(\rH\x02R\n" +
+	"tileHeight\x88\x01\x01B\x13\n" +
+	"\x11_interval_secondsB\r\n" +
+	"\v_tile_widthB\x0e\n" +
+	"\f_tile_height\"\xc8\x01\n" +
+	"\x19GenerateTrickplayResponse\x120\n" +
+	"\x14transform_session_id\x18\x01 \x01(\tR\x12transformSessionId\x12>\n" +
+	"\ttrickplay\x18\x02 \x01(\v2 .suyori.plugin.v1.TrickplaySheetR\ttrickplay\x129\n" +
+	"\n" +
+	"expires_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"O\n" +
 	"\x1bStopTransformSessionRequest\x120\n" +
 	"\x14transform_session_id\x18\x01 \x01(\tR\x12transformSessionId\"\x1e\n" +
 	"\x1cStopTransformSessionResponse*\xd0\x01\n" +
@@ -1668,8 +2397,11 @@ const file_suyori_plugin_v1_playback_proto_rawDesc = "" +
 	"\x1fPlaybackEnrichmentPluginService\x12r\n" +
 	"\x13GetPlaybackSegments\x12,.suyori.plugin.v1.GetPlaybackSegmentsRequest\x1a-.suyori.plugin.v1.GetPlaybackSegmentsResponse\x12Z\n" +
 	"\vGetChapters\x12$.suyori.plugin.v1.GetChaptersRequest\x1a%.suyori.plugin.v1.GetChaptersResponse\x12]\n" +
-	"\fGetTrickplay\x12%.suyori.plugin.v1.GetTrickplayRequest\x1a&.suyori.plugin.v1.GetTrickplayResponse2\xf7\x03\n" +
-	"\x1ePlaybackTransformPluginService\x12\x81\x01\n" +
+	"\fGetTrickplay\x12%.suyori.plugin.v1.GetTrickplayRequest\x1a&.suyori.plugin.v1.GetTrickplayResponse2\xbe\x05\n" +
+	"\x1ePlaybackTransformPluginService\x12W\n" +
+	"\n" +
+	"ProbeMedia\x12#.suyori.plugin.v1.ProbeMediaRequest\x1a$.suyori.plugin.v1.ProbeMediaResponse\x12l\n" +
+	"\x11GenerateTrickplay\x12*.suyori.plugin.v1.GenerateTrickplayRequest\x1a+.suyori.plugin.v1.GenerateTrickplayResponse\x12\x81\x01\n" +
 	"\x18GetTransformCapabilities\x121.suyori.plugin.v1.GetTransformCapabilitiesRequest\x1a2.suyori.plugin.v1.GetTransformCapabilitiesResponse\x12`\n" +
 	"\rPlanTransform\x12&.suyori.plugin.v1.PlanTransformRequest\x1a'.suyori.plugin.v1.PlanTransformResponse\x12x\n" +
 	"\x15StartTransformSession\x12..suyori.plugin.v1.StartTransformSessionRequest\x1a/.suyori.plugin.v1.StartTransformSessionResponse\x12u\n" +
@@ -1688,7 +2420,7 @@ func file_suyori_plugin_v1_playback_proto_rawDescGZIP() []byte {
 }
 
 var file_suyori_plugin_v1_playback_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_suyori_plugin_v1_playback_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
+var file_suyori_plugin_v1_playback_proto_msgTypes = make([]protoimpl.MessageInfo, 33)
 var file_suyori_plugin_v1_playback_proto_goTypes = []any{
 	(MediaSegmentKind)(0),                    // 0: suyori.plugin.v1.MediaSegmentKind
 	(*SubtitleTrack)(nil),                    // 1: suyori.plugin.v1.SubtitleTrack
@@ -1713,66 +2445,95 @@ var file_suyori_plugin_v1_playback_proto_goTypes = []any{
 	(*PlanTransformResponse)(nil),            // 20: suyori.plugin.v1.PlanTransformResponse
 	(*StartTransformSessionRequest)(nil),     // 21: suyori.plugin.v1.StartTransformSessionRequest
 	(*StartTransformSessionResponse)(nil),    // 22: suyori.plugin.v1.StartTransformSessionResponse
-	(*StopTransformSessionRequest)(nil),      // 23: suyori.plugin.v1.StopTransformSessionRequest
-	(*StopTransformSessionResponse)(nil),     // 24: suyori.plugin.v1.StopTransformSessionResponse
-	nil,                                      // 25: suyori.plugin.v1.StartTransformSessionResponse.HeadersEntry
-	(*v1.CanonicalRef)(nil),                  // 26: suyori.common.v1.CanonicalRef
-	(*v1.EpisodeRef)(nil),                    // 27: suyori.common.v1.EpisodeRef
-	(v1.DeliveryMode)(0),                     // 28: suyori.common.v1.DeliveryMode
-	(v1.HardwareAccelKind)(0),                // 29: suyori.common.v1.HardwareAccelKind
-	(*MediaStreamDescriptor)(nil),            // 30: suyori.plugin.v1.MediaStreamDescriptor
-	(*v1.ClientCapabilities)(nil),            // 31: suyori.common.v1.ClientCapabilities
+	(*ProbeMediaRequest)(nil),                // 23: suyori.plugin.v1.ProbeMediaRequest
+	(*ProbedAudioTrack)(nil),                 // 24: suyori.plugin.v1.ProbedAudioTrack
+	(*ProbedSubtitleTrack)(nil),              // 25: suyori.plugin.v1.ProbedSubtitleTrack
+	(*ProbeMediaResponse)(nil),               // 26: suyori.plugin.v1.ProbeMediaResponse
+	(*GenerateTrickplayRequest)(nil),         // 27: suyori.plugin.v1.GenerateTrickplayRequest
+	(*GenerateTrickplayResponse)(nil),        // 28: suyori.plugin.v1.GenerateTrickplayResponse
+	(*StopTransformSessionRequest)(nil),      // 29: suyori.plugin.v1.StopTransformSessionRequest
+	(*StopTransformSessionResponse)(nil),     // 30: suyori.plugin.v1.StopTransformSessionResponse
+	nil,                                      // 31: suyori.plugin.v1.GetChaptersRequest.RequiredHeadersEntry
+	nil,                                      // 32: suyori.plugin.v1.GetTrickplayRequest.RequiredHeadersEntry
+	nil,                                      // 33: suyori.plugin.v1.StartTransformSessionResponse.HeadersEntry
+	(*v1.CanonicalRef)(nil),                  // 34: suyori.common.v1.CanonicalRef
+	(*v1.EpisodeRef)(nil),                    // 35: suyori.common.v1.EpisodeRef
+	(v1.DeliveryMode)(0),                     // 36: suyori.common.v1.DeliveryMode
+	(v1.HardwareAccelKind)(0),                // 37: suyori.common.v1.HardwareAccelKind
+	(*MediaStreamDescriptor)(nil),            // 38: suyori.plugin.v1.MediaStreamDescriptor
+	(*v1.ClientCapabilities)(nil),            // 39: suyori.common.v1.ClientCapabilities
+	(v1.HdrProfile)(0),                       // 40: suyori.common.v1.HdrProfile
+	(v1.DolbyVisionProfile)(0),               // 41: suyori.common.v1.DolbyVisionProfile
+	(*timestamppb.Timestamp)(nil),            // 42: google.protobuf.Timestamp
 }
 var file_suyori_plugin_v1_playback_proto_depIdxs = []int32{
-	26, // 0: suyori.plugin.v1.SearchSubtitlesRequest.media:type_name -> suyori.common.v1.CanonicalRef
-	27, // 1: suyori.plugin.v1.SearchSubtitlesRequest.episode:type_name -> suyori.common.v1.EpisodeRef
+	34, // 0: suyori.plugin.v1.SearchSubtitlesRequest.media:type_name -> suyori.common.v1.CanonicalRef
+	35, // 1: suyori.plugin.v1.SearchSubtitlesRequest.episode:type_name -> suyori.common.v1.EpisodeRef
 	1,  // 2: suyori.plugin.v1.SearchSubtitlesResponse.tracks:type_name -> suyori.plugin.v1.SubtitleTrack
 	0,  // 3: suyori.plugin.v1.MediaSegment.kind:type_name -> suyori.plugin.v1.MediaSegmentKind
-	26, // 4: suyori.plugin.v1.GetPlaybackSegmentsRequest.media:type_name -> suyori.common.v1.CanonicalRef
-	27, // 5: suyori.plugin.v1.GetPlaybackSegmentsRequest.episode:type_name -> suyori.common.v1.EpisodeRef
+	34, // 4: suyori.plugin.v1.GetPlaybackSegmentsRequest.media:type_name -> suyori.common.v1.CanonicalRef
+	35, // 5: suyori.plugin.v1.GetPlaybackSegmentsRequest.episode:type_name -> suyori.common.v1.EpisodeRef
 	6,  // 6: suyori.plugin.v1.GetPlaybackSegmentsResponse.segments:type_name -> suyori.plugin.v1.MediaSegment
-	26, // 7: suyori.plugin.v1.GetChaptersRequest.media:type_name -> suyori.common.v1.CanonicalRef
-	27, // 8: suyori.plugin.v1.GetChaptersRequest.episode:type_name -> suyori.common.v1.EpisodeRef
-	7,  // 9: suyori.plugin.v1.GetChaptersResponse.chapters:type_name -> suyori.plugin.v1.ChapterMark
-	26, // 10: suyori.plugin.v1.GetTrickplayRequest.media:type_name -> suyori.common.v1.CanonicalRef
-	27, // 11: suyori.plugin.v1.GetTrickplayRequest.episode:type_name -> suyori.common.v1.EpisodeRef
-	8,  // 12: suyori.plugin.v1.GetTrickplayResponse.sheet:type_name -> suyori.plugin.v1.TrickplaySheet
-	28, // 13: suyori.plugin.v1.TransformCapabilities.supported_modes:type_name -> suyori.common.v1.DeliveryMode
-	29, // 14: suyori.plugin.v1.TransformCapabilities.hardware_accel:type_name -> suyori.common.v1.HardwareAccelKind
-	15, // 15: suyori.plugin.v1.GetTransformCapabilitiesResponse.capabilities:type_name -> suyori.plugin.v1.TransformCapabilities
-	30, // 16: suyori.plugin.v1.PlanTransformRequest.source_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
-	31, // 17: suyori.plugin.v1.PlanTransformRequest.client:type_name -> suyori.common.v1.ClientCapabilities
-	16, // 18: suyori.plugin.v1.PlanTransformRequest.limits:type_name -> suyori.plugin.v1.TransformPolicyLimits
-	28, // 19: suyori.plugin.v1.PlanTransformResponse.planned_mode:type_name -> suyori.common.v1.DeliveryMode
-	29, // 20: suyori.plugin.v1.PlanTransformResponse.planned_hw_accel:type_name -> suyori.common.v1.HardwareAccelKind
-	30, // 21: suyori.plugin.v1.StartTransformSessionRequest.source_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
-	31, // 22: suyori.plugin.v1.StartTransformSessionRequest.client:type_name -> suyori.common.v1.ClientCapabilities
-	16, // 23: suyori.plugin.v1.StartTransformSessionRequest.limits:type_name -> suyori.plugin.v1.TransformPolicyLimits
-	28, // 24: suyori.plugin.v1.StartTransformSessionResponse.active_mode:type_name -> suyori.common.v1.DeliveryMode
-	25, // 25: suyori.plugin.v1.StartTransformSessionResponse.headers:type_name -> suyori.plugin.v1.StartTransformSessionResponse.HeadersEntry
-	2,  // 26: suyori.plugin.v1.SubtitlesPluginService.SearchSubtitles:input_type -> suyori.plugin.v1.SearchSubtitlesRequest
-	4,  // 27: suyori.plugin.v1.SubtitlesPluginService.FetchSubtitle:input_type -> suyori.plugin.v1.FetchSubtitleRequest
-	9,  // 28: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetPlaybackSegments:input_type -> suyori.plugin.v1.GetPlaybackSegmentsRequest
-	11, // 29: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetChapters:input_type -> suyori.plugin.v1.GetChaptersRequest
-	13, // 30: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetTrickplay:input_type -> suyori.plugin.v1.GetTrickplayRequest
-	17, // 31: suyori.plugin.v1.PlaybackTransformPluginService.GetTransformCapabilities:input_type -> suyori.plugin.v1.GetTransformCapabilitiesRequest
-	19, // 32: suyori.plugin.v1.PlaybackTransformPluginService.PlanTransform:input_type -> suyori.plugin.v1.PlanTransformRequest
-	21, // 33: suyori.plugin.v1.PlaybackTransformPluginService.StartTransformSession:input_type -> suyori.plugin.v1.StartTransformSessionRequest
-	23, // 34: suyori.plugin.v1.PlaybackTransformPluginService.StopTransformSession:input_type -> suyori.plugin.v1.StopTransformSessionRequest
-	3,  // 35: suyori.plugin.v1.SubtitlesPluginService.SearchSubtitles:output_type -> suyori.plugin.v1.SearchSubtitlesResponse
-	5,  // 36: suyori.plugin.v1.SubtitlesPluginService.FetchSubtitle:output_type -> suyori.plugin.v1.FetchSubtitleResponse
-	10, // 37: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetPlaybackSegments:output_type -> suyori.plugin.v1.GetPlaybackSegmentsResponse
-	12, // 38: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetChapters:output_type -> suyori.plugin.v1.GetChaptersResponse
-	14, // 39: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetTrickplay:output_type -> suyori.plugin.v1.GetTrickplayResponse
-	18, // 40: suyori.plugin.v1.PlaybackTransformPluginService.GetTransformCapabilities:output_type -> suyori.plugin.v1.GetTransformCapabilitiesResponse
-	20, // 41: suyori.plugin.v1.PlaybackTransformPluginService.PlanTransform:output_type -> suyori.plugin.v1.PlanTransformResponse
-	22, // 42: suyori.plugin.v1.PlaybackTransformPluginService.StartTransformSession:output_type -> suyori.plugin.v1.StartTransformSessionResponse
-	24, // 43: suyori.plugin.v1.PlaybackTransformPluginService.StopTransformSession:output_type -> suyori.plugin.v1.StopTransformSessionResponse
-	35, // [35:44] is the sub-list for method output_type
-	26, // [26:35] is the sub-list for method input_type
-	26, // [26:26] is the sub-list for extension type_name
-	26, // [26:26] is the sub-list for extension extendee
-	0,  // [0:26] is the sub-list for field type_name
+	34, // 7: suyori.plugin.v1.GetChaptersRequest.media:type_name -> suyori.common.v1.CanonicalRef
+	35, // 8: suyori.plugin.v1.GetChaptersRequest.episode:type_name -> suyori.common.v1.EpisodeRef
+	31, // 9: suyori.plugin.v1.GetChaptersRequest.required_headers:type_name -> suyori.plugin.v1.GetChaptersRequest.RequiredHeadersEntry
+	7,  // 10: suyori.plugin.v1.GetChaptersResponse.chapters:type_name -> suyori.plugin.v1.ChapterMark
+	34, // 11: suyori.plugin.v1.GetTrickplayRequest.media:type_name -> suyori.common.v1.CanonicalRef
+	35, // 12: suyori.plugin.v1.GetTrickplayRequest.episode:type_name -> suyori.common.v1.EpisodeRef
+	32, // 13: suyori.plugin.v1.GetTrickplayRequest.required_headers:type_name -> suyori.plugin.v1.GetTrickplayRequest.RequiredHeadersEntry
+	8,  // 14: suyori.plugin.v1.GetTrickplayResponse.sheet:type_name -> suyori.plugin.v1.TrickplaySheet
+	36, // 15: suyori.plugin.v1.TransformCapabilities.supported_modes:type_name -> suyori.common.v1.DeliveryMode
+	37, // 16: suyori.plugin.v1.TransformCapabilities.hardware_accel:type_name -> suyori.common.v1.HardwareAccelKind
+	15, // 17: suyori.plugin.v1.GetTransformCapabilitiesResponse.capabilities:type_name -> suyori.plugin.v1.TransformCapabilities
+	38, // 18: suyori.plugin.v1.PlanTransformRequest.source_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
+	39, // 19: suyori.plugin.v1.PlanTransformRequest.client:type_name -> suyori.common.v1.ClientCapabilities
+	16, // 20: suyori.plugin.v1.PlanTransformRequest.limits:type_name -> suyori.plugin.v1.TransformPolicyLimits
+	36, // 21: suyori.plugin.v1.PlanTransformResponse.planned_mode:type_name -> suyori.common.v1.DeliveryMode
+	37, // 22: suyori.plugin.v1.PlanTransformResponse.planned_hw_accel:type_name -> suyori.common.v1.HardwareAccelKind
+	38, // 23: suyori.plugin.v1.StartTransformSessionRequest.source_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
+	39, // 24: suyori.plugin.v1.StartTransformSessionRequest.client:type_name -> suyori.common.v1.ClientCapabilities
+	16, // 25: suyori.plugin.v1.StartTransformSessionRequest.limits:type_name -> suyori.plugin.v1.TransformPolicyLimits
+	36, // 26: suyori.plugin.v1.StartTransformSessionResponse.active_mode:type_name -> suyori.common.v1.DeliveryMode
+	33, // 27: suyori.plugin.v1.StartTransformSessionResponse.headers:type_name -> suyori.plugin.v1.StartTransformSessionResponse.HeadersEntry
+	1,  // 28: suyori.plugin.v1.StartTransformSessionResponse.embedded_subtitles:type_name -> suyori.plugin.v1.SubtitleTrack
+	7,  // 29: suyori.plugin.v1.StartTransformSessionResponse.chapters:type_name -> suyori.plugin.v1.ChapterMark
+	8,  // 30: suyori.plugin.v1.StartTransformSessionResponse.trickplay:type_name -> suyori.plugin.v1.TrickplaySheet
+	38, // 31: suyori.plugin.v1.StartTransformSessionResponse.output_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
+	38, // 32: suyori.plugin.v1.ProbeMediaRequest.source_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
+	40, // 33: suyori.plugin.v1.ProbeMediaResponse.hdr_profile:type_name -> suyori.common.v1.HdrProfile
+	41, // 34: suyori.plugin.v1.ProbeMediaResponse.dolby_vision_profile:type_name -> suyori.common.v1.DolbyVisionProfile
+	24, // 35: suyori.plugin.v1.ProbeMediaResponse.audio_tracks:type_name -> suyori.plugin.v1.ProbedAudioTrack
+	25, // 36: suyori.plugin.v1.ProbeMediaResponse.subtitle_tracks:type_name -> suyori.plugin.v1.ProbedSubtitleTrack
+	38, // 37: suyori.plugin.v1.GenerateTrickplayRequest.source_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
+	8,  // 38: suyori.plugin.v1.GenerateTrickplayResponse.trickplay:type_name -> suyori.plugin.v1.TrickplaySheet
+	42, // 39: suyori.plugin.v1.GenerateTrickplayResponse.expires_at:type_name -> google.protobuf.Timestamp
+	2,  // 40: suyori.plugin.v1.SubtitlesPluginService.SearchSubtitles:input_type -> suyori.plugin.v1.SearchSubtitlesRequest
+	4,  // 41: suyori.plugin.v1.SubtitlesPluginService.FetchSubtitle:input_type -> suyori.plugin.v1.FetchSubtitleRequest
+	9,  // 42: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetPlaybackSegments:input_type -> suyori.plugin.v1.GetPlaybackSegmentsRequest
+	11, // 43: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetChapters:input_type -> suyori.plugin.v1.GetChaptersRequest
+	13, // 44: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetTrickplay:input_type -> suyori.plugin.v1.GetTrickplayRequest
+	23, // 45: suyori.plugin.v1.PlaybackTransformPluginService.ProbeMedia:input_type -> suyori.plugin.v1.ProbeMediaRequest
+	27, // 46: suyori.plugin.v1.PlaybackTransformPluginService.GenerateTrickplay:input_type -> suyori.plugin.v1.GenerateTrickplayRequest
+	17, // 47: suyori.plugin.v1.PlaybackTransformPluginService.GetTransformCapabilities:input_type -> suyori.plugin.v1.GetTransformCapabilitiesRequest
+	19, // 48: suyori.plugin.v1.PlaybackTransformPluginService.PlanTransform:input_type -> suyori.plugin.v1.PlanTransformRequest
+	21, // 49: suyori.plugin.v1.PlaybackTransformPluginService.StartTransformSession:input_type -> suyori.plugin.v1.StartTransformSessionRequest
+	29, // 50: suyori.plugin.v1.PlaybackTransformPluginService.StopTransformSession:input_type -> suyori.plugin.v1.StopTransformSessionRequest
+	3,  // 51: suyori.plugin.v1.SubtitlesPluginService.SearchSubtitles:output_type -> suyori.plugin.v1.SearchSubtitlesResponse
+	5,  // 52: suyori.plugin.v1.SubtitlesPluginService.FetchSubtitle:output_type -> suyori.plugin.v1.FetchSubtitleResponse
+	10, // 53: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetPlaybackSegments:output_type -> suyori.plugin.v1.GetPlaybackSegmentsResponse
+	12, // 54: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetChapters:output_type -> suyori.plugin.v1.GetChaptersResponse
+	14, // 55: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetTrickplay:output_type -> suyori.plugin.v1.GetTrickplayResponse
+	26, // 56: suyori.plugin.v1.PlaybackTransformPluginService.ProbeMedia:output_type -> suyori.plugin.v1.ProbeMediaResponse
+	28, // 57: suyori.plugin.v1.PlaybackTransformPluginService.GenerateTrickplay:output_type -> suyori.plugin.v1.GenerateTrickplayResponse
+	18, // 58: suyori.plugin.v1.PlaybackTransformPluginService.GetTransformCapabilities:output_type -> suyori.plugin.v1.GetTransformCapabilitiesResponse
+	20, // 59: suyori.plugin.v1.PlaybackTransformPluginService.PlanTransform:output_type -> suyori.plugin.v1.PlanTransformResponse
+	22, // 60: suyori.plugin.v1.PlaybackTransformPluginService.StartTransformSession:output_type -> suyori.plugin.v1.StartTransformSessionResponse
+	30, // 61: suyori.plugin.v1.PlaybackTransformPluginService.StopTransformSession:output_type -> suyori.plugin.v1.StopTransformSessionResponse
+	51, // [51:62] is the sub-list for method output_type
+	40, // [40:51] is the sub-list for method input_type
+	40, // [40:40] is the sub-list for extension type_name
+	40, // [40:40] is the sub-list for extension extendee
+	0,  // [0:40] is the sub-list for field type_name
 }
 
 func init() { file_suyori_plugin_v1_playback_proto_init() }
@@ -1783,18 +2544,24 @@ func file_suyori_plugin_v1_playback_proto_init() {
 	file_suyori_plugin_v1_source_proto_init()
 	file_suyori_plugin_v1_playback_proto_msgTypes[0].OneofWrappers = []any{}
 	file_suyori_plugin_v1_playback_proto_msgTypes[1].OneofWrappers = []any{}
+	file_suyori_plugin_v1_playback_proto_msgTypes[7].OneofWrappers = []any{}
 	file_suyori_plugin_v1_playback_proto_msgTypes[8].OneofWrappers = []any{}
 	file_suyori_plugin_v1_playback_proto_msgTypes[10].OneofWrappers = []any{}
 	file_suyori_plugin_v1_playback_proto_msgTypes[12].OneofWrappers = []any{}
 	file_suyori_plugin_v1_playback_proto_msgTypes[13].OneofWrappers = []any{}
 	file_suyori_plugin_v1_playback_proto_msgTypes[15].OneofWrappers = []any{}
+	file_suyori_plugin_v1_playback_proto_msgTypes[21].OneofWrappers = []any{}
+	file_suyori_plugin_v1_playback_proto_msgTypes[23].OneofWrappers = []any{}
+	file_suyori_plugin_v1_playback_proto_msgTypes[24].OneofWrappers = []any{}
+	file_suyori_plugin_v1_playback_proto_msgTypes[25].OneofWrappers = []any{}
+	file_suyori_plugin_v1_playback_proto_msgTypes[26].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_suyori_plugin_v1_playback_proto_rawDesc), len(file_suyori_plugin_v1_playback_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   25,
+			NumMessages:   33,
 			NumExtensions: 0,
 			NumServices:   3,
 		},
