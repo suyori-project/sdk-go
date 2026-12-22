@@ -168,15 +168,23 @@ func (x *MediaRelation) GetTargetExternalId() *v1.ExternalId {
 }
 
 type EpisodeMetadata struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	EpisodeRef     *v1.EpisodeRef         `protobuf:"bytes,1,opt,name=episode_ref,json=episodeRef,proto3" json:"episode_ref,omitempty"`
-	Titles         []*v1.LocalizedText    `protobuf:"bytes,2,rep,name=titles,proto3" json:"titles,omitempty"`
-	Synopses       []*v1.LocalizedText    `protobuf:"bytes,3,rep,name=synopses,proto3" json:"synopses,omitempty"`
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	EpisodeRef *v1.EpisodeRef         `protobuf:"bytes,1,opt,name=episode_ref,json=episodeRef,proto3" json:"episode_ref,omitempty"`
+	Titles     []*v1.LocalizedText    `protobuf:"bytes,2,rep,name=titles,proto3" json:"titles,omitempty"`
+	Synopses   []*v1.LocalizedText    `protobuf:"bytes,3,rep,name=synopses,proto3" json:"synopses,omitempty"`
+	// UTC premiere instant, including scheduled future episodes. Omit if
+	// unknown. Use midnight UTC for a provider supplying only a calendar date.
 	AiredAt        *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=aired_at,json=airedAt,proto3,oneof" json:"aired_at,omitempty"`
 	RuntimeSeconds *uint32                `protobuf:"varint,5,opt,name=runtime_seconds,json=runtimeSeconds,proto3,oneof" json:"runtime_seconds,omitempty"`
 	Artwork        []*v1.Artwork          `protobuf:"bytes,6,rep,name=artwork,proto3" json:"artwork,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Preferred episode still. Omit without an episode-specific image.
+	StillUrl *string `protobuf:"bytes,7,opt,name=still_url,json=stillUrl,proto3,oneof" json:"still_url,omitempty"`
+	// Omit when the provider has no filler classification.
+	IsFiller *bool `protobuf:"varint,8,opt,name=is_filler,json=isFiller,proto3,oneof" json:"is_filler,omitempty"`
+	// Omit when the provider has no recap classification.
+	IsRecap       *bool `protobuf:"varint,9,opt,name=is_recap,json=isRecap,proto3,oneof" json:"is_recap,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *EpisodeMetadata) Reset() {
@@ -251,6 +259,27 @@ func (x *EpisodeMetadata) GetArtwork() []*v1.Artwork {
 	return nil
 }
 
+func (x *EpisodeMetadata) GetStillUrl() string {
+	if x != nil && x.StillUrl != nil {
+		return *x.StillUrl
+	}
+	return ""
+}
+
+func (x *EpisodeMetadata) GetIsFiller() bool {
+	if x != nil && x.IsFiller != nil {
+		return *x.IsFiller
+	}
+	return false
+}
+
+func (x *EpisodeMetadata) GetIsRecap() bool {
+	if x != nil && x.IsRecap != nil {
+		return *x.IsRecap
+	}
+	return false
+}
+
 type MediaMetadata struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	Domain         v1.MediaDomain         `protobuf:"varint,1,opt,name=domain,proto3,enum=suyori.common.v1.MediaDomain" json:"domain,omitempty"`
@@ -271,8 +300,15 @@ type MediaMetadata struct {
 	Artwork        []*v1.Artwork          `protobuf:"bytes,16,rep,name=artwork,proto3" json:"artwork,omitempty"`
 	Relations      []*MediaRelation       `protobuf:"bytes,17,rep,name=relations,proto3" json:"relations,omitempty"`
 	IsAdult        bool                   `protobuf:"varint,18,opt,name=is_adult,json=isAdult,proto3" json:"is_adult,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Preferred landscape artwork for this entry. Omit if unknown.
+	BackdropUrl *string `protobuf:"bytes,19,opt,name=backdrop_url,json=backdropUrl,proto3,oneof" json:"backdrop_url,omitempty"`
+	// One-based next episode number within the entry or airing season.
+	// Omit for movies or when the episode number is unknown.
+	NextAiringEpisode *uint32 `protobuf:"varint,20,opt,name=next_airing_episode,json=nextAiringEpisode,proto3,oneof" json:"next_airing_episode,omitempty"`
+	// UTC instant of that airing. May be known without a number. Omit if unscheduled.
+	NextAiringAt  *timestamppb.Timestamp `protobuf:"bytes,21,opt,name=next_airing_at,json=nextAiringAt,proto3,oneof" json:"next_airing_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *MediaMetadata) Reset() {
@@ -429,6 +465,27 @@ func (x *MediaMetadata) GetIsAdult() bool {
 		return x.IsAdult
 	}
 	return false
+}
+
+func (x *MediaMetadata) GetBackdropUrl() string {
+	if x != nil && x.BackdropUrl != nil {
+		return *x.BackdropUrl
+	}
+	return ""
+}
+
+func (x *MediaMetadata) GetNextAiringEpisode() uint32 {
+	if x != nil && x.NextAiringEpisode != nil {
+		return *x.NextAiringEpisode
+	}
+	return 0
+}
+
+func (x *MediaMetadata) GetNextAiringAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.NextAiringAt
+	}
+	return nil
 }
 
 type GetMetadataCapabilitiesRequest struct {
@@ -942,7 +999,7 @@ const file_suyori_plugin_v1_metadata_proto_rawDesc = "" +
 	"\x0emax_batch_size\x18\a \x01(\rR\fmaxBatchSize\"\xa0\x01\n" +
 	"\rMediaRelation\x12C\n" +
 	"\rrelation_type\x18\x01 \x01(\x0e2\x1e.suyori.common.v1.RelationTypeR\frelationType\x12J\n" +
-	"\x12target_external_id\x18\x02 \x01(\v2\x1c.suyori.common.v1.ExternalIdR\x10targetExternalId\"\x86\x03\n" +
+	"\x12target_external_id\x18\x02 \x01(\v2\x1c.suyori.common.v1.ExternalIdR\x10targetExternalId\"\x93\x04\n" +
 	"\x0fEpisodeMetadata\x12=\n" +
 	"\vepisode_ref\x18\x01 \x01(\v2\x1c.suyori.common.v1.EpisodeRefR\n" +
 	"episodeRef\x127\n" +
@@ -950,9 +1007,17 @@ const file_suyori_plugin_v1_metadata_proto_rawDesc = "" +
 	"\bsynopses\x18\x03 \x03(\v2\x1f.suyori.common.v1.LocalizedTextR\bsynopses\x12:\n" +
 	"\baired_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\aairedAt\x88\x01\x01\x12,\n" +
 	"\x0fruntime_seconds\x18\x05 \x01(\rH\x01R\x0eruntimeSeconds\x88\x01\x01\x123\n" +
-	"\aartwork\x18\x06 \x03(\v2\x19.suyori.common.v1.ArtworkR\aartworkB\v\n" +
+	"\aartwork\x18\x06 \x03(\v2\x19.suyori.common.v1.ArtworkR\aartwork\x12 \n" +
+	"\tstill_url\x18\a \x01(\tH\x02R\bstillUrl\x88\x01\x01\x12 \n" +
+	"\tis_filler\x18\b \x01(\bH\x03R\bisFiller\x88\x01\x01\x12\x1e\n" +
+	"\bis_recap\x18\t \x01(\bH\x04R\aisRecap\x88\x01\x01B\v\n" +
 	"\t_aired_atB\x12\n" +
-	"\x10_runtime_seconds\"\xf0\a\n" +
+	"\x10_runtime_secondsB\f\n" +
+	"\n" +
+	"_still_urlB\f\n" +
+	"\n" +
+	"_is_fillerB\v\n" +
+	"\t_is_recap\"\xd0\t\n" +
 	"\rMediaMetadata\x125\n" +
 	"\x06domain\x18\x01 \x01(\x0e2\x1d.suyori.common.v1.MediaDomainR\x06domain\x12?\n" +
 	"\fexternal_ids\x18\x02 \x03(\v2\x1c.suyori.common.v1.ExternalIdR\vexternalIds\x12@\n" +
@@ -973,13 +1038,19 @@ const file_suyori_plugin_v1_metadata_proto_rawDesc = "" +
 	"\x0fcommunity_score\x18\x0f \x01(\x02H\x05R\x0ecommunityScore\x88\x01\x01\x123\n" +
 	"\aartwork\x18\x10 \x03(\v2\x19.suyori.common.v1.ArtworkR\aartwork\x12=\n" +
 	"\trelations\x18\x11 \x03(\v2\x1f.suyori.plugin.v1.MediaRelationR\trelations\x12\x19\n" +
-	"\bis_adult\x18\x12 \x01(\bR\aisAdultB\x0f\n" +
+	"\bis_adult\x18\x12 \x01(\bR\aisAdult\x12&\n" +
+	"\fbackdrop_url\x18\x13 \x01(\tH\x06R\vbackdropUrl\x88\x01\x01\x123\n" +
+	"\x13next_airing_episode\x18\x14 \x01(\rH\aR\x11nextAiringEpisode\x88\x01\x01\x12E\n" +
+	"\x0enext_airing_at\x18\x15 \x01(\v2\x1a.google.protobuf.TimestampH\bR\fnextAiringAt\x88\x01\x01B\x0f\n" +
 	"\r_release_yearB\r\n" +
 	"\v_started_atB\v\n" +
 	"\t_ended_atB\x11\n" +
 	"\x0f_total_episodesB\x12\n" +
 	"\x10_runtime_secondsB\x12\n" +
-	"\x10_community_score\" \n" +
+	"\x10_community_scoreB\x0f\n" +
+	"\r_backdrop_urlB\x16\n" +
+	"\x14_next_airing_episodeB\x11\n" +
+	"\x0f_next_airing_at\" \n" +
 	"\x1eGetMetadataCapabilitiesRequest\"m\n" +
 	"\x1fGetMetadataCapabilitiesResponse\x12J\n" +
 	"\fcapabilities\x18\x01 \x01(\v2&.suyori.plugin.v1.MetadataCapabilitiesR\fcapabilities\"\x89\x01\n" +
@@ -1077,32 +1148,33 @@ var file_suyori_plugin_v1_metadata_proto_depIdxs = []int32{
 	19, // 15: suyori.plugin.v1.MediaMetadata.ended_at:type_name -> google.protobuf.Timestamp
 	20, // 16: suyori.plugin.v1.MediaMetadata.artwork:type_name -> suyori.common.v1.Artwork
 	1,  // 17: suyori.plugin.v1.MediaMetadata.relations:type_name -> suyori.plugin.v1.MediaRelation
-	0,  // 18: suyori.plugin.v1.GetMetadataCapabilitiesResponse.capabilities:type_name -> suyori.plugin.v1.MetadataCapabilities
-	16, // 19: suyori.plugin.v1.GetMediaMetadataRequest.external_id:type_name -> suyori.common.v1.ExternalId
-	3,  // 20: suyori.plugin.v1.GetMediaMetadataResponse.metadata:type_name -> suyori.plugin.v1.MediaMetadata
-	16, // 21: suyori.plugin.v1.BatchGetMediaMetadataRequest.external_ids:type_name -> suyori.common.v1.ExternalId
-	3,  // 22: suyori.plugin.v1.BatchGetMediaMetadataResponse.items:type_name -> suyori.plugin.v1.MediaMetadata
-	16, // 23: suyori.plugin.v1.GetEpisodesMetadataRequest.external_id:type_name -> suyori.common.v1.ExternalId
-	2,  // 24: suyori.plugin.v1.GetEpisodesMetadataResponse.episodes:type_name -> suyori.plugin.v1.EpisodeMetadata
-	14, // 25: suyori.plugin.v1.SearchMediaMetadataRequest.domain:type_name -> suyori.common.v1.MediaDomain
-	23, // 26: suyori.plugin.v1.SearchMediaMetadataRequest.page:type_name -> suyori.common.v1.PageRequest
-	3,  // 27: suyori.plugin.v1.SearchMediaMetadataResponse.items:type_name -> suyori.plugin.v1.MediaMetadata
-	24, // 28: suyori.plugin.v1.SearchMediaMetadataResponse.page:type_name -> suyori.common.v1.PageResponse
-	4,  // 29: suyori.plugin.v1.MetadataPluginService.GetMetadataCapabilities:input_type -> suyori.plugin.v1.GetMetadataCapabilitiesRequest
-	6,  // 30: suyori.plugin.v1.MetadataPluginService.GetMediaMetadata:input_type -> suyori.plugin.v1.GetMediaMetadataRequest
-	8,  // 31: suyori.plugin.v1.MetadataPluginService.BatchGetMediaMetadata:input_type -> suyori.plugin.v1.BatchGetMediaMetadataRequest
-	10, // 32: suyori.plugin.v1.MetadataPluginService.GetEpisodesMetadata:input_type -> suyori.plugin.v1.GetEpisodesMetadataRequest
-	12, // 33: suyori.plugin.v1.MetadataPluginService.SearchMediaMetadata:input_type -> suyori.plugin.v1.SearchMediaMetadataRequest
-	5,  // 34: suyori.plugin.v1.MetadataPluginService.GetMetadataCapabilities:output_type -> suyori.plugin.v1.GetMetadataCapabilitiesResponse
-	7,  // 35: suyori.plugin.v1.MetadataPluginService.GetMediaMetadata:output_type -> suyori.plugin.v1.GetMediaMetadataResponse
-	9,  // 36: suyori.plugin.v1.MetadataPluginService.BatchGetMediaMetadata:output_type -> suyori.plugin.v1.BatchGetMediaMetadataResponse
-	11, // 37: suyori.plugin.v1.MetadataPluginService.GetEpisodesMetadata:output_type -> suyori.plugin.v1.GetEpisodesMetadataResponse
-	13, // 38: suyori.plugin.v1.MetadataPluginService.SearchMediaMetadata:output_type -> suyori.plugin.v1.SearchMediaMetadataResponse
-	34, // [34:39] is the sub-list for method output_type
-	29, // [29:34] is the sub-list for method input_type
-	29, // [29:29] is the sub-list for extension type_name
-	29, // [29:29] is the sub-list for extension extendee
-	0,  // [0:29] is the sub-list for field type_name
+	19, // 18: suyori.plugin.v1.MediaMetadata.next_airing_at:type_name -> google.protobuf.Timestamp
+	0,  // 19: suyori.plugin.v1.GetMetadataCapabilitiesResponse.capabilities:type_name -> suyori.plugin.v1.MetadataCapabilities
+	16, // 20: suyori.plugin.v1.GetMediaMetadataRequest.external_id:type_name -> suyori.common.v1.ExternalId
+	3,  // 21: suyori.plugin.v1.GetMediaMetadataResponse.metadata:type_name -> suyori.plugin.v1.MediaMetadata
+	16, // 22: suyori.plugin.v1.BatchGetMediaMetadataRequest.external_ids:type_name -> suyori.common.v1.ExternalId
+	3,  // 23: suyori.plugin.v1.BatchGetMediaMetadataResponse.items:type_name -> suyori.plugin.v1.MediaMetadata
+	16, // 24: suyori.plugin.v1.GetEpisodesMetadataRequest.external_id:type_name -> suyori.common.v1.ExternalId
+	2,  // 25: suyori.plugin.v1.GetEpisodesMetadataResponse.episodes:type_name -> suyori.plugin.v1.EpisodeMetadata
+	14, // 26: suyori.plugin.v1.SearchMediaMetadataRequest.domain:type_name -> suyori.common.v1.MediaDomain
+	23, // 27: suyori.plugin.v1.SearchMediaMetadataRequest.page:type_name -> suyori.common.v1.PageRequest
+	3,  // 28: suyori.plugin.v1.SearchMediaMetadataResponse.items:type_name -> suyori.plugin.v1.MediaMetadata
+	24, // 29: suyori.plugin.v1.SearchMediaMetadataResponse.page:type_name -> suyori.common.v1.PageResponse
+	4,  // 30: suyori.plugin.v1.MetadataPluginService.GetMetadataCapabilities:input_type -> suyori.plugin.v1.GetMetadataCapabilitiesRequest
+	6,  // 31: suyori.plugin.v1.MetadataPluginService.GetMediaMetadata:input_type -> suyori.plugin.v1.GetMediaMetadataRequest
+	8,  // 32: suyori.plugin.v1.MetadataPluginService.BatchGetMediaMetadata:input_type -> suyori.plugin.v1.BatchGetMediaMetadataRequest
+	10, // 33: suyori.plugin.v1.MetadataPluginService.GetEpisodesMetadata:input_type -> suyori.plugin.v1.GetEpisodesMetadataRequest
+	12, // 34: suyori.plugin.v1.MetadataPluginService.SearchMediaMetadata:input_type -> suyori.plugin.v1.SearchMediaMetadataRequest
+	5,  // 35: suyori.plugin.v1.MetadataPluginService.GetMetadataCapabilities:output_type -> suyori.plugin.v1.GetMetadataCapabilitiesResponse
+	7,  // 36: suyori.plugin.v1.MetadataPluginService.GetMediaMetadata:output_type -> suyori.plugin.v1.GetMediaMetadataResponse
+	9,  // 37: suyori.plugin.v1.MetadataPluginService.BatchGetMediaMetadata:output_type -> suyori.plugin.v1.BatchGetMediaMetadataResponse
+	11, // 38: suyori.plugin.v1.MetadataPluginService.GetEpisodesMetadata:output_type -> suyori.plugin.v1.GetEpisodesMetadataResponse
+	13, // 39: suyori.plugin.v1.MetadataPluginService.SearchMediaMetadata:output_type -> suyori.plugin.v1.SearchMediaMetadataResponse
+	35, // [35:40] is the sub-list for method output_type
+	30, // [30:35] is the sub-list for method input_type
+	30, // [30:30] is the sub-list for extension type_name
+	30, // [30:30] is the sub-list for extension extendee
+	0,  // [0:30] is the sub-list for field type_name
 }
 
 func init() { file_suyori_plugin_v1_metadata_proto_init() }

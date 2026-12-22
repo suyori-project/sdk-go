@@ -41,6 +41,9 @@ const (
 	// SourcePluginServiceCheckAvailabilityProcedure is the fully-qualified name of the
 	// SourcePluginService's CheckAvailability RPC.
 	SourcePluginServiceCheckAvailabilityProcedure = "/suyori.plugin.v1.SourcePluginService/CheckAvailability"
+	// SourcePluginServicePrewarmCandidateProcedure is the fully-qualified name of the
+	// SourcePluginService's PrewarmCandidate RPC.
+	SourcePluginServicePrewarmCandidateProcedure = "/suyori.plugin.v1.SourcePluginService/PrewarmCandidate"
 	// SourcePluginServiceResolveStreamProcedure is the fully-qualified name of the
 	// SourcePluginService's ResolveStream RPC.
 	SourcePluginServiceResolveStreamProcedure = "/suyori.plugin.v1.SourcePluginService/ResolveStream"
@@ -65,6 +68,7 @@ const (
 type SourcePluginServiceClient interface {
 	GetSourceCapabilities(context.Context, *connect.Request[v1.GetSourceCapabilitiesRequest]) (*connect.Response[v1.GetSourceCapabilitiesResponse], error)
 	CheckAvailability(context.Context, *connect.Request[v1.CheckAvailabilityRequest]) (*connect.Response[v1.CheckAvailabilityResponse], error)
+	PrewarmCandidate(context.Context, *connect.Request[v1.PrewarmCandidateRequest]) (*connect.Response[v1.PrewarmCandidateResponse], error)
 	ResolveStream(context.Context, *connect.Request[v1.ResolveStreamRequest]) (*connect.Response[v1.ResolveStreamResponse], error)
 	ReleaseSourceSession(context.Context, *connect.Request[v1.ReleaseSourceSessionRequest]) (*connect.Response[v1.ReleaseSourceSessionResponse], error)
 }
@@ -92,6 +96,12 @@ func NewSourcePluginServiceClient(httpClient connect.HTTPClient, baseURL string,
 			connect.WithSchema(sourcePluginServiceMethods.ByName("CheckAvailability")),
 			connect.WithClientOptions(opts...),
 		),
+		prewarmCandidate: connect.NewClient[v1.PrewarmCandidateRequest, v1.PrewarmCandidateResponse](
+			httpClient,
+			baseURL+SourcePluginServicePrewarmCandidateProcedure,
+			connect.WithSchema(sourcePluginServiceMethods.ByName("PrewarmCandidate")),
+			connect.WithClientOptions(opts...),
+		),
 		resolveStream: connect.NewClient[v1.ResolveStreamRequest, v1.ResolveStreamResponse](
 			httpClient,
 			baseURL+SourcePluginServiceResolveStreamProcedure,
@@ -111,6 +121,7 @@ func NewSourcePluginServiceClient(httpClient connect.HTTPClient, baseURL string,
 type sourcePluginServiceClient struct {
 	getSourceCapabilities *connect.Client[v1.GetSourceCapabilitiesRequest, v1.GetSourceCapabilitiesResponse]
 	checkAvailability     *connect.Client[v1.CheckAvailabilityRequest, v1.CheckAvailabilityResponse]
+	prewarmCandidate      *connect.Client[v1.PrewarmCandidateRequest, v1.PrewarmCandidateResponse]
 	resolveStream         *connect.Client[v1.ResolveStreamRequest, v1.ResolveStreamResponse]
 	releaseSourceSession  *connect.Client[v1.ReleaseSourceSessionRequest, v1.ReleaseSourceSessionResponse]
 }
@@ -123,6 +134,11 @@ func (c *sourcePluginServiceClient) GetSourceCapabilities(ctx context.Context, r
 // CheckAvailability calls suyori.plugin.v1.SourcePluginService.CheckAvailability.
 func (c *sourcePluginServiceClient) CheckAvailability(ctx context.Context, req *connect.Request[v1.CheckAvailabilityRequest]) (*connect.Response[v1.CheckAvailabilityResponse], error) {
 	return c.checkAvailability.CallUnary(ctx, req)
+}
+
+// PrewarmCandidate calls suyori.plugin.v1.SourcePluginService.PrewarmCandidate.
+func (c *sourcePluginServiceClient) PrewarmCandidate(ctx context.Context, req *connect.Request[v1.PrewarmCandidateRequest]) (*connect.Response[v1.PrewarmCandidateResponse], error) {
+	return c.prewarmCandidate.CallUnary(ctx, req)
 }
 
 // ResolveStream calls suyori.plugin.v1.SourcePluginService.ResolveStream.
@@ -140,6 +156,7 @@ func (c *sourcePluginServiceClient) ReleaseSourceSession(ctx context.Context, re
 type SourcePluginServiceHandler interface {
 	GetSourceCapabilities(context.Context, *connect.Request[v1.GetSourceCapabilitiesRequest]) (*connect.Response[v1.GetSourceCapabilitiesResponse], error)
 	CheckAvailability(context.Context, *connect.Request[v1.CheckAvailabilityRequest]) (*connect.Response[v1.CheckAvailabilityResponse], error)
+	PrewarmCandidate(context.Context, *connect.Request[v1.PrewarmCandidateRequest]) (*connect.Response[v1.PrewarmCandidateResponse], error)
 	ResolveStream(context.Context, *connect.Request[v1.ResolveStreamRequest]) (*connect.Response[v1.ResolveStreamResponse], error)
 	ReleaseSourceSession(context.Context, *connect.Request[v1.ReleaseSourceSessionRequest]) (*connect.Response[v1.ReleaseSourceSessionResponse], error)
 }
@@ -163,6 +180,12 @@ func NewSourcePluginServiceHandler(svc SourcePluginServiceHandler, opts ...conne
 		connect.WithSchema(sourcePluginServiceMethods.ByName("CheckAvailability")),
 		connect.WithHandlerOptions(opts...),
 	)
+	sourcePluginServicePrewarmCandidateHandler := connect.NewUnaryHandler(
+		SourcePluginServicePrewarmCandidateProcedure,
+		svc.PrewarmCandidate,
+		connect.WithSchema(sourcePluginServiceMethods.ByName("PrewarmCandidate")),
+		connect.WithHandlerOptions(opts...),
+	)
 	sourcePluginServiceResolveStreamHandler := connect.NewUnaryHandler(
 		SourcePluginServiceResolveStreamProcedure,
 		svc.ResolveStream,
@@ -181,6 +204,8 @@ func NewSourcePluginServiceHandler(svc SourcePluginServiceHandler, opts ...conne
 			sourcePluginServiceGetSourceCapabilitiesHandler.ServeHTTP(w, r)
 		case SourcePluginServiceCheckAvailabilityProcedure:
 			sourcePluginServiceCheckAvailabilityHandler.ServeHTTP(w, r)
+		case SourcePluginServicePrewarmCandidateProcedure:
+			sourcePluginServicePrewarmCandidateHandler.ServeHTTP(w, r)
 		case SourcePluginServiceResolveStreamProcedure:
 			sourcePluginServiceResolveStreamHandler.ServeHTTP(w, r)
 		case SourcePluginServiceReleaseSourceSessionProcedure:
@@ -200,6 +225,10 @@ func (UnimplementedSourcePluginServiceHandler) GetSourceCapabilities(context.Con
 
 func (UnimplementedSourcePluginServiceHandler) CheckAvailability(context.Context, *connect.Request[v1.CheckAvailabilityRequest]) (*connect.Response[v1.CheckAvailabilityResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.plugin.v1.SourcePluginService.CheckAvailability is not implemented"))
+}
+
+func (UnimplementedSourcePluginServiceHandler) PrewarmCandidate(context.Context, *connect.Request[v1.PrewarmCandidateRequest]) (*connect.Response[v1.PrewarmCandidateResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.plugin.v1.SourcePluginService.PrewarmCandidate is not implemented"))
 }
 
 func (UnimplementedSourcePluginServiceHandler) ResolveStream(context.Context, *connect.Request[v1.ResolveStreamRequest]) (*connect.Response[v1.ResolveStreamResponse], error) {

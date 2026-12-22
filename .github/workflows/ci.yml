@@ -18,11 +18,25 @@ jobs:
         with:
           go-version-file: go.mod
 
+      - name: Check formatting (gofmt)
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "Files requiring gofmt:"
+            echo "$unformatted"
+            exit 1
+          fi
+
       - name: Vet
         run: go vet ./...
 
+      - name: Staticcheck
+        run: |
+          go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
+          staticcheck ./...
+
       - name: Test (race detector)
-        run: go test -race ./...
+        run: go test -race -count=1 ./...
 
   hygiene:
     uses: suyori-project/.github/.github/workflows/reusable-public-hygiene.yml@main

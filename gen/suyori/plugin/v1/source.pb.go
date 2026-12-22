@@ -86,8 +86,11 @@ type SourceCapabilities struct {
 	SupportsByteRangeStream     bool                   `protobuf:"varint,4,opt,name=supports_byte_range_stream,json=supportsByteRangeStream,proto3" json:"supports_byte_range_stream,omitempty"`
 	SupportsUncachedAcquisition bool                   `protobuf:"varint,5,opt,name=supports_uncached_acquisition,json=supportsUncachedAcquisition,proto3" json:"supports_uncached_acquisition,omitempty"`
 	SupportsPrewarm             bool                   `protobuf:"varint,6,opt,name=supports_prewarm,json=supportsPrewarm,proto3" json:"supports_prewarm,omitempty"`
-	unknownFields               protoimpl.UnknownFields
-	sizeCache                   protoimpl.SizeCache
+	// Supports idempotent, non-blocking ResolveStream acquisition and polling.
+	// Requires supports_uncached_acquisition. False preserves synchronous behavior.
+	SupportsAsyncAcquisition bool `protobuf:"varint,7,opt,name=supports_async_acquisition,json=supportsAsyncAcquisition,proto3" json:"supports_async_acquisition,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
 }
 
 func (x *SourceCapabilities) Reset() {
@@ -162,14 +165,24 @@ func (x *SourceCapabilities) GetSupportsPrewarm() bool {
 	return false
 }
 
+func (x *SourceCapabilities) GetSupportsAsyncAcquisition() bool {
+	if x != nil {
+		return x.SupportsAsyncAcquisition
+	}
+	return false
+}
+
 type CandidateAvailability struct {
 	state                protoimpl.MessageState `protogen:"open.v1"`
 	CandidateId          string                 `protobuf:"bytes,1,opt,name=candidate_id,json=candidateId,proto3" json:"candidate_id,omitempty"`
 	State                AvailabilityState      `protobuf:"varint,2,opt,name=state,proto3,enum=suyori.plugin.v1.AvailabilityState" json:"state,omitempty"`
 	MatchedFileNames     []string               `protobuf:"bytes,3,rep,name=matched_file_names,json=matchedFileNames,proto3" json:"matched_file_names,omitempty"`
 	MatchedFileSizeBytes *uint64                `protobuf:"varint,4,opt,name=matched_file_size_bytes,json=matchedFileSizeBytes,proto3,oneof" json:"matched_file_size_bytes,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Optional availability hint only. Do not reserve a slot during a check
+	// or expose another user's progress.
+	CacheProgress *v1.CacheProgress `protobuf:"bytes,5,opt,name=cache_progress,json=cacheProgress,proto3,oneof" json:"cache_progress,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CandidateAvailability) Reset() {
@@ -228,6 +241,13 @@ func (x *CandidateAvailability) GetMatchedFileSizeBytes() uint64 {
 		return *x.MatchedFileSizeBytes
 	}
 	return 0
+}
+
+func (x *CandidateAvailability) GetCacheProgress() *v1.CacheProgress {
+	if x != nil {
+		return x.CacheProgress
+	}
+	return nil
 }
 
 type MediaStreamDescriptor struct {
@@ -546,6 +566,141 @@ func (x *CheckAvailabilityResponse) GetItems() []*CandidateAvailability {
 	return nil
 }
 
+// Best-effort, idempotent hint for the next episode. Only call when
+// supports_prewarm is true. Never return a playback URL. A false
+// allow_uncached forbids starting an acquisition, even in the background.
+type PrewarmCandidateRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Candidate     *ReleaseCandidate      `protobuf:"bytes,1,opt,name=candidate,proto3" json:"candidate,omitempty"`
+	Episode       *v1.EpisodeRef         `protobuf:"bytes,2,opt,name=episode,proto3,oneof" json:"episode,omitempty"`
+	AllowUncached bool                   `protobuf:"varint,3,opt,name=allow_uncached,json=allowUncached,proto3" json:"allow_uncached,omitempty"`
+	RawPayload    []byte                 `protobuf:"bytes,4,opt,name=raw_payload,json=rawPayload,proto3" json:"raw_payload,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrewarmCandidateRequest) Reset() {
+	*x = PrewarmCandidateRequest{}
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrewarmCandidateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrewarmCandidateRequest) ProtoMessage() {}
+
+func (x *PrewarmCandidateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrewarmCandidateRequest.ProtoReflect.Descriptor instead.
+func (*PrewarmCandidateRequest) Descriptor() ([]byte, []int) {
+	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *PrewarmCandidateRequest) GetCandidate() *ReleaseCandidate {
+	if x != nil {
+		return x.Candidate
+	}
+	return nil
+}
+
+func (x *PrewarmCandidateRequest) GetEpisode() *v1.EpisodeRef {
+	if x != nil {
+		return x.Episode
+	}
+	return nil
+}
+
+func (x *PrewarmCandidateRequest) GetAllowUncached() bool {
+	if x != nil {
+		return x.AllowUncached
+	}
+	return false
+}
+
+func (x *PrewarmCandidateRequest) GetRawPayload() []byte {
+	if x != nil {
+		return x.RawPayload
+	}
+	return nil
+}
+
+type PrewarmCandidateResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Accepted or already warm. This does not guarantee subsequent availability.
+	Accepted bool `protobuf:"varint,1,opt,name=accepted,proto3" json:"accepted,omitempty"`
+	// A source reserving temporary resources must return both fields, reclaim
+	// the slot automatically at expiry and support earlier ReleaseSourceSession.
+	// Stateless hints and rejected requests must omit both.
+	SessionId     *string                `protobuf:"bytes,2,opt,name=session_id,json=sessionId,proto3,oneof" json:"session_id,omitempty"`
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=expires_at,json=expiresAt,proto3,oneof" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrewarmCandidateResponse) Reset() {
+	*x = PrewarmCandidateResponse{}
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrewarmCandidateResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrewarmCandidateResponse) ProtoMessage() {}
+
+func (x *PrewarmCandidateResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrewarmCandidateResponse.ProtoReflect.Descriptor instead.
+func (*PrewarmCandidateResponse) Descriptor() ([]byte, []int) {
+	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *PrewarmCandidateResponse) GetAccepted() bool {
+	if x != nil {
+		return x.Accepted
+	}
+	return false
+}
+
+func (x *PrewarmCandidateResponse) GetSessionId() string {
+	if x != nil && x.SessionId != nil {
+		return *x.SessionId
+	}
+	return ""
+}
+
+func (x *PrewarmCandidateResponse) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
 type ResolveStreamRequest struct {
 	state                protoimpl.MessageState `protogen:"open.v1"`
 	Candidate            *ReleaseCandidate      `protobuf:"bytes,1,opt,name=candidate,proto3" json:"candidate,omitempty"`
@@ -553,13 +708,20 @@ type ResolveStreamRequest struct {
 	AllowUncached        bool                   `protobuf:"varint,3,opt,name=allow_uncached,json=allowUncached,proto3" json:"allow_uncached,omitempty"`
 	PreferDirectRedirect bool                   `protobuf:"varint,4,opt,name=prefer_direct_redirect,json=preferDirectRedirect,proto3" json:"prefer_direct_redirect,omitempty"`
 	RawPayload           []byte                 `protobuf:"bytes,5,opt,name=raw_payload,json=rawPayload,proto3" json:"raw_payload,omitempty"`
+	// Opaque idempotency key for one asynchronous operation. Requires
+	// allow_uncached and both acquisition capabilities. Omit for synchronous
+	// resolution. Reuse on retry without allocating a second slot.
+	AcquisitionKey *string `protobuf:"bytes,6,opt,name=acquisition_key,json=acquisitionKey,proto3,oneof" json:"acquisition_key,omitempty"`
+	// Poll only with the original key, candidate and episode. Never recreate
+	// a missing or expired acquisition. Omit on the initiating request.
+	AcquisitionSessionId *string `protobuf:"bytes,7,opt,name=acquisition_session_id,json=acquisitionSessionId,proto3,oneof" json:"acquisition_session_id,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
 
 func (x *ResolveStreamRequest) Reset() {
 	*x = ResolveStreamRequest{}
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[7]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -571,7 +733,7 @@ func (x *ResolveStreamRequest) String() string {
 func (*ResolveStreamRequest) ProtoMessage() {}
 
 func (x *ResolveStreamRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[7]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -584,7 +746,7 @@ func (x *ResolveStreamRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveStreamRequest.ProtoReflect.Descriptor instead.
 func (*ResolveStreamRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{7}
+	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ResolveStreamRequest) GetCandidate() *ReleaseCandidate {
@@ -622,16 +784,38 @@ func (x *ResolveStreamRequest) GetRawPayload() []byte {
 	return nil
 }
 
+func (x *ResolveStreamRequest) GetAcquisitionKey() string {
+	if x != nil && x.AcquisitionKey != nil {
+		return *x.AcquisitionKey
+	}
+	return ""
+}
+
+func (x *ResolveStreamRequest) GetAcquisitionSessionId() string {
+	if x != nil && x.AcquisitionSessionId != nil {
+		return *x.AcquisitionSessionId
+	}
+	return ""
+}
+
 type ResolveStreamResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Stream        *MediaStreamDescriptor `protobuf:"bytes,1,opt,name=stream,proto3" json:"stream,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Set for synchronous resolution or READY only.
+	Stream *MediaStreamDescriptor `protobuf:"bytes,1,opt,name=stream,proto3" json:"stream,omitempty"`
+	// Required for asynchronous requests. FAILED is terminal.
+	CacheProgress *v1.CacheProgress `protobuf:"bytes,2,opt,name=cache_progress,json=cacheProgress,proto3,oneof" json:"cache_progress,omitempty"`
+	// Source-private handle required while QUEUED or CACHING. Cancel with
+	// ReleaseSourceSession. On READY the stream session assumes ownership.
+	AcquisitionSessionId *string `protobuf:"bytes,3,opt,name=acquisition_session_id,json=acquisitionSessionId,proto3,oneof" json:"acquisition_session_id,omitempty"`
+	// Required while pending. The source must reclaim the reservation by this instant.
+	AcquisitionExpiresAt *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=acquisition_expires_at,json=acquisitionExpiresAt,proto3,oneof" json:"acquisition_expires_at,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *ResolveStreamResponse) Reset() {
 	*x = ResolveStreamResponse{}
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[8]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -643,7 +827,7 @@ func (x *ResolveStreamResponse) String() string {
 func (*ResolveStreamResponse) ProtoMessage() {}
 
 func (x *ResolveStreamResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[8]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -656,12 +840,33 @@ func (x *ResolveStreamResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveStreamResponse.ProtoReflect.Descriptor instead.
 func (*ResolveStreamResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{8}
+	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ResolveStreamResponse) GetStream() *MediaStreamDescriptor {
 	if x != nil {
 		return x.Stream
+	}
+	return nil
+}
+
+func (x *ResolveStreamResponse) GetCacheProgress() *v1.CacheProgress {
+	if x != nil {
+		return x.CacheProgress
+	}
+	return nil
+}
+
+func (x *ResolveStreamResponse) GetAcquisitionSessionId() string {
+	if x != nil && x.AcquisitionSessionId != nil {
+		return *x.AcquisitionSessionId
+	}
+	return ""
+}
+
+func (x *ResolveStreamResponse) GetAcquisitionExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.AcquisitionExpiresAt
 	}
 	return nil
 }
@@ -675,7 +880,7 @@ type ReleaseSourceSessionRequest struct {
 
 func (x *ReleaseSourceSessionRequest) Reset() {
 	*x = ReleaseSourceSessionRequest{}
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[9]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -687,7 +892,7 @@ func (x *ReleaseSourceSessionRequest) String() string {
 func (*ReleaseSourceSessionRequest) ProtoMessage() {}
 
 func (x *ReleaseSourceSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[9]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -700,7 +905,7 @@ func (x *ReleaseSourceSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReleaseSourceSessionRequest.ProtoReflect.Descriptor instead.
 func (*ReleaseSourceSessionRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{9}
+	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ReleaseSourceSessionRequest) GetSessionId() string {
@@ -718,7 +923,7 @@ type ReleaseSourceSessionResponse struct {
 
 func (x *ReleaseSourceSessionResponse) Reset() {
 	*x = ReleaseSourceSessionResponse{}
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[10]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -730,7 +935,7 @@ func (x *ReleaseSourceSessionResponse) String() string {
 func (*ReleaseSourceSessionResponse) ProtoMessage() {}
 
 func (x *ReleaseSourceSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[10]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -743,7 +948,7 @@ func (x *ReleaseSourceSessionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReleaseSourceSessionResponse.ProtoReflect.Descriptor instead.
 func (*ReleaseSourceSessionResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{10}
+	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{12}
 }
 
 type StorageCapabilities struct {
@@ -759,7 +964,7 @@ type StorageCapabilities struct {
 
 func (x *StorageCapabilities) Reset() {
 	*x = StorageCapabilities{}
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[11]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -771,7 +976,7 @@ func (x *StorageCapabilities) String() string {
 func (*StorageCapabilities) ProtoMessage() {}
 
 func (x *StorageCapabilities) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[11]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -784,7 +989,7 @@ func (x *StorageCapabilities) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StorageCapabilities.ProtoReflect.Descriptor instead.
 func (*StorageCapabilities) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{11}
+	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *StorageCapabilities) GetReadOnly() bool {
@@ -835,7 +1040,7 @@ type StorageItem struct {
 
 func (x *StorageItem) Reset() {
 	*x = StorageItem{}
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[12]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -847,7 +1052,7 @@ func (x *StorageItem) String() string {
 func (*StorageItem) ProtoMessage() {}
 
 func (x *StorageItem) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[12]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -860,7 +1065,7 @@ func (x *StorageItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StorageItem.ProtoReflect.Descriptor instead.
 func (*StorageItem) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{12}
+	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *StorageItem) GetItemId() string {
@@ -906,7 +1111,7 @@ type GetStorageCapabilitiesRequest struct {
 
 func (x *GetStorageCapabilitiesRequest) Reset() {
 	*x = GetStorageCapabilitiesRequest{}
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[13]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -918,7 +1123,7 @@ func (x *GetStorageCapabilitiesRequest) String() string {
 func (*GetStorageCapabilitiesRequest) ProtoMessage() {}
 
 func (x *GetStorageCapabilitiesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[13]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -931,7 +1136,7 @@ func (x *GetStorageCapabilitiesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetStorageCapabilitiesRequest.ProtoReflect.Descriptor instead.
 func (*GetStorageCapabilitiesRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{13}
+	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{15}
 }
 
 type GetStorageCapabilitiesResponse struct {
@@ -943,7 +1148,7 @@ type GetStorageCapabilitiesResponse struct {
 
 func (x *GetStorageCapabilitiesResponse) Reset() {
 	*x = GetStorageCapabilitiesResponse{}
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[14]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -955,7 +1160,7 @@ func (x *GetStorageCapabilitiesResponse) String() string {
 func (*GetStorageCapabilitiesResponse) ProtoMessage() {}
 
 func (x *GetStorageCapabilitiesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[14]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -968,7 +1173,7 @@ func (x *GetStorageCapabilitiesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetStorageCapabilitiesResponse.ProtoReflect.Descriptor instead.
 func (*GetStorageCapabilitiesResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{14}
+	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *GetStorageCapabilitiesResponse) GetCapabilities() *StorageCapabilities {
@@ -988,7 +1193,7 @@ type ListStorageItemsRequest struct {
 
 func (x *ListStorageItemsRequest) Reset() {
 	*x = ListStorageItemsRequest{}
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[15]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1000,7 +1205,7 @@ func (x *ListStorageItemsRequest) String() string {
 func (*ListStorageItemsRequest) ProtoMessage() {}
 
 func (x *ListStorageItemsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[15]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1013,7 +1218,7 @@ func (x *ListStorageItemsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListStorageItemsRequest.ProtoReflect.Descriptor instead.
 func (*ListStorageItemsRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{15}
+	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ListStorageItemsRequest) GetPrefix() string {
@@ -1040,7 +1245,7 @@ type ListStorageItemsResponse struct {
 
 func (x *ListStorageItemsResponse) Reset() {
 	*x = ListStorageItemsResponse{}
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[16]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1052,7 +1257,7 @@ func (x *ListStorageItemsResponse) String() string {
 func (*ListStorageItemsResponse) ProtoMessage() {}
 
 func (x *ListStorageItemsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[16]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1065,7 +1270,7 @@ func (x *ListStorageItemsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListStorageItemsResponse.ProtoReflect.Descriptor instead.
 func (*ListStorageItemsResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{16}
+	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ListStorageItemsResponse) GetItems() []*StorageItem {
@@ -1091,7 +1296,7 @@ type StatStorageItemRequest struct {
 
 func (x *StatStorageItemRequest) Reset() {
 	*x = StatStorageItemRequest{}
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[17]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1103,7 +1308,7 @@ func (x *StatStorageItemRequest) String() string {
 func (*StatStorageItemRequest) ProtoMessage() {}
 
 func (x *StatStorageItemRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[17]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1116,7 +1321,7 @@ func (x *StatStorageItemRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StatStorageItemRequest.ProtoReflect.Descriptor instead.
 func (*StatStorageItemRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{17}
+	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *StatStorageItemRequest) GetItemId() string {
@@ -1135,7 +1340,7 @@ type StatStorageItemResponse struct {
 
 func (x *StatStorageItemResponse) Reset() {
 	*x = StatStorageItemResponse{}
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[18]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1147,7 +1352,7 @@ func (x *StatStorageItemResponse) String() string {
 func (*StatStorageItemResponse) ProtoMessage() {}
 
 func (x *StatStorageItemResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[18]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1160,7 +1365,7 @@ func (x *StatStorageItemResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StatStorageItemResponse.ProtoReflect.Descriptor instead.
 func (*StatStorageItemResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{18}
+	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *StatStorageItemResponse) GetItem() *StorageItem {
@@ -1180,7 +1385,7 @@ type GetStorageDirectUrlRequest struct {
 
 func (x *GetStorageDirectUrlRequest) Reset() {
 	*x = GetStorageDirectUrlRequest{}
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[19]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1192,7 +1397,7 @@ func (x *GetStorageDirectUrlRequest) String() string {
 func (*GetStorageDirectUrlRequest) ProtoMessage() {}
 
 func (x *GetStorageDirectUrlRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[19]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1205,7 +1410,7 @@ func (x *GetStorageDirectUrlRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetStorageDirectUrlRequest.ProtoReflect.Descriptor instead.
 func (*GetStorageDirectUrlRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{19}
+	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *GetStorageDirectUrlRequest) GetItemId() string {
@@ -1233,7 +1438,7 @@ type GetStorageDirectUrlResponse struct {
 
 func (x *GetStorageDirectUrlResponse) Reset() {
 	*x = GetStorageDirectUrlResponse{}
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[20]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1245,7 +1450,7 @@ func (x *GetStorageDirectUrlResponse) String() string {
 func (*GetStorageDirectUrlResponse) ProtoMessage() {}
 
 func (x *GetStorageDirectUrlResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_source_proto_msgTypes[20]
+	mi := &file_suyori_plugin_v1_source_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1258,7 +1463,7 @@ func (x *GetStorageDirectUrlResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetStorageDirectUrlResponse.ProtoReflect.Descriptor instead.
 func (*GetStorageDirectUrlResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{20}
+	return file_suyori_plugin_v1_source_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *GetStorageDirectUrlResponse) GetUrl() string {
@@ -1286,20 +1491,23 @@ var File_suyori_plugin_v1_source_proto protoreflect.FileDescriptor
 
 const file_suyori_plugin_v1_source_proto_rawDesc = "" +
 	"\n" +
-	"\x1dsuyori/plugin/v1/source.proto\x12\x10suyori.plugin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1csuyori/common/v1/types.proto\x1a\x1esuyori/plugin/v1/indexer.proto\"\x8f\x03\n" +
+	"\x1dsuyori/plugin/v1/source.proto\x12\x10suyori.plugin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1csuyori/common/v1/types.proto\x1a\x1esuyori/plugin/v1/indexer.proto\"\xcd\x03\n" +
 	"\x12SourceCapabilities\x12R\n" +
 	"\x13supported_protocols\x18\x01 \x03(\x0e2!.suyori.plugin.v1.ReleaseProtocolR\x12supportedProtocols\x12?\n" +
 	"\x1csupports_instant_cache_check\x18\x02 \x01(\bR\x19supportsInstantCacheCheck\x128\n" +
 	"\x18supports_direct_redirect\x18\x03 \x01(\bR\x16supportsDirectRedirect\x12;\n" +
 	"\x1asupports_byte_range_stream\x18\x04 \x01(\bR\x17supportsByteRangeStream\x12B\n" +
 	"\x1dsupports_uncached_acquisition\x18\x05 \x01(\bR\x1bsupportsUncachedAcquisition\x12)\n" +
-	"\x10supports_prewarm\x18\x06 \x01(\bR\x0fsupportsPrewarm\"\xfb\x01\n" +
+	"\x10supports_prewarm\x18\x06 \x01(\bR\x0fsupportsPrewarm\x12<\n" +
+	"\x1asupports_async_acquisition\x18\a \x01(\bR\x18supportsAsyncAcquisition\"\xdb\x02\n" +
 	"\x15CandidateAvailability\x12!\n" +
 	"\fcandidate_id\x18\x01 \x01(\tR\vcandidateId\x129\n" +
 	"\x05state\x18\x02 \x01(\x0e2#.suyori.plugin.v1.AvailabilityStateR\x05state\x12,\n" +
 	"\x12matched_file_names\x18\x03 \x03(\tR\x10matchedFileNames\x12:\n" +
-	"\x17matched_file_size_bytes\x18\x04 \x01(\x04H\x00R\x14matchedFileSizeBytes\x88\x01\x01B\x1a\n" +
-	"\x18_matched_file_size_bytes\"\xb2\x05\n" +
+	"\x17matched_file_size_bytes\x18\x04 \x01(\x04H\x00R\x14matchedFileSizeBytes\x88\x01\x01\x12K\n" +
+	"\x0ecache_progress\x18\x05 \x01(\v2\x1f.suyori.common.v1.CacheProgressH\x01R\rcacheProgress\x88\x01\x01B\x1a\n" +
+	"\x18_matched_file_size_bytesB\x11\n" +
+	"\x0f_cache_progress\"\xb2\x05\n" +
 	"\x15MediaStreamDescriptor\x12\x1d\n" +
 	"\n" +
 	"session_id\x18\x01 \x01(\tR\tsessionId\x12C\n" +
@@ -1337,18 +1545,44 @@ const file_suyori_plugin_v1_source_proto_rawDesc = "" +
 	"\n" +
 	"\b_episode\"Z\n" +
 	"\x19CheckAvailabilityResponse\x12=\n" +
-	"\x05items\x18\x01 \x03(\v2'.suyori.plugin.v1.CandidateAvailabilityR\x05items\"\x9f\x02\n" +
+	"\x05items\x18\x01 \x03(\v2'.suyori.plugin.v1.CandidateAvailabilityR\x05items\"\xec\x01\n" +
+	"\x17PrewarmCandidateRequest\x12@\n" +
+	"\tcandidate\x18\x01 \x01(\v2\".suyori.plugin.v1.ReleaseCandidateR\tcandidate\x12;\n" +
+	"\aepisode\x18\x02 \x01(\v2\x1c.suyori.common.v1.EpisodeRefH\x00R\aepisode\x88\x01\x01\x12%\n" +
+	"\x0eallow_uncached\x18\x03 \x01(\bR\rallowUncached\x12\x1f\n" +
+	"\vraw_payload\x18\x04 \x01(\fR\n" +
+	"rawPayloadB\n" +
+	"\n" +
+	"\b_episode\"\xb8\x01\n" +
+	"\x18PrewarmCandidateResponse\x12\x1a\n" +
+	"\baccepted\x18\x01 \x01(\bR\baccepted\x12\"\n" +
+	"\n" +
+	"session_id\x18\x02 \x01(\tH\x00R\tsessionId\x88\x01\x01\x12>\n" +
+	"\n" +
+	"expires_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\texpiresAt\x88\x01\x01B\r\n" +
+	"\v_session_idB\r\n" +
+	"\v_expires_at\"\xb7\x03\n" +
 	"\x14ResolveStreamRequest\x12@\n" +
 	"\tcandidate\x18\x01 \x01(\v2\".suyori.plugin.v1.ReleaseCandidateR\tcandidate\x12;\n" +
 	"\aepisode\x18\x02 \x01(\v2\x1c.suyori.common.v1.EpisodeRefH\x00R\aepisode\x88\x01\x01\x12%\n" +
 	"\x0eallow_uncached\x18\x03 \x01(\bR\rallowUncached\x124\n" +
 	"\x16prefer_direct_redirect\x18\x04 \x01(\bR\x14preferDirectRedirect\x12\x1f\n" +
 	"\vraw_payload\x18\x05 \x01(\fR\n" +
-	"rawPayloadB\n" +
+	"rawPayload\x12,\n" +
+	"\x0facquisition_key\x18\x06 \x01(\tH\x01R\x0eacquisitionKey\x88\x01\x01\x129\n" +
+	"\x16acquisition_session_id\x18\a \x01(\tH\x02R\x14acquisitionSessionId\x88\x01\x01B\n" +
 	"\n" +
-	"\b_episode\"X\n" +
+	"\b_episodeB\x12\n" +
+	"\x10_acquisition_keyB\x19\n" +
+	"\x17_acquisition_session_id\"\x80\x03\n" +
 	"\x15ResolveStreamResponse\x12?\n" +
-	"\x06stream\x18\x01 \x01(\v2'.suyori.plugin.v1.MediaStreamDescriptorR\x06stream\"<\n" +
+	"\x06stream\x18\x01 \x01(\v2'.suyori.plugin.v1.MediaStreamDescriptorR\x06stream\x12K\n" +
+	"\x0ecache_progress\x18\x02 \x01(\v2\x1f.suyori.common.v1.CacheProgressH\x00R\rcacheProgress\x88\x01\x01\x129\n" +
+	"\x16acquisition_session_id\x18\x03 \x01(\tH\x01R\x14acquisitionSessionId\x88\x01\x01\x12U\n" +
+	"\x16acquisition_expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampH\x02R\x14acquisitionExpiresAt\x88\x01\x01B\x11\n" +
+	"\x0f_cache_progressB\x19\n" +
+	"\x17_acquisition_session_idB\x19\n" +
+	"\x17_acquisition_expires_at\"<\n" +
 	"\x1bReleaseSourceSessionRequest\x12\x1d\n" +
 	"\n" +
 	"session_id\x18\x01 \x01(\tR\tsessionId\"\x1e\n" +
@@ -1400,10 +1634,11 @@ const file_suyori_plugin_v1_source_proto_rawDesc = "" +
 	"!AVAILABILITY_STATE_INSTANT_CACHED\x10\x01\x12+\n" +
 	"'AVAILABILITY_STATE_ON_DEMAND_STREAMABLE\x10\x02\x121\n" +
 	"-AVAILABILITY_STATE_UNCACHED_DOWNLOAD_REQUIRED\x10\x03\x12\"\n" +
-	"\x1eAVAILABILITY_STATE_UNAVAILABLE\x10\x042\xd6\x03\n" +
+	"\x1eAVAILABILITY_STATE_UNAVAILABLE\x10\x042\xc1\x04\n" +
 	"\x13SourcePluginService\x12x\n" +
 	"\x15GetSourceCapabilities\x12..suyori.plugin.v1.GetSourceCapabilitiesRequest\x1a/.suyori.plugin.v1.GetSourceCapabilitiesResponse\x12l\n" +
-	"\x11CheckAvailability\x12*.suyori.plugin.v1.CheckAvailabilityRequest\x1a+.suyori.plugin.v1.CheckAvailabilityResponse\x12`\n" +
+	"\x11CheckAvailability\x12*.suyori.plugin.v1.CheckAvailabilityRequest\x1a+.suyori.plugin.v1.CheckAvailabilityResponse\x12i\n" +
+	"\x10PrewarmCandidate\x12).suyori.plugin.v1.PrewarmCandidateRequest\x1a*.suyori.plugin.v1.PrewarmCandidateResponse\x12`\n" +
 	"\rResolveStream\x12&.suyori.plugin.v1.ResolveStreamRequest\x1a'.suyori.plugin.v1.ResolveStreamResponse\x12u\n" +
 	"\x14ReleaseSourceSession\x12-.suyori.plugin.v1.ReleaseSourceSessionRequest\x1a..suyori.plugin.v1.ReleaseSourceSessionResponse2\xda\x03\n" +
 	"\x14StoragePluginService\x12{\n" +
@@ -1425,7 +1660,7 @@ func file_suyori_plugin_v1_source_proto_rawDescGZIP() []byte {
 }
 
 var file_suyori_plugin_v1_source_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_suyori_plugin_v1_source_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
+var file_suyori_plugin_v1_source_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
 var file_suyori_plugin_v1_source_proto_goTypes = []any{
 	(AvailabilityState)(0),                 // 0: suyori.plugin.v1.AvailabilityState
 	(*SourceCapabilities)(nil),             // 1: suyori.plugin.v1.SourceCapabilities
@@ -1435,76 +1670,87 @@ var file_suyori_plugin_v1_source_proto_goTypes = []any{
 	(*GetSourceCapabilitiesResponse)(nil),  // 5: suyori.plugin.v1.GetSourceCapabilitiesResponse
 	(*CheckAvailabilityRequest)(nil),       // 6: suyori.plugin.v1.CheckAvailabilityRequest
 	(*CheckAvailabilityResponse)(nil),      // 7: suyori.plugin.v1.CheckAvailabilityResponse
-	(*ResolveStreamRequest)(nil),           // 8: suyori.plugin.v1.ResolveStreamRequest
-	(*ResolveStreamResponse)(nil),          // 9: suyori.plugin.v1.ResolveStreamResponse
-	(*ReleaseSourceSessionRequest)(nil),    // 10: suyori.plugin.v1.ReleaseSourceSessionRequest
-	(*ReleaseSourceSessionResponse)(nil),   // 11: suyori.plugin.v1.ReleaseSourceSessionResponse
-	(*StorageCapabilities)(nil),            // 12: suyori.plugin.v1.StorageCapabilities
-	(*StorageItem)(nil),                    // 13: suyori.plugin.v1.StorageItem
-	(*GetStorageCapabilitiesRequest)(nil),  // 14: suyori.plugin.v1.GetStorageCapabilitiesRequest
-	(*GetStorageCapabilitiesResponse)(nil), // 15: suyori.plugin.v1.GetStorageCapabilitiesResponse
-	(*ListStorageItemsRequest)(nil),        // 16: suyori.plugin.v1.ListStorageItemsRequest
-	(*ListStorageItemsResponse)(nil),       // 17: suyori.plugin.v1.ListStorageItemsResponse
-	(*StatStorageItemRequest)(nil),         // 18: suyori.plugin.v1.StatStorageItemRequest
-	(*StatStorageItemResponse)(nil),        // 19: suyori.plugin.v1.StatStorageItemResponse
-	(*GetStorageDirectUrlRequest)(nil),     // 20: suyori.plugin.v1.GetStorageDirectUrlRequest
-	(*GetStorageDirectUrlResponse)(nil),    // 21: suyori.plugin.v1.GetStorageDirectUrlResponse
-	nil,                                    // 22: suyori.plugin.v1.MediaStreamDescriptor.RequiredHeadersEntry
-	nil,                                    // 23: suyori.plugin.v1.StorageItem.HashesEntry
-	nil,                                    // 24: suyori.plugin.v1.GetStorageDirectUrlResponse.HeadersEntry
-	(ReleaseProtocol)(0),                   // 25: suyori.plugin.v1.ReleaseProtocol
-	(v1.DeliveryMode)(0),                   // 26: suyori.common.v1.DeliveryMode
-	(v1.HdrProfile)(0),                     // 27: suyori.common.v1.HdrProfile
-	(*timestamppb.Timestamp)(nil),          // 28: google.protobuf.Timestamp
-	(*ReleaseCandidate)(nil),               // 29: suyori.plugin.v1.ReleaseCandidate
-	(*v1.EpisodeRef)(nil),                  // 30: suyori.common.v1.EpisodeRef
-	(*v1.PageRequest)(nil),                 // 31: suyori.common.v1.PageRequest
-	(*v1.PageResponse)(nil),                // 32: suyori.common.v1.PageResponse
+	(*PrewarmCandidateRequest)(nil),        // 8: suyori.plugin.v1.PrewarmCandidateRequest
+	(*PrewarmCandidateResponse)(nil),       // 9: suyori.plugin.v1.PrewarmCandidateResponse
+	(*ResolveStreamRequest)(nil),           // 10: suyori.plugin.v1.ResolveStreamRequest
+	(*ResolveStreamResponse)(nil),          // 11: suyori.plugin.v1.ResolveStreamResponse
+	(*ReleaseSourceSessionRequest)(nil),    // 12: suyori.plugin.v1.ReleaseSourceSessionRequest
+	(*ReleaseSourceSessionResponse)(nil),   // 13: suyori.plugin.v1.ReleaseSourceSessionResponse
+	(*StorageCapabilities)(nil),            // 14: suyori.plugin.v1.StorageCapabilities
+	(*StorageItem)(nil),                    // 15: suyori.plugin.v1.StorageItem
+	(*GetStorageCapabilitiesRequest)(nil),  // 16: suyori.plugin.v1.GetStorageCapabilitiesRequest
+	(*GetStorageCapabilitiesResponse)(nil), // 17: suyori.plugin.v1.GetStorageCapabilitiesResponse
+	(*ListStorageItemsRequest)(nil),        // 18: suyori.plugin.v1.ListStorageItemsRequest
+	(*ListStorageItemsResponse)(nil),       // 19: suyori.plugin.v1.ListStorageItemsResponse
+	(*StatStorageItemRequest)(nil),         // 20: suyori.plugin.v1.StatStorageItemRequest
+	(*StatStorageItemResponse)(nil),        // 21: suyori.plugin.v1.StatStorageItemResponse
+	(*GetStorageDirectUrlRequest)(nil),     // 22: suyori.plugin.v1.GetStorageDirectUrlRequest
+	(*GetStorageDirectUrlResponse)(nil),    // 23: suyori.plugin.v1.GetStorageDirectUrlResponse
+	nil,                                    // 24: suyori.plugin.v1.MediaStreamDescriptor.RequiredHeadersEntry
+	nil,                                    // 25: suyori.plugin.v1.StorageItem.HashesEntry
+	nil,                                    // 26: suyori.plugin.v1.GetStorageDirectUrlResponse.HeadersEntry
+	(ReleaseProtocol)(0),                   // 27: suyori.plugin.v1.ReleaseProtocol
+	(*v1.CacheProgress)(nil),               // 28: suyori.common.v1.CacheProgress
+	(v1.DeliveryMode)(0),                   // 29: suyori.common.v1.DeliveryMode
+	(v1.HdrProfile)(0),                     // 30: suyori.common.v1.HdrProfile
+	(*timestamppb.Timestamp)(nil),          // 31: google.protobuf.Timestamp
+	(*ReleaseCandidate)(nil),               // 32: suyori.plugin.v1.ReleaseCandidate
+	(*v1.EpisodeRef)(nil),                  // 33: suyori.common.v1.EpisodeRef
+	(*v1.PageRequest)(nil),                 // 34: suyori.common.v1.PageRequest
+	(*v1.PageResponse)(nil),                // 35: suyori.common.v1.PageResponse
 }
 var file_suyori_plugin_v1_source_proto_depIdxs = []int32{
-	25, // 0: suyori.plugin.v1.SourceCapabilities.supported_protocols:type_name -> suyori.plugin.v1.ReleaseProtocol
+	27, // 0: suyori.plugin.v1.SourceCapabilities.supported_protocols:type_name -> suyori.plugin.v1.ReleaseProtocol
 	0,  // 1: suyori.plugin.v1.CandidateAvailability.state:type_name -> suyori.plugin.v1.AvailabilityState
-	26, // 2: suyori.plugin.v1.MediaStreamDescriptor.delivery_mode:type_name -> suyori.common.v1.DeliveryMode
-	22, // 3: suyori.plugin.v1.MediaStreamDescriptor.required_headers:type_name -> suyori.plugin.v1.MediaStreamDescriptor.RequiredHeadersEntry
-	27, // 4: suyori.plugin.v1.MediaStreamDescriptor.hdr_profile:type_name -> suyori.common.v1.HdrProfile
-	28, // 5: suyori.plugin.v1.MediaStreamDescriptor.expires_at:type_name -> google.protobuf.Timestamp
-	1,  // 6: suyori.plugin.v1.GetSourceCapabilitiesResponse.capabilities:type_name -> suyori.plugin.v1.SourceCapabilities
-	29, // 7: suyori.plugin.v1.CheckAvailabilityRequest.candidates:type_name -> suyori.plugin.v1.ReleaseCandidate
-	30, // 8: suyori.plugin.v1.CheckAvailabilityRequest.episode:type_name -> suyori.common.v1.EpisodeRef
-	2,  // 9: suyori.plugin.v1.CheckAvailabilityResponse.items:type_name -> suyori.plugin.v1.CandidateAvailability
-	29, // 10: suyori.plugin.v1.ResolveStreamRequest.candidate:type_name -> suyori.plugin.v1.ReleaseCandidate
-	30, // 11: suyori.plugin.v1.ResolveStreamRequest.episode:type_name -> suyori.common.v1.EpisodeRef
-	3,  // 12: suyori.plugin.v1.ResolveStreamResponse.stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
-	28, // 13: suyori.plugin.v1.StorageItem.modified_at:type_name -> google.protobuf.Timestamp
-	23, // 14: suyori.plugin.v1.StorageItem.hashes:type_name -> suyori.plugin.v1.StorageItem.HashesEntry
-	12, // 15: suyori.plugin.v1.GetStorageCapabilitiesResponse.capabilities:type_name -> suyori.plugin.v1.StorageCapabilities
-	31, // 16: suyori.plugin.v1.ListStorageItemsRequest.page:type_name -> suyori.common.v1.PageRequest
-	13, // 17: suyori.plugin.v1.ListStorageItemsResponse.items:type_name -> suyori.plugin.v1.StorageItem
-	32, // 18: suyori.plugin.v1.ListStorageItemsResponse.page:type_name -> suyori.common.v1.PageResponse
-	13, // 19: suyori.plugin.v1.StatStorageItemResponse.item:type_name -> suyori.plugin.v1.StorageItem
-	24, // 20: suyori.plugin.v1.GetStorageDirectUrlResponse.headers:type_name -> suyori.plugin.v1.GetStorageDirectUrlResponse.HeadersEntry
-	28, // 21: suyori.plugin.v1.GetStorageDirectUrlResponse.expires_at:type_name -> google.protobuf.Timestamp
-	4,  // 22: suyori.plugin.v1.SourcePluginService.GetSourceCapabilities:input_type -> suyori.plugin.v1.GetSourceCapabilitiesRequest
-	6,  // 23: suyori.plugin.v1.SourcePluginService.CheckAvailability:input_type -> suyori.plugin.v1.CheckAvailabilityRequest
-	8,  // 24: suyori.plugin.v1.SourcePluginService.ResolveStream:input_type -> suyori.plugin.v1.ResolveStreamRequest
-	10, // 25: suyori.plugin.v1.SourcePluginService.ReleaseSourceSession:input_type -> suyori.plugin.v1.ReleaseSourceSessionRequest
-	14, // 26: suyori.plugin.v1.StoragePluginService.GetStorageCapabilities:input_type -> suyori.plugin.v1.GetStorageCapabilitiesRequest
-	16, // 27: suyori.plugin.v1.StoragePluginService.ListStorageItems:input_type -> suyori.plugin.v1.ListStorageItemsRequest
-	18, // 28: suyori.plugin.v1.StoragePluginService.StatStorageItem:input_type -> suyori.plugin.v1.StatStorageItemRequest
-	20, // 29: suyori.plugin.v1.StoragePluginService.GetStorageDirectUrl:input_type -> suyori.plugin.v1.GetStorageDirectUrlRequest
-	5,  // 30: suyori.plugin.v1.SourcePluginService.GetSourceCapabilities:output_type -> suyori.plugin.v1.GetSourceCapabilitiesResponse
-	7,  // 31: suyori.plugin.v1.SourcePluginService.CheckAvailability:output_type -> suyori.plugin.v1.CheckAvailabilityResponse
-	9,  // 32: suyori.plugin.v1.SourcePluginService.ResolveStream:output_type -> suyori.plugin.v1.ResolveStreamResponse
-	11, // 33: suyori.plugin.v1.SourcePluginService.ReleaseSourceSession:output_type -> suyori.plugin.v1.ReleaseSourceSessionResponse
-	15, // 34: suyori.plugin.v1.StoragePluginService.GetStorageCapabilities:output_type -> suyori.plugin.v1.GetStorageCapabilitiesResponse
-	17, // 35: suyori.plugin.v1.StoragePluginService.ListStorageItems:output_type -> suyori.plugin.v1.ListStorageItemsResponse
-	19, // 36: suyori.plugin.v1.StoragePluginService.StatStorageItem:output_type -> suyori.plugin.v1.StatStorageItemResponse
-	21, // 37: suyori.plugin.v1.StoragePluginService.GetStorageDirectUrl:output_type -> suyori.plugin.v1.GetStorageDirectUrlResponse
-	30, // [30:38] is the sub-list for method output_type
-	22, // [22:30] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	28, // 2: suyori.plugin.v1.CandidateAvailability.cache_progress:type_name -> suyori.common.v1.CacheProgress
+	29, // 3: suyori.plugin.v1.MediaStreamDescriptor.delivery_mode:type_name -> suyori.common.v1.DeliveryMode
+	24, // 4: suyori.plugin.v1.MediaStreamDescriptor.required_headers:type_name -> suyori.plugin.v1.MediaStreamDescriptor.RequiredHeadersEntry
+	30, // 5: suyori.plugin.v1.MediaStreamDescriptor.hdr_profile:type_name -> suyori.common.v1.HdrProfile
+	31, // 6: suyori.plugin.v1.MediaStreamDescriptor.expires_at:type_name -> google.protobuf.Timestamp
+	1,  // 7: suyori.plugin.v1.GetSourceCapabilitiesResponse.capabilities:type_name -> suyori.plugin.v1.SourceCapabilities
+	32, // 8: suyori.plugin.v1.CheckAvailabilityRequest.candidates:type_name -> suyori.plugin.v1.ReleaseCandidate
+	33, // 9: suyori.plugin.v1.CheckAvailabilityRequest.episode:type_name -> suyori.common.v1.EpisodeRef
+	2,  // 10: suyori.plugin.v1.CheckAvailabilityResponse.items:type_name -> suyori.plugin.v1.CandidateAvailability
+	32, // 11: suyori.plugin.v1.PrewarmCandidateRequest.candidate:type_name -> suyori.plugin.v1.ReleaseCandidate
+	33, // 12: suyori.plugin.v1.PrewarmCandidateRequest.episode:type_name -> suyori.common.v1.EpisodeRef
+	31, // 13: suyori.plugin.v1.PrewarmCandidateResponse.expires_at:type_name -> google.protobuf.Timestamp
+	32, // 14: suyori.plugin.v1.ResolveStreamRequest.candidate:type_name -> suyori.plugin.v1.ReleaseCandidate
+	33, // 15: suyori.plugin.v1.ResolveStreamRequest.episode:type_name -> suyori.common.v1.EpisodeRef
+	3,  // 16: suyori.plugin.v1.ResolveStreamResponse.stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
+	28, // 17: suyori.plugin.v1.ResolveStreamResponse.cache_progress:type_name -> suyori.common.v1.CacheProgress
+	31, // 18: suyori.plugin.v1.ResolveStreamResponse.acquisition_expires_at:type_name -> google.protobuf.Timestamp
+	31, // 19: suyori.plugin.v1.StorageItem.modified_at:type_name -> google.protobuf.Timestamp
+	25, // 20: suyori.plugin.v1.StorageItem.hashes:type_name -> suyori.plugin.v1.StorageItem.HashesEntry
+	14, // 21: suyori.plugin.v1.GetStorageCapabilitiesResponse.capabilities:type_name -> suyori.plugin.v1.StorageCapabilities
+	34, // 22: suyori.plugin.v1.ListStorageItemsRequest.page:type_name -> suyori.common.v1.PageRequest
+	15, // 23: suyori.plugin.v1.ListStorageItemsResponse.items:type_name -> suyori.plugin.v1.StorageItem
+	35, // 24: suyori.plugin.v1.ListStorageItemsResponse.page:type_name -> suyori.common.v1.PageResponse
+	15, // 25: suyori.plugin.v1.StatStorageItemResponse.item:type_name -> suyori.plugin.v1.StorageItem
+	26, // 26: suyori.plugin.v1.GetStorageDirectUrlResponse.headers:type_name -> suyori.plugin.v1.GetStorageDirectUrlResponse.HeadersEntry
+	31, // 27: suyori.plugin.v1.GetStorageDirectUrlResponse.expires_at:type_name -> google.protobuf.Timestamp
+	4,  // 28: suyori.plugin.v1.SourcePluginService.GetSourceCapabilities:input_type -> suyori.plugin.v1.GetSourceCapabilitiesRequest
+	6,  // 29: suyori.plugin.v1.SourcePluginService.CheckAvailability:input_type -> suyori.plugin.v1.CheckAvailabilityRequest
+	8,  // 30: suyori.plugin.v1.SourcePluginService.PrewarmCandidate:input_type -> suyori.plugin.v1.PrewarmCandidateRequest
+	10, // 31: suyori.plugin.v1.SourcePluginService.ResolveStream:input_type -> suyori.plugin.v1.ResolveStreamRequest
+	12, // 32: suyori.plugin.v1.SourcePluginService.ReleaseSourceSession:input_type -> suyori.plugin.v1.ReleaseSourceSessionRequest
+	16, // 33: suyori.plugin.v1.StoragePluginService.GetStorageCapabilities:input_type -> suyori.plugin.v1.GetStorageCapabilitiesRequest
+	18, // 34: suyori.plugin.v1.StoragePluginService.ListStorageItems:input_type -> suyori.plugin.v1.ListStorageItemsRequest
+	20, // 35: suyori.plugin.v1.StoragePluginService.StatStorageItem:input_type -> suyori.plugin.v1.StatStorageItemRequest
+	22, // 36: suyori.plugin.v1.StoragePluginService.GetStorageDirectUrl:input_type -> suyori.plugin.v1.GetStorageDirectUrlRequest
+	5,  // 37: suyori.plugin.v1.SourcePluginService.GetSourceCapabilities:output_type -> suyori.plugin.v1.GetSourceCapabilitiesResponse
+	7,  // 38: suyori.plugin.v1.SourcePluginService.CheckAvailability:output_type -> suyori.plugin.v1.CheckAvailabilityResponse
+	9,  // 39: suyori.plugin.v1.SourcePluginService.PrewarmCandidate:output_type -> suyori.plugin.v1.PrewarmCandidateResponse
+	11, // 40: suyori.plugin.v1.SourcePluginService.ResolveStream:output_type -> suyori.plugin.v1.ResolveStreamResponse
+	13, // 41: suyori.plugin.v1.SourcePluginService.ReleaseSourceSession:output_type -> suyori.plugin.v1.ReleaseSourceSessionResponse
+	17, // 42: suyori.plugin.v1.StoragePluginService.GetStorageCapabilities:output_type -> suyori.plugin.v1.GetStorageCapabilitiesResponse
+	19, // 43: suyori.plugin.v1.StoragePluginService.ListStorageItems:output_type -> suyori.plugin.v1.ListStorageItemsResponse
+	21, // 44: suyori.plugin.v1.StoragePluginService.StatStorageItem:output_type -> suyori.plugin.v1.StatStorageItemResponse
+	23, // 45: suyori.plugin.v1.StoragePluginService.GetStorageDirectUrl:output_type -> suyori.plugin.v1.GetStorageDirectUrlResponse
+	37, // [37:46] is the sub-list for method output_type
+	28, // [28:37] is the sub-list for method input_type
+	28, // [28:28] is the sub-list for extension type_name
+	28, // [28:28] is the sub-list for extension extendee
+	0,  // [0:28] is the sub-list for field type_name
 }
 
 func init() { file_suyori_plugin_v1_source_proto_init() }
@@ -1517,13 +1763,16 @@ func file_suyori_plugin_v1_source_proto_init() {
 	file_suyori_plugin_v1_source_proto_msgTypes[2].OneofWrappers = []any{}
 	file_suyori_plugin_v1_source_proto_msgTypes[5].OneofWrappers = []any{}
 	file_suyori_plugin_v1_source_proto_msgTypes[7].OneofWrappers = []any{}
+	file_suyori_plugin_v1_source_proto_msgTypes[8].OneofWrappers = []any{}
+	file_suyori_plugin_v1_source_proto_msgTypes[9].OneofWrappers = []any{}
+	file_suyori_plugin_v1_source_proto_msgTypes[10].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_suyori_plugin_v1_source_proto_rawDesc), len(file_suyori_plugin_v1_source_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   24,
+			NumMessages:   26,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

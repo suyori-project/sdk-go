@@ -3,9 +3,12 @@
 package conformance
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -17,6 +20,8 @@ import (
 	pluginv1 "github.com/suyori-project/sdk-go/gen/suyori/plugin/v1"
 	"github.com/suyori-project/sdk-go/gen/suyori/plugin/v1/pluginv1connect"
 	"github.com/suyori-project/sdk-go/plugin"
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
 )
 
 const defaultConformanceTimeout = 30 * time.Second
@@ -27,6 +32,7 @@ type Report struct {
 	Health           *pluginv1.HealthCheckResponse
 	ConfigValidation *pluginv1.ValidateConfigResponse
 	RateLimits       *pluginv1.GetRateLimitStatusResponse
+	CategoryResults  map[pluginv1.PluginCategory]CategoryCheckResult
 }
 
 // AssertPluginConformance runs mandatory PluginService conformance checks against
@@ -60,7 +66,14 @@ func CheckPluginConformance(ctx context.Context, handler http.Handler) (*Report,
 	srv.Start()
 	defer srv.Close()
 
-	return CheckPluginConformanceURL(ctx, srv.Client(), srv.URL)
+	report, err := CheckPluginConformanceURL(ctx, srv.Client(), srv.URL)
+	if err != nil {
+		return nil, err
+	}
+	if err := CheckWireSemantics(ctx, srv.Client(), srv.URL); err != nil {
+		return nil, err
+	}
+	return report, nil
 }
 
 // CheckPluginConformanceURL executes mandatory PluginService conformance assertions
@@ -138,10 +151,116 @@ func CheckPluginConformanceURL(
 		}
 	}
 
+	catResults, err := checkCategories(ctx, httpClient, baseURL, manifest, opts)
+	if err != nil {
+		return nil, err
+	}
+
 	return &Report{
 		Manifest:         manifest,
 		Health:           health,
 		ConfigValidation: validation,
 		RateLimits:       rateResp.Msg,
+		CategoryResults:  catResults,
 	}, nil
+}
+
+// CheckWireSemantics verifies ConnectRPC binary Protobuf (application/proto),
+// ProtoJSON (application/json), unknown-procedure 404/unimplemented, and
+// unsupported-media-type HTTP 415 wire semantics on PluginService.GetManifest.
+func CheckWireSemantics(ctx context.Context, httpClient *http.Client, baseURL string) error {
+	if httpClient == nil {
+		httpClient = http.DefaultClient
+	}
+	normalized := strings.TrimRight(strings.TrimSpace(baseURL), "/")
+	if normalized == "" {
+		return errors.New("conformance baseURL must not be empty")
+	}
+
+	manifestURL := normalized + pluginv1connect.PluginServiceGetManifestProcedure
+
+	// 1. Binary Protobuf (application/proto) round-trip.
+	protoBody, protoCT, status, err := postRaw(ctx, httpClient, manifestURL, "application/proto", nil)
+	if err != nil {
+		return fmt.Errorf("application/proto GetManifest request failed: %w", err)
+	}
+	if status != http.StatusOK {
+		return fmt.Errorf("application/proto GetManifest status = %d, want 200", status)
+	}
+	if !strings.HasPrefix(protoCT, "application/proto") {
+		return fmt.Errorf("application/proto GetManifest Content-Type = %q, want application/proto", protoCT)
+	}
+	var protoResp pluginv1.GetManifestResponse
+	if err := proto.Unmarshal(protoBody, &protoResp); err != nil {
+		return fmt.Errorf("application/proto GetManifest unmarshal failed: %w", err)
+	}
+	if err := plugin.ValidateManifest(protoResp.GetManifest()); err != nil {
+		return fmt.Errorf("application/proto GetManifest invalid manifest: %w", err)
+	}
+
+	// 2. ProtoJSON (application/json) round-trip.
+	jsonBody, jsonCT, status, err := postRaw(ctx, httpClient, manifestURL, "application/json", []byte("{}"))
+	if err != nil {
+		return fmt.Errorf("application/json GetManifest request failed: %w", err)
+	}
+	if status != http.StatusOK {
+		return fmt.Errorf("application/json GetManifest status = %d, want 200", status)
+	}
+	if !strings.HasPrefix(jsonCT, "application/json") {
+		return fmt.Errorf("application/json GetManifest Content-Type = %q, want application/json", jsonCT)
+	}
+	var jsonResp pluginv1.GetManifestResponse
+	if err := protojson.Unmarshal(jsonBody, &jsonResp); err != nil {
+		return fmt.Errorf("application/json GetManifest unmarshal failed: %w", err)
+	}
+	if err := plugin.ValidateManifest(jsonResp.GetManifest()); err != nil {
+		return fmt.Errorf("application/json GetManifest invalid manifest: %w", err)
+	}
+
+	// 3. Unknown procedure returns HTTP 404 (and unimplemented code if JSON envelope).
+	unknownURL := normalized + "/suyori.plugin.v1.PluginService/DoesNotExist"
+	unkBody, unkCT, status, err := postRaw(ctx, httpClient, unknownURL, "application/json", []byte("{}"))
+	if err != nil {
+		return fmt.Errorf("unknown procedure request failed: %w", err)
+	}
+	if status != http.StatusNotFound {
+		return fmt.Errorf("unknown procedure status = %d, want 404", status)
+	}
+	if strings.HasPrefix(unkCT, "application/json") && len(bytes.TrimSpace(unkBody)) > 0 {
+		var envelope struct {
+			Code string `json:"code"`
+		}
+		if err := json.Unmarshal(unkBody, &envelope); err == nil && envelope.Code != "" && envelope.Code != "unimplemented" {
+			return fmt.Errorf("unknown procedure error code = %q, want unimplemented", envelope.Code)
+		}
+	}
+
+	// 4. Unsupported Content-Type returns HTTP 415.
+	_, _, status, err = postRaw(ctx, httpClient, manifestURL, "text/plain", []byte("invalid"))
+	if err != nil {
+		return fmt.Errorf("text/plain GetManifest request failed: %w", err)
+	}
+	if status != http.StatusUnsupportedMediaType {
+		return fmt.Errorf("text/plain GetManifest status = %d, want 415", status)
+	}
+	return nil
+}
+
+func postRaw(ctx context.Context, httpClient *http.Client, url, contentType string, body []byte) ([]byte, string, int, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(body))
+	if err != nil {
+		return nil, "", 0, err
+	}
+	req.Header.Set("Content-Type", contentType)
+	req.Header.Set("Connect-Protocol-Version", "1")
+	resp, err := httpClient.Do(req)
+	if err != nil {
+		return nil, "", 0, err
+	}
+	defer func() { _ = resp.Body.Close() }()
+	data, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, "", resp.StatusCode, err
+	}
+	return data, resp.Header.Get("Content-Type"), resp.StatusCode, nil
 }

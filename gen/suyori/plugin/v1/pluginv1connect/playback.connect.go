@@ -54,6 +54,12 @@ const (
 	// PlaybackEnrichmentPluginServiceGetTrickplayProcedure is the fully-qualified name of the
 	// PlaybackEnrichmentPluginService's GetTrickplay RPC.
 	PlaybackEnrichmentPluginServiceGetTrickplayProcedure = "/suyori.plugin.v1.PlaybackEnrichmentPluginService/GetTrickplay"
+	// PlaybackTransformPluginServiceProbeMediaProcedure is the fully-qualified name of the
+	// PlaybackTransformPluginService's ProbeMedia RPC.
+	PlaybackTransformPluginServiceProbeMediaProcedure = "/suyori.plugin.v1.PlaybackTransformPluginService/ProbeMedia"
+	// PlaybackTransformPluginServiceGenerateTrickplayProcedure is the fully-qualified name of the
+	// PlaybackTransformPluginService's GenerateTrickplay RPC.
+	PlaybackTransformPluginServiceGenerateTrickplayProcedure = "/suyori.plugin.v1.PlaybackTransformPluginService/GenerateTrickplay"
 	// PlaybackTransformPluginServiceGetTransformCapabilitiesProcedure is the fully-qualified name of
 	// the PlaybackTransformPluginService's GetTransformCapabilities RPC.
 	PlaybackTransformPluginServiceGetTransformCapabilitiesProcedure = "/suyori.plugin.v1.PlaybackTransformPluginService/GetTransformCapabilities"
@@ -293,6 +299,10 @@ func (UnimplementedPlaybackEnrichmentPluginServiceHandler) GetTrickplay(context.
 // PlaybackTransformPluginServiceClient is a client for the
 // suyori.plugin.v1.PlaybackTransformPluginService service.
 type PlaybackTransformPluginServiceClient interface {
+	// Inspect the selected input without creating a transform session.
+	ProbeMedia(context.Context, *connect.Request[v1.ProbeMediaRequest]) (*connect.Response[v1.ProbeMediaResponse], error)
+	// Generate playable previews without changing the main delivery mode.
+	GenerateTrickplay(context.Context, *connect.Request[v1.GenerateTrickplayRequest]) (*connect.Response[v1.GenerateTrickplayResponse], error)
 	GetTransformCapabilities(context.Context, *connect.Request[v1.GetTransformCapabilitiesRequest]) (*connect.Response[v1.GetTransformCapabilitiesResponse], error)
 	PlanTransform(context.Context, *connect.Request[v1.PlanTransformRequest]) (*connect.Response[v1.PlanTransformResponse], error)
 	StartTransformSession(context.Context, *connect.Request[v1.StartTransformSessionRequest]) (*connect.Response[v1.StartTransformSessionResponse], error)
@@ -311,6 +321,18 @@ func NewPlaybackTransformPluginServiceClient(httpClient connect.HTTPClient, base
 	baseURL = strings.TrimRight(baseURL, "/")
 	playbackTransformPluginServiceMethods := v1.File_suyori_plugin_v1_playback_proto.Services().ByName("PlaybackTransformPluginService").Methods()
 	return &playbackTransformPluginServiceClient{
+		probeMedia: connect.NewClient[v1.ProbeMediaRequest, v1.ProbeMediaResponse](
+			httpClient,
+			baseURL+PlaybackTransformPluginServiceProbeMediaProcedure,
+			connect.WithSchema(playbackTransformPluginServiceMethods.ByName("ProbeMedia")),
+			connect.WithClientOptions(opts...),
+		),
+		generateTrickplay: connect.NewClient[v1.GenerateTrickplayRequest, v1.GenerateTrickplayResponse](
+			httpClient,
+			baseURL+PlaybackTransformPluginServiceGenerateTrickplayProcedure,
+			connect.WithSchema(playbackTransformPluginServiceMethods.ByName("GenerateTrickplay")),
+			connect.WithClientOptions(opts...),
+		),
 		getTransformCapabilities: connect.NewClient[v1.GetTransformCapabilitiesRequest, v1.GetTransformCapabilitiesResponse](
 			httpClient,
 			baseURL+PlaybackTransformPluginServiceGetTransformCapabilitiesProcedure,
@@ -340,10 +362,22 @@ func NewPlaybackTransformPluginServiceClient(httpClient connect.HTTPClient, base
 
 // playbackTransformPluginServiceClient implements PlaybackTransformPluginServiceClient.
 type playbackTransformPluginServiceClient struct {
+	probeMedia               *connect.Client[v1.ProbeMediaRequest, v1.ProbeMediaResponse]
+	generateTrickplay        *connect.Client[v1.GenerateTrickplayRequest, v1.GenerateTrickplayResponse]
 	getTransformCapabilities *connect.Client[v1.GetTransformCapabilitiesRequest, v1.GetTransformCapabilitiesResponse]
 	planTransform            *connect.Client[v1.PlanTransformRequest, v1.PlanTransformResponse]
 	startTransformSession    *connect.Client[v1.StartTransformSessionRequest, v1.StartTransformSessionResponse]
 	stopTransformSession     *connect.Client[v1.StopTransformSessionRequest, v1.StopTransformSessionResponse]
+}
+
+// ProbeMedia calls suyori.plugin.v1.PlaybackTransformPluginService.ProbeMedia.
+func (c *playbackTransformPluginServiceClient) ProbeMedia(ctx context.Context, req *connect.Request[v1.ProbeMediaRequest]) (*connect.Response[v1.ProbeMediaResponse], error) {
+	return c.probeMedia.CallUnary(ctx, req)
+}
+
+// GenerateTrickplay calls suyori.plugin.v1.PlaybackTransformPluginService.GenerateTrickplay.
+func (c *playbackTransformPluginServiceClient) GenerateTrickplay(ctx context.Context, req *connect.Request[v1.GenerateTrickplayRequest]) (*connect.Response[v1.GenerateTrickplayResponse], error) {
+	return c.generateTrickplay.CallUnary(ctx, req)
 }
 
 // GetTransformCapabilities calls
@@ -371,6 +405,10 @@ func (c *playbackTransformPluginServiceClient) StopTransformSession(ctx context.
 // PlaybackTransformPluginServiceHandler is an implementation of the
 // suyori.plugin.v1.PlaybackTransformPluginService service.
 type PlaybackTransformPluginServiceHandler interface {
+	// Inspect the selected input without creating a transform session.
+	ProbeMedia(context.Context, *connect.Request[v1.ProbeMediaRequest]) (*connect.Response[v1.ProbeMediaResponse], error)
+	// Generate playable previews without changing the main delivery mode.
+	GenerateTrickplay(context.Context, *connect.Request[v1.GenerateTrickplayRequest]) (*connect.Response[v1.GenerateTrickplayResponse], error)
 	GetTransformCapabilities(context.Context, *connect.Request[v1.GetTransformCapabilitiesRequest]) (*connect.Response[v1.GetTransformCapabilitiesResponse], error)
 	PlanTransform(context.Context, *connect.Request[v1.PlanTransformRequest]) (*connect.Response[v1.PlanTransformResponse], error)
 	StartTransformSession(context.Context, *connect.Request[v1.StartTransformSessionRequest]) (*connect.Response[v1.StartTransformSessionResponse], error)
@@ -384,6 +422,18 @@ type PlaybackTransformPluginServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewPlaybackTransformPluginServiceHandler(svc PlaybackTransformPluginServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	playbackTransformPluginServiceMethods := v1.File_suyori_plugin_v1_playback_proto.Services().ByName("PlaybackTransformPluginService").Methods()
+	playbackTransformPluginServiceProbeMediaHandler := connect.NewUnaryHandler(
+		PlaybackTransformPluginServiceProbeMediaProcedure,
+		svc.ProbeMedia,
+		connect.WithSchema(playbackTransformPluginServiceMethods.ByName("ProbeMedia")),
+		connect.WithHandlerOptions(opts...),
+	)
+	playbackTransformPluginServiceGenerateTrickplayHandler := connect.NewUnaryHandler(
+		PlaybackTransformPluginServiceGenerateTrickplayProcedure,
+		svc.GenerateTrickplay,
+		connect.WithSchema(playbackTransformPluginServiceMethods.ByName("GenerateTrickplay")),
+		connect.WithHandlerOptions(opts...),
+	)
 	playbackTransformPluginServiceGetTransformCapabilitiesHandler := connect.NewUnaryHandler(
 		PlaybackTransformPluginServiceGetTransformCapabilitiesProcedure,
 		svc.GetTransformCapabilities,
@@ -410,6 +460,10 @@ func NewPlaybackTransformPluginServiceHandler(svc PlaybackTransformPluginService
 	)
 	return "/suyori.plugin.v1.PlaybackTransformPluginService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
+		case PlaybackTransformPluginServiceProbeMediaProcedure:
+			playbackTransformPluginServiceProbeMediaHandler.ServeHTTP(w, r)
+		case PlaybackTransformPluginServiceGenerateTrickplayProcedure:
+			playbackTransformPluginServiceGenerateTrickplayHandler.ServeHTTP(w, r)
 		case PlaybackTransformPluginServiceGetTransformCapabilitiesProcedure:
 			playbackTransformPluginServiceGetTransformCapabilitiesHandler.ServeHTTP(w, r)
 		case PlaybackTransformPluginServicePlanTransformProcedure:
@@ -426,6 +480,14 @@ func NewPlaybackTransformPluginServiceHandler(svc PlaybackTransformPluginService
 
 // UnimplementedPlaybackTransformPluginServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedPlaybackTransformPluginServiceHandler struct{}
+
+func (UnimplementedPlaybackTransformPluginServiceHandler) ProbeMedia(context.Context, *connect.Request[v1.ProbeMediaRequest]) (*connect.Response[v1.ProbeMediaResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.plugin.v1.PlaybackTransformPluginService.ProbeMedia is not implemented"))
+}
+
+func (UnimplementedPlaybackTransformPluginServiceHandler) GenerateTrickplay(context.Context, *connect.Request[v1.GenerateTrickplayRequest]) (*connect.Response[v1.GenerateTrickplayResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.plugin.v1.PlaybackTransformPluginService.GenerateTrickplay is not implemented"))
+}
 
 func (UnimplementedPlaybackTransformPluginServiceHandler) GetTransformCapabilities(context.Context, *connect.Request[v1.GetTransformCapabilitiesRequest]) (*connect.Response[v1.GetTransformCapabilitiesResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.plugin.v1.PlaybackTransformPluginService.GetTransformCapabilities is not implemented"))

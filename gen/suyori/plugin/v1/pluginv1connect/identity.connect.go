@@ -51,6 +51,9 @@ const (
 	// IdentityPluginServiceValidateCredentialProcedure is the fully-qualified name of the
 	// IdentityPluginService's ValidateCredential RPC.
 	IdentityPluginServiceValidateCredentialProcedure = "/suyori.plugin.v1.IdentityPluginService/ValidateCredential"
+	// IdentityPluginServiceRefreshTokenProcedure is the fully-qualified name of the
+	// IdentityPluginService's RefreshToken RPC.
+	IdentityPluginServiceRefreshTokenProcedure = "/suyori.plugin.v1.IdentityPluginService/RefreshToken"
 	// IdentityPluginServiceHandleScimProcedure is the fully-qualified name of the
 	// IdentityPluginService's HandleScim RPC.
 	IdentityPluginServiceHandleScimProcedure = "/suyori.plugin.v1.IdentityPluginService/HandleScim"
@@ -64,6 +67,7 @@ type IdentityPluginServiceClient interface {
 	StartDeviceFlow(context.Context, *connect.Request[v1.StartDeviceFlowRequest]) (*connect.Response[v1.StartDeviceFlowResponse], error)
 	PollDeviceFlow(context.Context, *connect.Request[v1.PollDeviceFlowRequest]) (*connect.Response[v1.PollDeviceFlowResponse], error)
 	ValidateCredential(context.Context, *connect.Request[v1.ValidateCredentialRequest]) (*connect.Response[v1.ValidateCredentialResponse], error)
+	RefreshToken(context.Context, *connect.Request[v1.RefreshTokenRequest]) (*connect.Response[v1.RefreshTokenResponse], error)
 	HandleScim(context.Context, *connect.Request[v1.HandleScimRequest]) (*connect.Response[v1.HandleScimResponse], error)
 }
 
@@ -114,6 +118,12 @@ func NewIdentityPluginServiceClient(httpClient connect.HTTPClient, baseURL strin
 			connect.WithSchema(identityPluginServiceMethods.ByName("ValidateCredential")),
 			connect.WithClientOptions(opts...),
 		),
+		refreshToken: connect.NewClient[v1.RefreshTokenRequest, v1.RefreshTokenResponse](
+			httpClient,
+			baseURL+IdentityPluginServiceRefreshTokenProcedure,
+			connect.WithSchema(identityPluginServiceMethods.ByName("RefreshToken")),
+			connect.WithClientOptions(opts...),
+		),
 		handleScim: connect.NewClient[v1.HandleScimRequest, v1.HandleScimResponse](
 			httpClient,
 			baseURL+IdentityPluginServiceHandleScimProcedure,
@@ -131,6 +141,7 @@ type identityPluginServiceClient struct {
 	startDeviceFlow         *connect.Client[v1.StartDeviceFlowRequest, v1.StartDeviceFlowResponse]
 	pollDeviceFlow          *connect.Client[v1.PollDeviceFlowRequest, v1.PollDeviceFlowResponse]
 	validateCredential      *connect.Client[v1.ValidateCredentialRequest, v1.ValidateCredentialResponse]
+	refreshToken            *connect.Client[v1.RefreshTokenRequest, v1.RefreshTokenResponse]
 	handleScim              *connect.Client[v1.HandleScimRequest, v1.HandleScimResponse]
 }
 
@@ -164,6 +175,11 @@ func (c *identityPluginServiceClient) ValidateCredential(ctx context.Context, re
 	return c.validateCredential.CallUnary(ctx, req)
 }
 
+// RefreshToken calls suyori.plugin.v1.IdentityPluginService.RefreshToken.
+func (c *identityPluginServiceClient) RefreshToken(ctx context.Context, req *connect.Request[v1.RefreshTokenRequest]) (*connect.Response[v1.RefreshTokenResponse], error) {
+	return c.refreshToken.CallUnary(ctx, req)
+}
+
 // HandleScim calls suyori.plugin.v1.IdentityPluginService.HandleScim.
 func (c *identityPluginServiceClient) HandleScim(ctx context.Context, req *connect.Request[v1.HandleScimRequest]) (*connect.Response[v1.HandleScimResponse], error) {
 	return c.handleScim.CallUnary(ctx, req)
@@ -178,6 +194,7 @@ type IdentityPluginServiceHandler interface {
 	StartDeviceFlow(context.Context, *connect.Request[v1.StartDeviceFlowRequest]) (*connect.Response[v1.StartDeviceFlowResponse], error)
 	PollDeviceFlow(context.Context, *connect.Request[v1.PollDeviceFlowRequest]) (*connect.Response[v1.PollDeviceFlowResponse], error)
 	ValidateCredential(context.Context, *connect.Request[v1.ValidateCredentialRequest]) (*connect.Response[v1.ValidateCredentialResponse], error)
+	RefreshToken(context.Context, *connect.Request[v1.RefreshTokenRequest]) (*connect.Response[v1.RefreshTokenResponse], error)
 	HandleScim(context.Context, *connect.Request[v1.HandleScimRequest]) (*connect.Response[v1.HandleScimResponse], error)
 }
 
@@ -224,6 +241,12 @@ func NewIdentityPluginServiceHandler(svc IdentityPluginServiceHandler, opts ...c
 		connect.WithSchema(identityPluginServiceMethods.ByName("ValidateCredential")),
 		connect.WithHandlerOptions(opts...),
 	)
+	identityPluginServiceRefreshTokenHandler := connect.NewUnaryHandler(
+		IdentityPluginServiceRefreshTokenProcedure,
+		svc.RefreshToken,
+		connect.WithSchema(identityPluginServiceMethods.ByName("RefreshToken")),
+		connect.WithHandlerOptions(opts...),
+	)
 	identityPluginServiceHandleScimHandler := connect.NewUnaryHandler(
 		IdentityPluginServiceHandleScimProcedure,
 		svc.HandleScim,
@@ -244,6 +267,8 @@ func NewIdentityPluginServiceHandler(svc IdentityPluginServiceHandler, opts ...c
 			identityPluginServicePollDeviceFlowHandler.ServeHTTP(w, r)
 		case IdentityPluginServiceValidateCredentialProcedure:
 			identityPluginServiceValidateCredentialHandler.ServeHTTP(w, r)
+		case IdentityPluginServiceRefreshTokenProcedure:
+			identityPluginServiceRefreshTokenHandler.ServeHTTP(w, r)
 		case IdentityPluginServiceHandleScimProcedure:
 			identityPluginServiceHandleScimHandler.ServeHTTP(w, r)
 		default:
@@ -277,6 +302,10 @@ func (UnimplementedIdentityPluginServiceHandler) PollDeviceFlow(context.Context,
 
 func (UnimplementedIdentityPluginServiceHandler) ValidateCredential(context.Context, *connect.Request[v1.ValidateCredentialRequest]) (*connect.Response[v1.ValidateCredentialResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.plugin.v1.IdentityPluginService.ValidateCredential is not implemented"))
+}
+
+func (UnimplementedIdentityPluginServiceHandler) RefreshToken(context.Context, *connect.Request[v1.RefreshTokenRequest]) (*connect.Response[v1.RefreshTokenResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.plugin.v1.IdentityPluginService.RefreshToken is not implemented"))
 }
 
 func (UnimplementedIdentityPluginServiceHandler) HandleScim(context.Context, *connect.Request[v1.HandleScimRequest]) (*connect.Response[v1.HandleScimResponse], error) {

@@ -35,6 +35,8 @@ const (
 	PlaybackServiceName = "suyori.api.v1.PlaybackService"
 	// WatchTogetherServiceName is the fully-qualified name of the WatchTogetherService service.
 	WatchTogetherServiceName = "suyori.api.v1.WatchTogetherService"
+	// DataPortabilityServiceName is the fully-qualified name of the DataPortabilityService service.
+	DataPortabilityServiceName = "suyori.api.v1.DataPortabilityService"
 )
 
 // These constants are the fully-qualified names of the RPCs defined in this package. They're
@@ -58,12 +60,26 @@ const (
 	// AuthServicePollDeviceLoginProcedure is the fully-qualified name of the AuthService's
 	// PollDeviceLogin RPC.
 	AuthServicePollDeviceLoginProcedure = "/suyori.api.v1.AuthService/PollDeviceLogin"
+	// AuthServiceRefreshSessionProcedure is the fully-qualified name of the AuthService's
+	// RefreshSession RPC.
+	AuthServiceRefreshSessionProcedure = "/suyori.api.v1.AuthService/RefreshSession"
+	// AuthServiceLogoutProcedure is the fully-qualified name of the AuthService's Logout RPC.
+	AuthServiceLogoutProcedure = "/suyori.api.v1.AuthService/Logout"
+	// AuthServiceGetCurrentUserProcedure is the fully-qualified name of the AuthService's
+	// GetCurrentUser RPC.
+	AuthServiceGetCurrentUserProcedure = "/suyori.api.v1.AuthService/GetCurrentUser"
 	// ProfileServiceListProfilesProcedure is the fully-qualified name of the ProfileService's
 	// ListProfiles RPC.
 	ProfileServiceListProfilesProcedure = "/suyori.api.v1.ProfileService/ListProfiles"
 	// ProfileServiceCreateProfileProcedure is the fully-qualified name of the ProfileService's
 	// CreateProfile RPC.
 	ProfileServiceCreateProfileProcedure = "/suyori.api.v1.ProfileService/CreateProfile"
+	// ProfileServiceUpdateProfileProcedure is the fully-qualified name of the ProfileService's
+	// UpdateProfile RPC.
+	ProfileServiceUpdateProfileProcedure = "/suyori.api.v1.ProfileService/UpdateProfile"
+	// ProfileServiceDeleteProfileProcedure is the fully-qualified name of the ProfileService's
+	// DeleteProfile RPC.
+	ProfileServiceDeleteProfileProcedure = "/suyori.api.v1.ProfileService/DeleteProfile"
 	// ProfileServiceUpdatePlaybackPreferencesProcedure is the fully-qualified name of the
 	// ProfileService's UpdatePlaybackPreferences RPC.
 	ProfileServiceUpdatePlaybackPreferencesProcedure = "/suyori.api.v1.ProfileService/UpdatePlaybackPreferences"
@@ -85,12 +101,24 @@ const (
 	// LibraryServiceUpdateLibraryEntryProcedure is the fully-qualified name of the LibraryService's
 	// UpdateLibraryEntry RPC.
 	LibraryServiceUpdateLibraryEntryProcedure = "/suyori.api.v1.LibraryService/UpdateLibraryEntry"
+	// LibraryServiceDeleteLibraryEntryProcedure is the fully-qualified name of the LibraryService's
+	// DeleteLibraryEntry RPC.
+	LibraryServiceDeleteLibraryEntryProcedure = "/suyori.api.v1.LibraryService/DeleteLibraryEntry"
 	// LibraryServiceMarkEpisodeWatchedProcedure is the fully-qualified name of the LibraryService's
 	// MarkEpisodeWatched RPC.
 	LibraryServiceMarkEpisodeWatchedProcedure = "/suyori.api.v1.LibraryService/MarkEpisodeWatched"
+	// LibraryServiceListSyncConflictsProcedure is the fully-qualified name of the LibraryService's
+	// ListSyncConflicts RPC.
+	LibraryServiceListSyncConflictsProcedure = "/suyori.api.v1.LibraryService/ListSyncConflicts"
 	// LibraryServiceResolveSyncConflictProcedure is the fully-qualified name of the LibraryService's
 	// ResolveSyncConflict RPC.
 	LibraryServiceResolveSyncConflictProcedure = "/suyori.api.v1.LibraryService/ResolveSyncConflict"
+	// LibraryServiceTriggerLibrarySyncProcedure is the fully-qualified name of the LibraryService's
+	// TriggerLibrarySync RPC.
+	LibraryServiceTriggerLibrarySyncProcedure = "/suyori.api.v1.LibraryService/TriggerLibrarySync"
+	// MediaServiceGetAiringScheduleProcedure is the fully-qualified name of the MediaService's
+	// GetAiringSchedule RPC.
+	MediaServiceGetAiringScheduleProcedure = "/suyori.api.v1.MediaService/GetAiringSchedule"
 	// MediaServiceGetMediaProcedure is the fully-qualified name of the MediaService's GetMedia RPC.
 	MediaServiceGetMediaProcedure = "/suyori.api.v1.MediaService/GetMedia"
 	// MediaServiceSearchMediaProcedure is the fully-qualified name of the MediaService's SearchMedia
@@ -101,12 +129,27 @@ const (
 	// ViewServiceEvaluateSmartViewProcedure is the fully-qualified name of the ViewService's
 	// EvaluateSmartView RPC.
 	ViewServiceEvaluateSmartViewProcedure = "/suyori.api.v1.ViewService/EvaluateSmartView"
+	// PlaybackServiceListPlaybackOptionsProcedure is the fully-qualified name of the PlaybackService's
+	// ListPlaybackOptions RPC.
+	PlaybackServiceListPlaybackOptionsProcedure = "/suyori.api.v1.PlaybackService/ListPlaybackOptions"
+	// PlaybackServiceReportPlaybackFailureProcedure is the fully-qualified name of the
+	// PlaybackService's ReportPlaybackFailure RPC.
+	PlaybackServiceReportPlaybackFailureProcedure = "/suyori.api.v1.PlaybackService/ReportPlaybackFailure"
 	// PlaybackServiceResolvePlaybackProcedure is the fully-qualified name of the PlaybackService's
 	// ResolvePlayback RPC.
 	PlaybackServiceResolvePlaybackProcedure = "/suyori.api.v1.PlaybackService/ResolvePlayback"
 	// PlaybackServiceReportPlaybackProgressProcedure is the fully-qualified name of the
 	// PlaybackService's ReportPlaybackProgress RPC.
 	PlaybackServiceReportPlaybackProgressProcedure = "/suyori.api.v1.PlaybackService/ReportPlaybackProgress"
+	// PlaybackServiceFetchSubtitleProcedure is the fully-qualified name of the PlaybackService's
+	// FetchSubtitle RPC.
+	PlaybackServiceFetchSubtitleProcedure = "/suyori.api.v1.PlaybackService/FetchSubtitle"
+	// PlaybackServiceStopPlaybackSessionProcedure is the fully-qualified name of the PlaybackService's
+	// StopPlaybackSession RPC.
+	PlaybackServiceStopPlaybackSessionProcedure = "/suyori.api.v1.PlaybackService/StopPlaybackSession"
+	// WatchTogetherServiceGetServerTimeProcedure is the fully-qualified name of the
+	// WatchTogetherService's GetServerTime RPC.
+	WatchTogetherServiceGetServerTimeProcedure = "/suyori.api.v1.WatchTogetherService/GetServerTime"
 	// WatchTogetherServiceCreateWatchTogetherRoomProcedure is the fully-qualified name of the
 	// WatchTogetherService's CreateWatchTogetherRoom RPC.
 	WatchTogetherServiceCreateWatchTogetherRoomProcedure = "/suyori.api.v1.WatchTogetherService/CreateWatchTogetherRoom"
@@ -119,6 +162,12 @@ const (
 	// WatchTogetherServiceLeaveWatchTogetherRoomProcedure is the fully-qualified name of the
 	// WatchTogetherService's LeaveWatchTogetherRoom RPC.
 	WatchTogetherServiceLeaveWatchTogetherRoomProcedure = "/suyori.api.v1.WatchTogetherService/LeaveWatchTogetherRoom"
+	// DataPortabilityServiceExportUserDataProcedure is the fully-qualified name of the
+	// DataPortabilityService's ExportUserData RPC.
+	DataPortabilityServiceExportUserDataProcedure = "/suyori.api.v1.DataPortabilityService/ExportUserData"
+	// DataPortabilityServiceImportUserDataProcedure is the fully-qualified name of the
+	// DataPortabilityService's ImportUserData RPC.
+	DataPortabilityServiceImportUserDataProcedure = "/suyori.api.v1.DataPortabilityService/ImportUserData"
 )
 
 // AuthServiceClient is a client for the suyori.api.v1.AuthService service.
@@ -128,6 +177,9 @@ type AuthServiceClient interface {
 	FinishLogin(context.Context, *connect.Request[v1.FinishLoginRequest]) (*connect.Response[v1.FinishLoginResponse], error)
 	BeginDeviceLogin(context.Context, *connect.Request[v1.BeginDeviceLoginRequest]) (*connect.Response[v1.BeginDeviceLoginResponse], error)
 	PollDeviceLogin(context.Context, *connect.Request[v1.PollDeviceLoginRequest]) (*connect.Response[v1.PollDeviceLoginResponse], error)
+	RefreshSession(context.Context, *connect.Request[v1.RefreshSessionRequest]) (*connect.Response[v1.RefreshSessionResponse], error)
+	Logout(context.Context, *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error)
+	GetCurrentUser(context.Context, *connect.Request[v1.GetCurrentUserRequest]) (*connect.Response[v1.GetCurrentUserResponse], error)
 }
 
 // NewAuthServiceClient constructs a client for the suyori.api.v1.AuthService service. By default,
@@ -171,6 +223,24 @@ func NewAuthServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithSchema(authServiceMethods.ByName("PollDeviceLogin")),
 			connect.WithClientOptions(opts...),
 		),
+		refreshSession: connect.NewClient[v1.RefreshSessionRequest, v1.RefreshSessionResponse](
+			httpClient,
+			baseURL+AuthServiceRefreshSessionProcedure,
+			connect.WithSchema(authServiceMethods.ByName("RefreshSession")),
+			connect.WithClientOptions(opts...),
+		),
+		logout: connect.NewClient[v1.LogoutRequest, v1.LogoutResponse](
+			httpClient,
+			baseURL+AuthServiceLogoutProcedure,
+			connect.WithSchema(authServiceMethods.ByName("Logout")),
+			connect.WithClientOptions(opts...),
+		),
+		getCurrentUser: connect.NewClient[v1.GetCurrentUserRequest, v1.GetCurrentUserResponse](
+			httpClient,
+			baseURL+AuthServiceGetCurrentUserProcedure,
+			connect.WithSchema(authServiceMethods.ByName("GetCurrentUser")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -181,6 +251,9 @@ type authServiceClient struct {
 	finishLogin       *connect.Client[v1.FinishLoginRequest, v1.FinishLoginResponse]
 	beginDeviceLogin  *connect.Client[v1.BeginDeviceLoginRequest, v1.BeginDeviceLoginResponse]
 	pollDeviceLogin   *connect.Client[v1.PollDeviceLoginRequest, v1.PollDeviceLoginResponse]
+	refreshSession    *connect.Client[v1.RefreshSessionRequest, v1.RefreshSessionResponse]
+	logout            *connect.Client[v1.LogoutRequest, v1.LogoutResponse]
+	getCurrentUser    *connect.Client[v1.GetCurrentUserRequest, v1.GetCurrentUserResponse]
 }
 
 // ListAuthProviders calls suyori.api.v1.AuthService.ListAuthProviders.
@@ -208,6 +281,21 @@ func (c *authServiceClient) PollDeviceLogin(ctx context.Context, req *connect.Re
 	return c.pollDeviceLogin.CallUnary(ctx, req)
 }
 
+// RefreshSession calls suyori.api.v1.AuthService.RefreshSession.
+func (c *authServiceClient) RefreshSession(ctx context.Context, req *connect.Request[v1.RefreshSessionRequest]) (*connect.Response[v1.RefreshSessionResponse], error) {
+	return c.refreshSession.CallUnary(ctx, req)
+}
+
+// Logout calls suyori.api.v1.AuthService.Logout.
+func (c *authServiceClient) Logout(ctx context.Context, req *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error) {
+	return c.logout.CallUnary(ctx, req)
+}
+
+// GetCurrentUser calls suyori.api.v1.AuthService.GetCurrentUser.
+func (c *authServiceClient) GetCurrentUser(ctx context.Context, req *connect.Request[v1.GetCurrentUserRequest]) (*connect.Response[v1.GetCurrentUserResponse], error) {
+	return c.getCurrentUser.CallUnary(ctx, req)
+}
+
 // AuthServiceHandler is an implementation of the suyori.api.v1.AuthService service.
 type AuthServiceHandler interface {
 	ListAuthProviders(context.Context, *connect.Request[v1.ListAuthProvidersRequest]) (*connect.Response[v1.ListAuthProvidersResponse], error)
@@ -215,6 +303,9 @@ type AuthServiceHandler interface {
 	FinishLogin(context.Context, *connect.Request[v1.FinishLoginRequest]) (*connect.Response[v1.FinishLoginResponse], error)
 	BeginDeviceLogin(context.Context, *connect.Request[v1.BeginDeviceLoginRequest]) (*connect.Response[v1.BeginDeviceLoginResponse], error)
 	PollDeviceLogin(context.Context, *connect.Request[v1.PollDeviceLoginRequest]) (*connect.Response[v1.PollDeviceLoginResponse], error)
+	RefreshSession(context.Context, *connect.Request[v1.RefreshSessionRequest]) (*connect.Response[v1.RefreshSessionResponse], error)
+	Logout(context.Context, *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error)
+	GetCurrentUser(context.Context, *connect.Request[v1.GetCurrentUserRequest]) (*connect.Response[v1.GetCurrentUserResponse], error)
 }
 
 // NewAuthServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -254,6 +345,24 @@ func NewAuthServiceHandler(svc AuthServiceHandler, opts ...connect.HandlerOption
 		connect.WithSchema(authServiceMethods.ByName("PollDeviceLogin")),
 		connect.WithHandlerOptions(opts...),
 	)
+	authServiceRefreshSessionHandler := connect.NewUnaryHandler(
+		AuthServiceRefreshSessionProcedure,
+		svc.RefreshSession,
+		connect.WithSchema(authServiceMethods.ByName("RefreshSession")),
+		connect.WithHandlerOptions(opts...),
+	)
+	authServiceLogoutHandler := connect.NewUnaryHandler(
+		AuthServiceLogoutProcedure,
+		svc.Logout,
+		connect.WithSchema(authServiceMethods.ByName("Logout")),
+		connect.WithHandlerOptions(opts...),
+	)
+	authServiceGetCurrentUserHandler := connect.NewUnaryHandler(
+		AuthServiceGetCurrentUserProcedure,
+		svc.GetCurrentUser,
+		connect.WithSchema(authServiceMethods.ByName("GetCurrentUser")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/suyori.api.v1.AuthService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case AuthServiceListAuthProvidersProcedure:
@@ -266,6 +375,12 @@ func NewAuthServiceHandler(svc AuthServiceHandler, opts ...connect.HandlerOption
 			authServiceBeginDeviceLoginHandler.ServeHTTP(w, r)
 		case AuthServicePollDeviceLoginProcedure:
 			authServicePollDeviceLoginHandler.ServeHTTP(w, r)
+		case AuthServiceRefreshSessionProcedure:
+			authServiceRefreshSessionHandler.ServeHTTP(w, r)
+		case AuthServiceLogoutProcedure:
+			authServiceLogoutHandler.ServeHTTP(w, r)
+		case AuthServiceGetCurrentUserProcedure:
+			authServiceGetCurrentUserHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -295,10 +410,24 @@ func (UnimplementedAuthServiceHandler) PollDeviceLogin(context.Context, *connect
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.AuthService.PollDeviceLogin is not implemented"))
 }
 
+func (UnimplementedAuthServiceHandler) RefreshSession(context.Context, *connect.Request[v1.RefreshSessionRequest]) (*connect.Response[v1.RefreshSessionResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.AuthService.RefreshSession is not implemented"))
+}
+
+func (UnimplementedAuthServiceHandler) Logout(context.Context, *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.AuthService.Logout is not implemented"))
+}
+
+func (UnimplementedAuthServiceHandler) GetCurrentUser(context.Context, *connect.Request[v1.GetCurrentUserRequest]) (*connect.Response[v1.GetCurrentUserResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.AuthService.GetCurrentUser is not implemented"))
+}
+
 // ProfileServiceClient is a client for the suyori.api.v1.ProfileService service.
 type ProfileServiceClient interface {
 	ListProfiles(context.Context, *connect.Request[v1.ListProfilesRequest]) (*connect.Response[v1.ListProfilesResponse], error)
 	CreateProfile(context.Context, *connect.Request[v1.CreateProfileRequest]) (*connect.Response[v1.CreateProfileResponse], error)
+	UpdateProfile(context.Context, *connect.Request[v1.UpdateProfileRequest]) (*connect.Response[v1.UpdateProfileResponse], error)
+	DeleteProfile(context.Context, *connect.Request[v1.DeleteProfileRequest]) (*connect.Response[v1.DeleteProfileResponse], error)
 	UpdatePlaybackPreferences(context.Context, *connect.Request[v1.UpdatePlaybackPreferencesRequest]) (*connect.Response[v1.UpdatePlaybackPreferencesResponse], error)
 	StartProfileTrackerOAuth(context.Context, *connect.Request[v1.StartProfileTrackerOAuthRequest]) (*connect.Response[v1.StartProfileTrackerOAuthResponse], error)
 	CompleteProfileTrackerOAuth(context.Context, *connect.Request[v1.CompleteProfileTrackerOAuthRequest]) (*connect.Response[v1.CompleteProfileTrackerOAuthResponse], error)
@@ -326,6 +455,18 @@ func NewProfileServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			httpClient,
 			baseURL+ProfileServiceCreateProfileProcedure,
 			connect.WithSchema(profileServiceMethods.ByName("CreateProfile")),
+			connect.WithClientOptions(opts...),
+		),
+		updateProfile: connect.NewClient[v1.UpdateProfileRequest, v1.UpdateProfileResponse](
+			httpClient,
+			baseURL+ProfileServiceUpdateProfileProcedure,
+			connect.WithSchema(profileServiceMethods.ByName("UpdateProfile")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteProfile: connect.NewClient[v1.DeleteProfileRequest, v1.DeleteProfileResponse](
+			httpClient,
+			baseURL+ProfileServiceDeleteProfileProcedure,
+			connect.WithSchema(profileServiceMethods.ByName("DeleteProfile")),
 			connect.WithClientOptions(opts...),
 		),
 		updatePlaybackPreferences: connect.NewClient[v1.UpdatePlaybackPreferencesRequest, v1.UpdatePlaybackPreferencesResponse](
@@ -359,6 +500,8 @@ func NewProfileServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 type profileServiceClient struct {
 	listProfiles                *connect.Client[v1.ListProfilesRequest, v1.ListProfilesResponse]
 	createProfile               *connect.Client[v1.CreateProfileRequest, v1.CreateProfileResponse]
+	updateProfile               *connect.Client[v1.UpdateProfileRequest, v1.UpdateProfileResponse]
+	deleteProfile               *connect.Client[v1.DeleteProfileRequest, v1.DeleteProfileResponse]
 	updatePlaybackPreferences   *connect.Client[v1.UpdatePlaybackPreferencesRequest, v1.UpdatePlaybackPreferencesResponse]
 	startProfileTrackerOAuth    *connect.Client[v1.StartProfileTrackerOAuthRequest, v1.StartProfileTrackerOAuthResponse]
 	completeProfileTrackerOAuth *connect.Client[v1.CompleteProfileTrackerOAuthRequest, v1.CompleteProfileTrackerOAuthResponse]
@@ -373,6 +516,16 @@ func (c *profileServiceClient) ListProfiles(ctx context.Context, req *connect.Re
 // CreateProfile calls suyori.api.v1.ProfileService.CreateProfile.
 func (c *profileServiceClient) CreateProfile(ctx context.Context, req *connect.Request[v1.CreateProfileRequest]) (*connect.Response[v1.CreateProfileResponse], error) {
 	return c.createProfile.CallUnary(ctx, req)
+}
+
+// UpdateProfile calls suyori.api.v1.ProfileService.UpdateProfile.
+func (c *profileServiceClient) UpdateProfile(ctx context.Context, req *connect.Request[v1.UpdateProfileRequest]) (*connect.Response[v1.UpdateProfileResponse], error) {
+	return c.updateProfile.CallUnary(ctx, req)
+}
+
+// DeleteProfile calls suyori.api.v1.ProfileService.DeleteProfile.
+func (c *profileServiceClient) DeleteProfile(ctx context.Context, req *connect.Request[v1.DeleteProfileRequest]) (*connect.Response[v1.DeleteProfileResponse], error) {
+	return c.deleteProfile.CallUnary(ctx, req)
 }
 
 // UpdatePlaybackPreferences calls suyori.api.v1.ProfileService.UpdatePlaybackPreferences.
@@ -399,6 +552,8 @@ func (c *profileServiceClient) UnlinkProfileTracker(ctx context.Context, req *co
 type ProfileServiceHandler interface {
 	ListProfiles(context.Context, *connect.Request[v1.ListProfilesRequest]) (*connect.Response[v1.ListProfilesResponse], error)
 	CreateProfile(context.Context, *connect.Request[v1.CreateProfileRequest]) (*connect.Response[v1.CreateProfileResponse], error)
+	UpdateProfile(context.Context, *connect.Request[v1.UpdateProfileRequest]) (*connect.Response[v1.UpdateProfileResponse], error)
+	DeleteProfile(context.Context, *connect.Request[v1.DeleteProfileRequest]) (*connect.Response[v1.DeleteProfileResponse], error)
 	UpdatePlaybackPreferences(context.Context, *connect.Request[v1.UpdatePlaybackPreferencesRequest]) (*connect.Response[v1.UpdatePlaybackPreferencesResponse], error)
 	StartProfileTrackerOAuth(context.Context, *connect.Request[v1.StartProfileTrackerOAuthRequest]) (*connect.Response[v1.StartProfileTrackerOAuthResponse], error)
 	CompleteProfileTrackerOAuth(context.Context, *connect.Request[v1.CompleteProfileTrackerOAuthRequest]) (*connect.Response[v1.CompleteProfileTrackerOAuthResponse], error)
@@ -422,6 +577,18 @@ func NewProfileServiceHandler(svc ProfileServiceHandler, opts ...connect.Handler
 		ProfileServiceCreateProfileProcedure,
 		svc.CreateProfile,
 		connect.WithSchema(profileServiceMethods.ByName("CreateProfile")),
+		connect.WithHandlerOptions(opts...),
+	)
+	profileServiceUpdateProfileHandler := connect.NewUnaryHandler(
+		ProfileServiceUpdateProfileProcedure,
+		svc.UpdateProfile,
+		connect.WithSchema(profileServiceMethods.ByName("UpdateProfile")),
+		connect.WithHandlerOptions(opts...),
+	)
+	profileServiceDeleteProfileHandler := connect.NewUnaryHandler(
+		ProfileServiceDeleteProfileProcedure,
+		svc.DeleteProfile,
+		connect.WithSchema(profileServiceMethods.ByName("DeleteProfile")),
 		connect.WithHandlerOptions(opts...),
 	)
 	profileServiceUpdatePlaybackPreferencesHandler := connect.NewUnaryHandler(
@@ -454,6 +621,10 @@ func NewProfileServiceHandler(svc ProfileServiceHandler, opts ...connect.Handler
 			profileServiceListProfilesHandler.ServeHTTP(w, r)
 		case ProfileServiceCreateProfileProcedure:
 			profileServiceCreateProfileHandler.ServeHTTP(w, r)
+		case ProfileServiceUpdateProfileProcedure:
+			profileServiceUpdateProfileHandler.ServeHTTP(w, r)
+		case ProfileServiceDeleteProfileProcedure:
+			profileServiceDeleteProfileHandler.ServeHTTP(w, r)
 		case ProfileServiceUpdatePlaybackPreferencesProcedure:
 			profileServiceUpdatePlaybackPreferencesHandler.ServeHTTP(w, r)
 		case ProfileServiceStartProfileTrackerOAuthProcedure:
@@ -479,6 +650,14 @@ func (UnimplementedProfileServiceHandler) CreateProfile(context.Context, *connec
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.ProfileService.CreateProfile is not implemented"))
 }
 
+func (UnimplementedProfileServiceHandler) UpdateProfile(context.Context, *connect.Request[v1.UpdateProfileRequest]) (*connect.Response[v1.UpdateProfileResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.ProfileService.UpdateProfile is not implemented"))
+}
+
+func (UnimplementedProfileServiceHandler) DeleteProfile(context.Context, *connect.Request[v1.DeleteProfileRequest]) (*connect.Response[v1.DeleteProfileResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.ProfileService.DeleteProfile is not implemented"))
+}
+
 func (UnimplementedProfileServiceHandler) UpdatePlaybackPreferences(context.Context, *connect.Request[v1.UpdatePlaybackPreferencesRequest]) (*connect.Response[v1.UpdatePlaybackPreferencesResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.ProfileService.UpdatePlaybackPreferences is not implemented"))
 }
@@ -500,8 +679,11 @@ type LibraryServiceClient interface {
 	GetLibraryEntry(context.Context, *connect.Request[v1.GetLibraryEntryRequest]) (*connect.Response[v1.GetLibraryEntryResponse], error)
 	ListLibraryEntries(context.Context, *connect.Request[v1.ListLibraryEntriesRequest]) (*connect.Response[v1.ListLibraryEntriesResponse], error)
 	UpdateLibraryEntry(context.Context, *connect.Request[v1.UpdateLibraryEntryRequest]) (*connect.Response[v1.UpdateLibraryEntryResponse], error)
+	DeleteLibraryEntry(context.Context, *connect.Request[v1.DeleteLibraryEntryRequest]) (*connect.Response[v1.DeleteLibraryEntryResponse], error)
 	MarkEpisodeWatched(context.Context, *connect.Request[v1.MarkEpisodeWatchedRequest]) (*connect.Response[v1.MarkEpisodeWatchedResponse], error)
+	ListSyncConflicts(context.Context, *connect.Request[v1.ListSyncConflictsRequest]) (*connect.Response[v1.ListSyncConflictsResponse], error)
 	ResolveSyncConflict(context.Context, *connect.Request[v1.ResolveSyncConflictRequest]) (*connect.Response[v1.ResolveSyncConflictResponse], error)
+	TriggerLibrarySync(context.Context, *connect.Request[v1.TriggerLibrarySyncRequest]) (*connect.Response[v1.TriggerLibrarySyncResponse], error)
 }
 
 // NewLibraryServiceClient constructs a client for the suyori.api.v1.LibraryService service. By
@@ -533,16 +715,34 @@ func NewLibraryServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			connect.WithSchema(libraryServiceMethods.ByName("UpdateLibraryEntry")),
 			connect.WithClientOptions(opts...),
 		),
+		deleteLibraryEntry: connect.NewClient[v1.DeleteLibraryEntryRequest, v1.DeleteLibraryEntryResponse](
+			httpClient,
+			baseURL+LibraryServiceDeleteLibraryEntryProcedure,
+			connect.WithSchema(libraryServiceMethods.ByName("DeleteLibraryEntry")),
+			connect.WithClientOptions(opts...),
+		),
 		markEpisodeWatched: connect.NewClient[v1.MarkEpisodeWatchedRequest, v1.MarkEpisodeWatchedResponse](
 			httpClient,
 			baseURL+LibraryServiceMarkEpisodeWatchedProcedure,
 			connect.WithSchema(libraryServiceMethods.ByName("MarkEpisodeWatched")),
 			connect.WithClientOptions(opts...),
 		),
+		listSyncConflicts: connect.NewClient[v1.ListSyncConflictsRequest, v1.ListSyncConflictsResponse](
+			httpClient,
+			baseURL+LibraryServiceListSyncConflictsProcedure,
+			connect.WithSchema(libraryServiceMethods.ByName("ListSyncConflicts")),
+			connect.WithClientOptions(opts...),
+		),
 		resolveSyncConflict: connect.NewClient[v1.ResolveSyncConflictRequest, v1.ResolveSyncConflictResponse](
 			httpClient,
 			baseURL+LibraryServiceResolveSyncConflictProcedure,
 			connect.WithSchema(libraryServiceMethods.ByName("ResolveSyncConflict")),
+			connect.WithClientOptions(opts...),
+		),
+		triggerLibrarySync: connect.NewClient[v1.TriggerLibrarySyncRequest, v1.TriggerLibrarySyncResponse](
+			httpClient,
+			baseURL+LibraryServiceTriggerLibrarySyncProcedure,
+			connect.WithSchema(libraryServiceMethods.ByName("TriggerLibrarySync")),
 			connect.WithClientOptions(opts...),
 		),
 	}
@@ -553,8 +753,11 @@ type libraryServiceClient struct {
 	getLibraryEntry     *connect.Client[v1.GetLibraryEntryRequest, v1.GetLibraryEntryResponse]
 	listLibraryEntries  *connect.Client[v1.ListLibraryEntriesRequest, v1.ListLibraryEntriesResponse]
 	updateLibraryEntry  *connect.Client[v1.UpdateLibraryEntryRequest, v1.UpdateLibraryEntryResponse]
+	deleteLibraryEntry  *connect.Client[v1.DeleteLibraryEntryRequest, v1.DeleteLibraryEntryResponse]
 	markEpisodeWatched  *connect.Client[v1.MarkEpisodeWatchedRequest, v1.MarkEpisodeWatchedResponse]
+	listSyncConflicts   *connect.Client[v1.ListSyncConflictsRequest, v1.ListSyncConflictsResponse]
 	resolveSyncConflict *connect.Client[v1.ResolveSyncConflictRequest, v1.ResolveSyncConflictResponse]
+	triggerLibrarySync  *connect.Client[v1.TriggerLibrarySyncRequest, v1.TriggerLibrarySyncResponse]
 }
 
 // GetLibraryEntry calls suyori.api.v1.LibraryService.GetLibraryEntry.
@@ -572,9 +775,19 @@ func (c *libraryServiceClient) UpdateLibraryEntry(ctx context.Context, req *conn
 	return c.updateLibraryEntry.CallUnary(ctx, req)
 }
 
+// DeleteLibraryEntry calls suyori.api.v1.LibraryService.DeleteLibraryEntry.
+func (c *libraryServiceClient) DeleteLibraryEntry(ctx context.Context, req *connect.Request[v1.DeleteLibraryEntryRequest]) (*connect.Response[v1.DeleteLibraryEntryResponse], error) {
+	return c.deleteLibraryEntry.CallUnary(ctx, req)
+}
+
 // MarkEpisodeWatched calls suyori.api.v1.LibraryService.MarkEpisodeWatched.
 func (c *libraryServiceClient) MarkEpisodeWatched(ctx context.Context, req *connect.Request[v1.MarkEpisodeWatchedRequest]) (*connect.Response[v1.MarkEpisodeWatchedResponse], error) {
 	return c.markEpisodeWatched.CallUnary(ctx, req)
+}
+
+// ListSyncConflicts calls suyori.api.v1.LibraryService.ListSyncConflicts.
+func (c *libraryServiceClient) ListSyncConflicts(ctx context.Context, req *connect.Request[v1.ListSyncConflictsRequest]) (*connect.Response[v1.ListSyncConflictsResponse], error) {
+	return c.listSyncConflicts.CallUnary(ctx, req)
 }
 
 // ResolveSyncConflict calls suyori.api.v1.LibraryService.ResolveSyncConflict.
@@ -582,13 +795,21 @@ func (c *libraryServiceClient) ResolveSyncConflict(ctx context.Context, req *con
 	return c.resolveSyncConflict.CallUnary(ctx, req)
 }
 
+// TriggerLibrarySync calls suyori.api.v1.LibraryService.TriggerLibrarySync.
+func (c *libraryServiceClient) TriggerLibrarySync(ctx context.Context, req *connect.Request[v1.TriggerLibrarySyncRequest]) (*connect.Response[v1.TriggerLibrarySyncResponse], error) {
+	return c.triggerLibrarySync.CallUnary(ctx, req)
+}
+
 // LibraryServiceHandler is an implementation of the suyori.api.v1.LibraryService service.
 type LibraryServiceHandler interface {
 	GetLibraryEntry(context.Context, *connect.Request[v1.GetLibraryEntryRequest]) (*connect.Response[v1.GetLibraryEntryResponse], error)
 	ListLibraryEntries(context.Context, *connect.Request[v1.ListLibraryEntriesRequest]) (*connect.Response[v1.ListLibraryEntriesResponse], error)
 	UpdateLibraryEntry(context.Context, *connect.Request[v1.UpdateLibraryEntryRequest]) (*connect.Response[v1.UpdateLibraryEntryResponse], error)
+	DeleteLibraryEntry(context.Context, *connect.Request[v1.DeleteLibraryEntryRequest]) (*connect.Response[v1.DeleteLibraryEntryResponse], error)
 	MarkEpisodeWatched(context.Context, *connect.Request[v1.MarkEpisodeWatchedRequest]) (*connect.Response[v1.MarkEpisodeWatchedResponse], error)
+	ListSyncConflicts(context.Context, *connect.Request[v1.ListSyncConflictsRequest]) (*connect.Response[v1.ListSyncConflictsResponse], error)
 	ResolveSyncConflict(context.Context, *connect.Request[v1.ResolveSyncConflictRequest]) (*connect.Response[v1.ResolveSyncConflictResponse], error)
+	TriggerLibrarySync(context.Context, *connect.Request[v1.TriggerLibrarySyncRequest]) (*connect.Response[v1.TriggerLibrarySyncResponse], error)
 }
 
 // NewLibraryServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -616,16 +837,34 @@ func NewLibraryServiceHandler(svc LibraryServiceHandler, opts ...connect.Handler
 		connect.WithSchema(libraryServiceMethods.ByName("UpdateLibraryEntry")),
 		connect.WithHandlerOptions(opts...),
 	)
+	libraryServiceDeleteLibraryEntryHandler := connect.NewUnaryHandler(
+		LibraryServiceDeleteLibraryEntryProcedure,
+		svc.DeleteLibraryEntry,
+		connect.WithSchema(libraryServiceMethods.ByName("DeleteLibraryEntry")),
+		connect.WithHandlerOptions(opts...),
+	)
 	libraryServiceMarkEpisodeWatchedHandler := connect.NewUnaryHandler(
 		LibraryServiceMarkEpisodeWatchedProcedure,
 		svc.MarkEpisodeWatched,
 		connect.WithSchema(libraryServiceMethods.ByName("MarkEpisodeWatched")),
 		connect.WithHandlerOptions(opts...),
 	)
+	libraryServiceListSyncConflictsHandler := connect.NewUnaryHandler(
+		LibraryServiceListSyncConflictsProcedure,
+		svc.ListSyncConflicts,
+		connect.WithSchema(libraryServiceMethods.ByName("ListSyncConflicts")),
+		connect.WithHandlerOptions(opts...),
+	)
 	libraryServiceResolveSyncConflictHandler := connect.NewUnaryHandler(
 		LibraryServiceResolveSyncConflictProcedure,
 		svc.ResolveSyncConflict,
 		connect.WithSchema(libraryServiceMethods.ByName("ResolveSyncConflict")),
+		connect.WithHandlerOptions(opts...),
+	)
+	libraryServiceTriggerLibrarySyncHandler := connect.NewUnaryHandler(
+		LibraryServiceTriggerLibrarySyncProcedure,
+		svc.TriggerLibrarySync,
+		connect.WithSchema(libraryServiceMethods.ByName("TriggerLibrarySync")),
 		connect.WithHandlerOptions(opts...),
 	)
 	return "/suyori.api.v1.LibraryService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -636,10 +875,16 @@ func NewLibraryServiceHandler(svc LibraryServiceHandler, opts ...connect.Handler
 			libraryServiceListLibraryEntriesHandler.ServeHTTP(w, r)
 		case LibraryServiceUpdateLibraryEntryProcedure:
 			libraryServiceUpdateLibraryEntryHandler.ServeHTTP(w, r)
+		case LibraryServiceDeleteLibraryEntryProcedure:
+			libraryServiceDeleteLibraryEntryHandler.ServeHTTP(w, r)
 		case LibraryServiceMarkEpisodeWatchedProcedure:
 			libraryServiceMarkEpisodeWatchedHandler.ServeHTTP(w, r)
+		case LibraryServiceListSyncConflictsProcedure:
+			libraryServiceListSyncConflictsHandler.ServeHTTP(w, r)
 		case LibraryServiceResolveSyncConflictProcedure:
 			libraryServiceResolveSyncConflictHandler.ServeHTTP(w, r)
+		case LibraryServiceTriggerLibrarySyncProcedure:
+			libraryServiceTriggerLibrarySyncHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -661,16 +906,30 @@ func (UnimplementedLibraryServiceHandler) UpdateLibraryEntry(context.Context, *c
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.LibraryService.UpdateLibraryEntry is not implemented"))
 }
 
+func (UnimplementedLibraryServiceHandler) DeleteLibraryEntry(context.Context, *connect.Request[v1.DeleteLibraryEntryRequest]) (*connect.Response[v1.DeleteLibraryEntryResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.LibraryService.DeleteLibraryEntry is not implemented"))
+}
+
 func (UnimplementedLibraryServiceHandler) MarkEpisodeWatched(context.Context, *connect.Request[v1.MarkEpisodeWatchedRequest]) (*connect.Response[v1.MarkEpisodeWatchedResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.LibraryService.MarkEpisodeWatched is not implemented"))
+}
+
+func (UnimplementedLibraryServiceHandler) ListSyncConflicts(context.Context, *connect.Request[v1.ListSyncConflictsRequest]) (*connect.Response[v1.ListSyncConflictsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.LibraryService.ListSyncConflicts is not implemented"))
 }
 
 func (UnimplementedLibraryServiceHandler) ResolveSyncConflict(context.Context, *connect.Request[v1.ResolveSyncConflictRequest]) (*connect.Response[v1.ResolveSyncConflictResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.LibraryService.ResolveSyncConflict is not implemented"))
 }
 
+func (UnimplementedLibraryServiceHandler) TriggerLibrarySync(context.Context, *connect.Request[v1.TriggerLibrarySyncRequest]) (*connect.Response[v1.TriggerLibrarySyncResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.LibraryService.TriggerLibrarySync is not implemented"))
+}
+
 // MediaServiceClient is a client for the suyori.api.v1.MediaService service.
 type MediaServiceClient interface {
+	// Fetch scheduled and recent airings, with an optional owned library overlay.
+	GetAiringSchedule(context.Context, *connect.Request[v1.GetAiringScheduleRequest]) (*connect.Response[v1.GetAiringScheduleResponse], error)
 	GetMedia(context.Context, *connect.Request[v1.GetMediaRequest]) (*connect.Response[v1.GetMediaResponse], error)
 	SearchMedia(context.Context, *connect.Request[v1.SearchMediaRequest]) (*connect.Response[v1.SearchMediaResponse], error)
 }
@@ -686,6 +945,12 @@ func NewMediaServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 	baseURL = strings.TrimRight(baseURL, "/")
 	mediaServiceMethods := v1.File_suyori_api_v1_public_proto.Services().ByName("MediaService").Methods()
 	return &mediaServiceClient{
+		getAiringSchedule: connect.NewClient[v1.GetAiringScheduleRequest, v1.GetAiringScheduleResponse](
+			httpClient,
+			baseURL+MediaServiceGetAiringScheduleProcedure,
+			connect.WithSchema(mediaServiceMethods.ByName("GetAiringSchedule")),
+			connect.WithClientOptions(opts...),
+		),
 		getMedia: connect.NewClient[v1.GetMediaRequest, v1.GetMediaResponse](
 			httpClient,
 			baseURL+MediaServiceGetMediaProcedure,
@@ -703,8 +968,14 @@ func NewMediaServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 
 // mediaServiceClient implements MediaServiceClient.
 type mediaServiceClient struct {
-	getMedia    *connect.Client[v1.GetMediaRequest, v1.GetMediaResponse]
-	searchMedia *connect.Client[v1.SearchMediaRequest, v1.SearchMediaResponse]
+	getAiringSchedule *connect.Client[v1.GetAiringScheduleRequest, v1.GetAiringScheduleResponse]
+	getMedia          *connect.Client[v1.GetMediaRequest, v1.GetMediaResponse]
+	searchMedia       *connect.Client[v1.SearchMediaRequest, v1.SearchMediaResponse]
+}
+
+// GetAiringSchedule calls suyori.api.v1.MediaService.GetAiringSchedule.
+func (c *mediaServiceClient) GetAiringSchedule(ctx context.Context, req *connect.Request[v1.GetAiringScheduleRequest]) (*connect.Response[v1.GetAiringScheduleResponse], error) {
+	return c.getAiringSchedule.CallUnary(ctx, req)
 }
 
 // GetMedia calls suyori.api.v1.MediaService.GetMedia.
@@ -719,6 +990,8 @@ func (c *mediaServiceClient) SearchMedia(ctx context.Context, req *connect.Reque
 
 // MediaServiceHandler is an implementation of the suyori.api.v1.MediaService service.
 type MediaServiceHandler interface {
+	// Fetch scheduled and recent airings, with an optional owned library overlay.
+	GetAiringSchedule(context.Context, *connect.Request[v1.GetAiringScheduleRequest]) (*connect.Response[v1.GetAiringScheduleResponse], error)
 	GetMedia(context.Context, *connect.Request[v1.GetMediaRequest]) (*connect.Response[v1.GetMediaResponse], error)
 	SearchMedia(context.Context, *connect.Request[v1.SearchMediaRequest]) (*connect.Response[v1.SearchMediaResponse], error)
 }
@@ -730,6 +1003,12 @@ type MediaServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewMediaServiceHandler(svc MediaServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	mediaServiceMethods := v1.File_suyori_api_v1_public_proto.Services().ByName("MediaService").Methods()
+	mediaServiceGetAiringScheduleHandler := connect.NewUnaryHandler(
+		MediaServiceGetAiringScheduleProcedure,
+		svc.GetAiringSchedule,
+		connect.WithSchema(mediaServiceMethods.ByName("GetAiringSchedule")),
+		connect.WithHandlerOptions(opts...),
+	)
 	mediaServiceGetMediaHandler := connect.NewUnaryHandler(
 		MediaServiceGetMediaProcedure,
 		svc.GetMedia,
@@ -744,6 +1023,8 @@ func NewMediaServiceHandler(svc MediaServiceHandler, opts ...connect.HandlerOpti
 	)
 	return "/suyori.api.v1.MediaService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
+		case MediaServiceGetAiringScheduleProcedure:
+			mediaServiceGetAiringScheduleHandler.ServeHTTP(w, r)
 		case MediaServiceGetMediaProcedure:
 			mediaServiceGetMediaHandler.ServeHTTP(w, r)
 		case MediaServiceSearchMediaProcedure:
@@ -756,6 +1037,10 @@ func NewMediaServiceHandler(svc MediaServiceHandler, opts ...connect.HandlerOpti
 
 // UnimplementedMediaServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedMediaServiceHandler struct{}
+
+func (UnimplementedMediaServiceHandler) GetAiringSchedule(context.Context, *connect.Request[v1.GetAiringScheduleRequest]) (*connect.Response[v1.GetAiringScheduleResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.MediaService.GetAiringSchedule is not implemented"))
+}
 
 func (UnimplementedMediaServiceHandler) GetMedia(context.Context, *connect.Request[v1.GetMediaRequest]) (*connect.Response[v1.GetMediaResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.MediaService.GetMedia is not implemented"))
@@ -863,8 +1148,16 @@ func (UnimplementedViewServiceHandler) EvaluateSmartView(context.Context, *conne
 
 // PlaybackServiceClient is a client for the suyori.api.v1.PlaybackService service.
 type PlaybackServiceClient interface {
+	// Rank without opening source or transform sessions, acquiring media,
+	// broadcasting presence or modifying watch progress.
+	ListPlaybackOptions(context.Context, *connect.Request[v1.ListPlaybackOptionsRequest]) (*connect.Response[v1.ListPlaybackOptionsResponse], error)
+	// Release a failed session, trace the reason and resolve the next choice
+	// with its original client capabilities and cumulative exclusions.
+	ReportPlaybackFailure(context.Context, *connect.Request[v1.ReportPlaybackFailureRequest]) (*connect.Response[v1.ReportPlaybackFailureResponse], error)
 	ResolvePlayback(context.Context, *connect.Request[v1.ResolvePlaybackRequest]) (*connect.Response[v1.ResolvePlaybackResponse], error)
 	ReportPlaybackProgress(context.Context, *connect.Request[v1.ReportPlaybackProgressRequest]) (*connect.Response[v1.ReportPlaybackProgressResponse], error)
+	FetchSubtitle(context.Context, *connect.Request[v1.FetchSubtitleRequest]) (*connect.Response[v1.FetchSubtitleResponse], error)
+	StopPlaybackSession(context.Context, *connect.Request[v1.StopPlaybackSessionRequest]) (*connect.Response[v1.StopPlaybackSessionResponse], error)
 }
 
 // NewPlaybackServiceClient constructs a client for the suyori.api.v1.PlaybackService service. By
@@ -878,6 +1171,18 @@ func NewPlaybackServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 	baseURL = strings.TrimRight(baseURL, "/")
 	playbackServiceMethods := v1.File_suyori_api_v1_public_proto.Services().ByName("PlaybackService").Methods()
 	return &playbackServiceClient{
+		listPlaybackOptions: connect.NewClient[v1.ListPlaybackOptionsRequest, v1.ListPlaybackOptionsResponse](
+			httpClient,
+			baseURL+PlaybackServiceListPlaybackOptionsProcedure,
+			connect.WithSchema(playbackServiceMethods.ByName("ListPlaybackOptions")),
+			connect.WithClientOptions(opts...),
+		),
+		reportPlaybackFailure: connect.NewClient[v1.ReportPlaybackFailureRequest, v1.ReportPlaybackFailureResponse](
+			httpClient,
+			baseURL+PlaybackServiceReportPlaybackFailureProcedure,
+			connect.WithSchema(playbackServiceMethods.ByName("ReportPlaybackFailure")),
+			connect.WithClientOptions(opts...),
+		),
 		resolvePlayback: connect.NewClient[v1.ResolvePlaybackRequest, v1.ResolvePlaybackResponse](
 			httpClient,
 			baseURL+PlaybackServiceResolvePlaybackProcedure,
@@ -890,13 +1195,39 @@ func NewPlaybackServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(playbackServiceMethods.ByName("ReportPlaybackProgress")),
 			connect.WithClientOptions(opts...),
 		),
+		fetchSubtitle: connect.NewClient[v1.FetchSubtitleRequest, v1.FetchSubtitleResponse](
+			httpClient,
+			baseURL+PlaybackServiceFetchSubtitleProcedure,
+			connect.WithSchema(playbackServiceMethods.ByName("FetchSubtitle")),
+			connect.WithClientOptions(opts...),
+		),
+		stopPlaybackSession: connect.NewClient[v1.StopPlaybackSessionRequest, v1.StopPlaybackSessionResponse](
+			httpClient,
+			baseURL+PlaybackServiceStopPlaybackSessionProcedure,
+			connect.WithSchema(playbackServiceMethods.ByName("StopPlaybackSession")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // playbackServiceClient implements PlaybackServiceClient.
 type playbackServiceClient struct {
+	listPlaybackOptions    *connect.Client[v1.ListPlaybackOptionsRequest, v1.ListPlaybackOptionsResponse]
+	reportPlaybackFailure  *connect.Client[v1.ReportPlaybackFailureRequest, v1.ReportPlaybackFailureResponse]
 	resolvePlayback        *connect.Client[v1.ResolvePlaybackRequest, v1.ResolvePlaybackResponse]
 	reportPlaybackProgress *connect.Client[v1.ReportPlaybackProgressRequest, v1.ReportPlaybackProgressResponse]
+	fetchSubtitle          *connect.Client[v1.FetchSubtitleRequest, v1.FetchSubtitleResponse]
+	stopPlaybackSession    *connect.Client[v1.StopPlaybackSessionRequest, v1.StopPlaybackSessionResponse]
+}
+
+// ListPlaybackOptions calls suyori.api.v1.PlaybackService.ListPlaybackOptions.
+func (c *playbackServiceClient) ListPlaybackOptions(ctx context.Context, req *connect.Request[v1.ListPlaybackOptionsRequest]) (*connect.Response[v1.ListPlaybackOptionsResponse], error) {
+	return c.listPlaybackOptions.CallUnary(ctx, req)
+}
+
+// ReportPlaybackFailure calls suyori.api.v1.PlaybackService.ReportPlaybackFailure.
+func (c *playbackServiceClient) ReportPlaybackFailure(ctx context.Context, req *connect.Request[v1.ReportPlaybackFailureRequest]) (*connect.Response[v1.ReportPlaybackFailureResponse], error) {
+	return c.reportPlaybackFailure.CallUnary(ctx, req)
 }
 
 // ResolvePlayback calls suyori.api.v1.PlaybackService.ResolvePlayback.
@@ -909,10 +1240,28 @@ func (c *playbackServiceClient) ReportPlaybackProgress(ctx context.Context, req 
 	return c.reportPlaybackProgress.CallUnary(ctx, req)
 }
 
+// FetchSubtitle calls suyori.api.v1.PlaybackService.FetchSubtitle.
+func (c *playbackServiceClient) FetchSubtitle(ctx context.Context, req *connect.Request[v1.FetchSubtitleRequest]) (*connect.Response[v1.FetchSubtitleResponse], error) {
+	return c.fetchSubtitle.CallUnary(ctx, req)
+}
+
+// StopPlaybackSession calls suyori.api.v1.PlaybackService.StopPlaybackSession.
+func (c *playbackServiceClient) StopPlaybackSession(ctx context.Context, req *connect.Request[v1.StopPlaybackSessionRequest]) (*connect.Response[v1.StopPlaybackSessionResponse], error) {
+	return c.stopPlaybackSession.CallUnary(ctx, req)
+}
+
 // PlaybackServiceHandler is an implementation of the suyori.api.v1.PlaybackService service.
 type PlaybackServiceHandler interface {
+	// Rank without opening source or transform sessions, acquiring media,
+	// broadcasting presence or modifying watch progress.
+	ListPlaybackOptions(context.Context, *connect.Request[v1.ListPlaybackOptionsRequest]) (*connect.Response[v1.ListPlaybackOptionsResponse], error)
+	// Release a failed session, trace the reason and resolve the next choice
+	// with its original client capabilities and cumulative exclusions.
+	ReportPlaybackFailure(context.Context, *connect.Request[v1.ReportPlaybackFailureRequest]) (*connect.Response[v1.ReportPlaybackFailureResponse], error)
 	ResolvePlayback(context.Context, *connect.Request[v1.ResolvePlaybackRequest]) (*connect.Response[v1.ResolvePlaybackResponse], error)
 	ReportPlaybackProgress(context.Context, *connect.Request[v1.ReportPlaybackProgressRequest]) (*connect.Response[v1.ReportPlaybackProgressResponse], error)
+	FetchSubtitle(context.Context, *connect.Request[v1.FetchSubtitleRequest]) (*connect.Response[v1.FetchSubtitleResponse], error)
+	StopPlaybackSession(context.Context, *connect.Request[v1.StopPlaybackSessionRequest]) (*connect.Response[v1.StopPlaybackSessionResponse], error)
 }
 
 // NewPlaybackServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -922,6 +1271,18 @@ type PlaybackServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewPlaybackServiceHandler(svc PlaybackServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	playbackServiceMethods := v1.File_suyori_api_v1_public_proto.Services().ByName("PlaybackService").Methods()
+	playbackServiceListPlaybackOptionsHandler := connect.NewUnaryHandler(
+		PlaybackServiceListPlaybackOptionsProcedure,
+		svc.ListPlaybackOptions,
+		connect.WithSchema(playbackServiceMethods.ByName("ListPlaybackOptions")),
+		connect.WithHandlerOptions(opts...),
+	)
+	playbackServiceReportPlaybackFailureHandler := connect.NewUnaryHandler(
+		PlaybackServiceReportPlaybackFailureProcedure,
+		svc.ReportPlaybackFailure,
+		connect.WithSchema(playbackServiceMethods.ByName("ReportPlaybackFailure")),
+		connect.WithHandlerOptions(opts...),
+	)
 	playbackServiceResolvePlaybackHandler := connect.NewUnaryHandler(
 		PlaybackServiceResolvePlaybackProcedure,
 		svc.ResolvePlayback,
@@ -934,12 +1295,32 @@ func NewPlaybackServiceHandler(svc PlaybackServiceHandler, opts ...connect.Handl
 		connect.WithSchema(playbackServiceMethods.ByName("ReportPlaybackProgress")),
 		connect.WithHandlerOptions(opts...),
 	)
+	playbackServiceFetchSubtitleHandler := connect.NewUnaryHandler(
+		PlaybackServiceFetchSubtitleProcedure,
+		svc.FetchSubtitle,
+		connect.WithSchema(playbackServiceMethods.ByName("FetchSubtitle")),
+		connect.WithHandlerOptions(opts...),
+	)
+	playbackServiceStopPlaybackSessionHandler := connect.NewUnaryHandler(
+		PlaybackServiceStopPlaybackSessionProcedure,
+		svc.StopPlaybackSession,
+		connect.WithSchema(playbackServiceMethods.ByName("StopPlaybackSession")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/suyori.api.v1.PlaybackService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
+		case PlaybackServiceListPlaybackOptionsProcedure:
+			playbackServiceListPlaybackOptionsHandler.ServeHTTP(w, r)
+		case PlaybackServiceReportPlaybackFailureProcedure:
+			playbackServiceReportPlaybackFailureHandler.ServeHTTP(w, r)
 		case PlaybackServiceResolvePlaybackProcedure:
 			playbackServiceResolvePlaybackHandler.ServeHTTP(w, r)
 		case PlaybackServiceReportPlaybackProgressProcedure:
 			playbackServiceReportPlaybackProgressHandler.ServeHTTP(w, r)
+		case PlaybackServiceFetchSubtitleProcedure:
+			playbackServiceFetchSubtitleHandler.ServeHTTP(w, r)
+		case PlaybackServiceStopPlaybackSessionProcedure:
+			playbackServiceStopPlaybackSessionHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -949,6 +1330,14 @@ func NewPlaybackServiceHandler(svc PlaybackServiceHandler, opts ...connect.Handl
 // UnimplementedPlaybackServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedPlaybackServiceHandler struct{}
 
+func (UnimplementedPlaybackServiceHandler) ListPlaybackOptions(context.Context, *connect.Request[v1.ListPlaybackOptionsRequest]) (*connect.Response[v1.ListPlaybackOptionsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.PlaybackService.ListPlaybackOptions is not implemented"))
+}
+
+func (UnimplementedPlaybackServiceHandler) ReportPlaybackFailure(context.Context, *connect.Request[v1.ReportPlaybackFailureRequest]) (*connect.Response[v1.ReportPlaybackFailureResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.PlaybackService.ReportPlaybackFailure is not implemented"))
+}
+
 func (UnimplementedPlaybackServiceHandler) ResolvePlayback(context.Context, *connect.Request[v1.ResolvePlaybackRequest]) (*connect.Response[v1.ResolvePlaybackResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.PlaybackService.ResolvePlayback is not implemented"))
 }
@@ -957,8 +1346,17 @@ func (UnimplementedPlaybackServiceHandler) ReportPlaybackProgress(context.Contex
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.PlaybackService.ReportPlaybackProgress is not implemented"))
 }
 
+func (UnimplementedPlaybackServiceHandler) FetchSubtitle(context.Context, *connect.Request[v1.FetchSubtitleRequest]) (*connect.Response[v1.FetchSubtitleResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.PlaybackService.FetchSubtitle is not implemented"))
+}
+
+func (UnimplementedPlaybackServiceHandler) StopPlaybackSession(context.Context, *connect.Request[v1.StopPlaybackSessionRequest]) (*connect.Response[v1.StopPlaybackSessionResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.PlaybackService.StopPlaybackSession is not implemented"))
+}
+
 // WatchTogetherServiceClient is a client for the suyori.api.v1.WatchTogetherService service.
 type WatchTogetherServiceClient interface {
+	GetServerTime(context.Context, *connect.Request[v1.GetServerTimeRequest]) (*connect.Response[v1.GetServerTimeResponse], error)
 	CreateWatchTogetherRoom(context.Context, *connect.Request[v1.CreateWatchTogetherRoomRequest]) (*connect.Response[v1.CreateWatchTogetherRoomResponse], error)
 	JoinWatchTogetherRoom(context.Context, *connect.Request[v1.JoinWatchTogetherRoomRequest]) (*connect.Response[v1.JoinWatchTogetherRoomResponse], error)
 	SyncWatchTogetherState(context.Context, *connect.Request[v1.SyncWatchTogetherStateRequest]) (*connect.Response[v1.SyncWatchTogetherStateResponse], error)
@@ -976,6 +1374,12 @@ func NewWatchTogetherServiceClient(httpClient connect.HTTPClient, baseURL string
 	baseURL = strings.TrimRight(baseURL, "/")
 	watchTogetherServiceMethods := v1.File_suyori_api_v1_public_proto.Services().ByName("WatchTogetherService").Methods()
 	return &watchTogetherServiceClient{
+		getServerTime: connect.NewClient[v1.GetServerTimeRequest, v1.GetServerTimeResponse](
+			httpClient,
+			baseURL+WatchTogetherServiceGetServerTimeProcedure,
+			connect.WithSchema(watchTogetherServiceMethods.ByName("GetServerTime")),
+			connect.WithClientOptions(opts...),
+		),
 		createWatchTogetherRoom: connect.NewClient[v1.CreateWatchTogetherRoomRequest, v1.CreateWatchTogetherRoomResponse](
 			httpClient,
 			baseURL+WatchTogetherServiceCreateWatchTogetherRoomProcedure,
@@ -1005,10 +1409,16 @@ func NewWatchTogetherServiceClient(httpClient connect.HTTPClient, baseURL string
 
 // watchTogetherServiceClient implements WatchTogetherServiceClient.
 type watchTogetherServiceClient struct {
+	getServerTime           *connect.Client[v1.GetServerTimeRequest, v1.GetServerTimeResponse]
 	createWatchTogetherRoom *connect.Client[v1.CreateWatchTogetherRoomRequest, v1.CreateWatchTogetherRoomResponse]
 	joinWatchTogetherRoom   *connect.Client[v1.JoinWatchTogetherRoomRequest, v1.JoinWatchTogetherRoomResponse]
 	syncWatchTogetherState  *connect.Client[v1.SyncWatchTogetherStateRequest, v1.SyncWatchTogetherStateResponse]
 	leaveWatchTogetherRoom  *connect.Client[v1.LeaveWatchTogetherRoomRequest, v1.LeaveWatchTogetherRoomResponse]
+}
+
+// GetServerTime calls suyori.api.v1.WatchTogetherService.GetServerTime.
+func (c *watchTogetherServiceClient) GetServerTime(ctx context.Context, req *connect.Request[v1.GetServerTimeRequest]) (*connect.Response[v1.GetServerTimeResponse], error) {
+	return c.getServerTime.CallUnary(ctx, req)
 }
 
 // CreateWatchTogetherRoom calls suyori.api.v1.WatchTogetherService.CreateWatchTogetherRoom.
@@ -1034,6 +1444,7 @@ func (c *watchTogetherServiceClient) LeaveWatchTogetherRoom(ctx context.Context,
 // WatchTogetherServiceHandler is an implementation of the suyori.api.v1.WatchTogetherService
 // service.
 type WatchTogetherServiceHandler interface {
+	GetServerTime(context.Context, *connect.Request[v1.GetServerTimeRequest]) (*connect.Response[v1.GetServerTimeResponse], error)
 	CreateWatchTogetherRoom(context.Context, *connect.Request[v1.CreateWatchTogetherRoomRequest]) (*connect.Response[v1.CreateWatchTogetherRoomResponse], error)
 	JoinWatchTogetherRoom(context.Context, *connect.Request[v1.JoinWatchTogetherRoomRequest]) (*connect.Response[v1.JoinWatchTogetherRoomResponse], error)
 	SyncWatchTogetherState(context.Context, *connect.Request[v1.SyncWatchTogetherStateRequest]) (*connect.Response[v1.SyncWatchTogetherStateResponse], error)
@@ -1047,6 +1458,12 @@ type WatchTogetherServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewWatchTogetherServiceHandler(svc WatchTogetherServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	watchTogetherServiceMethods := v1.File_suyori_api_v1_public_proto.Services().ByName("WatchTogetherService").Methods()
+	watchTogetherServiceGetServerTimeHandler := connect.NewUnaryHandler(
+		WatchTogetherServiceGetServerTimeProcedure,
+		svc.GetServerTime,
+		connect.WithSchema(watchTogetherServiceMethods.ByName("GetServerTime")),
+		connect.WithHandlerOptions(opts...),
+	)
 	watchTogetherServiceCreateWatchTogetherRoomHandler := connect.NewUnaryHandler(
 		WatchTogetherServiceCreateWatchTogetherRoomProcedure,
 		svc.CreateWatchTogetherRoom,
@@ -1073,6 +1490,8 @@ func NewWatchTogetherServiceHandler(svc WatchTogetherServiceHandler, opts ...con
 	)
 	return "/suyori.api.v1.WatchTogetherService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
+		case WatchTogetherServiceGetServerTimeProcedure:
+			watchTogetherServiceGetServerTimeHandler.ServeHTTP(w, r)
 		case WatchTogetherServiceCreateWatchTogetherRoomProcedure:
 			watchTogetherServiceCreateWatchTogetherRoomHandler.ServeHTTP(w, r)
 		case WatchTogetherServiceJoinWatchTogetherRoomProcedure:
@@ -1090,6 +1509,10 @@ func NewWatchTogetherServiceHandler(svc WatchTogetherServiceHandler, opts ...con
 // UnimplementedWatchTogetherServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedWatchTogetherServiceHandler struct{}
 
+func (UnimplementedWatchTogetherServiceHandler) GetServerTime(context.Context, *connect.Request[v1.GetServerTimeRequest]) (*connect.Response[v1.GetServerTimeResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.WatchTogetherService.GetServerTime is not implemented"))
+}
+
 func (UnimplementedWatchTogetherServiceHandler) CreateWatchTogetherRoom(context.Context, *connect.Request[v1.CreateWatchTogetherRoomRequest]) (*connect.Response[v1.CreateWatchTogetherRoomResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.WatchTogetherService.CreateWatchTogetherRoom is not implemented"))
 }
@@ -1104,4 +1527,101 @@ func (UnimplementedWatchTogetherServiceHandler) SyncWatchTogetherState(context.C
 
 func (UnimplementedWatchTogetherServiceHandler) LeaveWatchTogetherRoom(context.Context, *connect.Request[v1.LeaveWatchTogetherRoomRequest]) (*connect.Response[v1.LeaveWatchTogetherRoomResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.WatchTogetherService.LeaveWatchTogetherRoom is not implemented"))
+}
+
+// DataPortabilityServiceClient is a client for the suyori.api.v1.DataPortabilityService service.
+type DataPortabilityServiceClient interface {
+	ExportUserData(context.Context, *connect.Request[v1.ExportUserDataRequest]) (*connect.ServerStreamForClient[v1.ExportUserDataResponse], error)
+	ImportUserData(context.Context) *connect.ClientStreamForClient[v1.ImportUserDataRequest, v1.ImportUserDataResponse]
+}
+
+// NewDataPortabilityServiceClient constructs a client for the suyori.api.v1.DataPortabilityService
+// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
+// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
+// the connect.WithGRPC() or connect.WithGRPCWeb() options.
+//
+// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
+// http://api.acme.com or https://acme.com/grpc).
+func NewDataPortabilityServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) DataPortabilityServiceClient {
+	baseURL = strings.TrimRight(baseURL, "/")
+	dataPortabilityServiceMethods := v1.File_suyori_api_v1_public_proto.Services().ByName("DataPortabilityService").Methods()
+	return &dataPortabilityServiceClient{
+		exportUserData: connect.NewClient[v1.ExportUserDataRequest, v1.ExportUserDataResponse](
+			httpClient,
+			baseURL+DataPortabilityServiceExportUserDataProcedure,
+			connect.WithSchema(dataPortabilityServiceMethods.ByName("ExportUserData")),
+			connect.WithClientOptions(opts...),
+		),
+		importUserData: connect.NewClient[v1.ImportUserDataRequest, v1.ImportUserDataResponse](
+			httpClient,
+			baseURL+DataPortabilityServiceImportUserDataProcedure,
+			connect.WithSchema(dataPortabilityServiceMethods.ByName("ImportUserData")),
+			connect.WithClientOptions(opts...),
+		),
+	}
+}
+
+// dataPortabilityServiceClient implements DataPortabilityServiceClient.
+type dataPortabilityServiceClient struct {
+	exportUserData *connect.Client[v1.ExportUserDataRequest, v1.ExportUserDataResponse]
+	importUserData *connect.Client[v1.ImportUserDataRequest, v1.ImportUserDataResponse]
+}
+
+// ExportUserData calls suyori.api.v1.DataPortabilityService.ExportUserData.
+func (c *dataPortabilityServiceClient) ExportUserData(ctx context.Context, req *connect.Request[v1.ExportUserDataRequest]) (*connect.ServerStreamForClient[v1.ExportUserDataResponse], error) {
+	return c.exportUserData.CallServerStream(ctx, req)
+}
+
+// ImportUserData calls suyori.api.v1.DataPortabilityService.ImportUserData.
+func (c *dataPortabilityServiceClient) ImportUserData(ctx context.Context) *connect.ClientStreamForClient[v1.ImportUserDataRequest, v1.ImportUserDataResponse] {
+	return c.importUserData.CallClientStream(ctx)
+}
+
+// DataPortabilityServiceHandler is an implementation of the suyori.api.v1.DataPortabilityService
+// service.
+type DataPortabilityServiceHandler interface {
+	ExportUserData(context.Context, *connect.Request[v1.ExportUserDataRequest], *connect.ServerStream[v1.ExportUserDataResponse]) error
+	ImportUserData(context.Context, *connect.ClientStream[v1.ImportUserDataRequest]) (*connect.Response[v1.ImportUserDataResponse], error)
+}
+
+// NewDataPortabilityServiceHandler builds an HTTP handler from the service implementation. It
+// returns the path on which to mount the handler and the handler itself.
+//
+// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
+// and JSON codecs. They also support gzip compression.
+func NewDataPortabilityServiceHandler(svc DataPortabilityServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
+	dataPortabilityServiceMethods := v1.File_suyori_api_v1_public_proto.Services().ByName("DataPortabilityService").Methods()
+	dataPortabilityServiceExportUserDataHandler := connect.NewServerStreamHandler(
+		DataPortabilityServiceExportUserDataProcedure,
+		svc.ExportUserData,
+		connect.WithSchema(dataPortabilityServiceMethods.ByName("ExportUserData")),
+		connect.WithHandlerOptions(opts...),
+	)
+	dataPortabilityServiceImportUserDataHandler := connect.NewClientStreamHandler(
+		DataPortabilityServiceImportUserDataProcedure,
+		svc.ImportUserData,
+		connect.WithSchema(dataPortabilityServiceMethods.ByName("ImportUserData")),
+		connect.WithHandlerOptions(opts...),
+	)
+	return "/suyori.api.v1.DataPortabilityService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case DataPortabilityServiceExportUserDataProcedure:
+			dataPortabilityServiceExportUserDataHandler.ServeHTTP(w, r)
+		case DataPortabilityServiceImportUserDataProcedure:
+			dataPortabilityServiceImportUserDataHandler.ServeHTTP(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	})
+}
+
+// UnimplementedDataPortabilityServiceHandler returns CodeUnimplemented from all methods.
+type UnimplementedDataPortabilityServiceHandler struct{}
+
+func (UnimplementedDataPortabilityServiceHandler) ExportUserData(context.Context, *connect.Request[v1.ExportUserDataRequest], *connect.ServerStream[v1.ExportUserDataResponse]) error {
+	return connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.DataPortabilityService.ExportUserData is not implemented"))
+}
+
+func (UnimplementedDataPortabilityServiceHandler) ImportUserData(context.Context, *connect.ClientStream[v1.ImportUserDataRequest]) (*connect.Response[v1.ImportUserDataResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.api.v1.DataPortabilityService.ImportUserData is not implemented"))
 }

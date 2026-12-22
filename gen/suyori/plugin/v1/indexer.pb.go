@@ -155,20 +155,52 @@ func (x *IndexerCapabilities) GetSupportsSeasonPacks() bool {
 }
 
 type ReleaseCandidate struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	CandidateId   string                 `protobuf:"bytes,1,opt,name=candidate_id,json=candidateId,proto3" json:"candidate_id,omitempty"`
-	Title         string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
-	Protocol      ReleaseProtocol        `protobuf:"varint,3,opt,name=protocol,proto3,enum=suyori.plugin.v1.ReleaseProtocol" json:"protocol,omitempty"`
-	IndexerName   string                 `protobuf:"bytes,4,opt,name=indexer_name,json=indexerName,proto3" json:"indexer_name,omitempty"`
-	SizeBytes     uint64                 `protobuf:"varint,5,opt,name=size_bytes,json=sizeBytes,proto3" json:"size_bytes,omitempty"`
-	PublishedAt   *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=published_at,json=publishedAt,proto3,oneof" json:"published_at,omitempty"`
-	InfoHash      string                 `protobuf:"bytes,7,opt,name=info_hash,json=infoHash,proto3" json:"info_hash,omitempty"`
-	PayloadUri    string                 `protobuf:"bytes,8,opt,name=payload_uri,json=payloadUri,proto3" json:"payload_uri,omitempty"`
-	Seeders       *uint32                `protobuf:"varint,9,opt,name=seeders,proto3,oneof" json:"seeders,omitempty"`
-	Leechers      *uint32                `protobuf:"varint,10,opt,name=leechers,proto3,oneof" json:"leechers,omitempty"`
-	Grabs         *uint32                `protobuf:"varint,11,opt,name=grabs,proto3,oneof" json:"grabs,omitempty"`
-	Languages     []string               `protobuf:"bytes,12,rep,name=languages,proto3" json:"languages,omitempty"`
-	Attributes    map[string]string      `protobuf:"bytes,13,rep,name=attributes,proto3" json:"attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	CandidateId string                 `protobuf:"bytes,1,opt,name=candidate_id,json=candidateId,proto3" json:"candidate_id,omitempty"`
+	Title       string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	Protocol    ReleaseProtocol        `protobuf:"varint,3,opt,name=protocol,proto3,enum=suyori.plugin.v1.ReleaseProtocol" json:"protocol,omitempty"`
+	IndexerName string                 `protobuf:"bytes,4,opt,name=indexer_name,json=indexerName,proto3" json:"indexer_name,omitempty"`
+	SizeBytes   uint64                 `protobuf:"varint,5,opt,name=size_bytes,json=sizeBytes,proto3" json:"size_bytes,omitempty"`
+	PublishedAt *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=published_at,json=publishedAt,proto3,oneof" json:"published_at,omitempty"`
+	// Canonical lowercase hexadecimal v1 hash or v2 multihash (1220 prefix).
+	// Empty if unavailable. Keep candidate_id for indexer payload lookups.
+	InfoHash   string            `protobuf:"bytes,7,opt,name=info_hash,json=infoHash,proto3" json:"info_hash,omitempty"`
+	PayloadUri string            `protobuf:"bytes,8,opt,name=payload_uri,json=payloadUri,proto3" json:"payload_uri,omitempty"`
+	Seeders    *uint32           `protobuf:"varint,9,opt,name=seeders,proto3,oneof" json:"seeders,omitempty"`
+	Leechers   *uint32           `protobuf:"varint,10,opt,name=leechers,proto3,oneof" json:"leechers,omitempty"`
+	Grabs      *uint32           `protobuf:"varint,11,opt,name=grabs,proto3,oneof" json:"grabs,omitempty"`
+	Languages  []string          `protobuf:"bytes,12,rep,name=languages,proto3" json:"languages,omitempty"`
+	Attributes map[string]string `protobuf:"bytes,13,rep,name=attributes,proto3" json:"attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Known spoken languages as normalized language tags. Empty if unknown.
+	AudioLanguages []string `protobuf:"bytes,14,rep,name=audio_languages,json=audioLanguages,proto3" json:"audio_languages,omitempty"`
+	// Known subtitle languages. Empty if unknown.
+	SubtitleLanguages []string `protobuf:"bytes,15,rep,name=subtitle_languages,json=subtitleLanguages,proto3" json:"subtitle_languages,omitempty"`
+	// Parsed release group. Omit when unattributed.
+	ReleaseGroup *string `protobuf:"bytes,16,opt,name=release_group,json=releaseGroup,proto3,oneof" json:"release_group,omitempty"`
+	// Normalized revision such as v2, v3, proper or repack. Omit for an unmarked release.
+	RevisionTag *string `protobuf:"bytes,17,opt,name=revision_tag,json=revisionTag,proto3,oneof" json:"revision_tag,omitempty"`
+	// Dolby Vision base-layer compatibility. Omit without positive evidence.
+	DolbyVisionProfile *v1.DolbyVisionProfile `protobuf:"varint,18,opt,name=dolby_vision_profile,json=dolbyVisionProfile,proto3,enum=suyori.common.v1.DolbyVisionProfile,oneof" json:"dolby_vision_profile,omitempty"`
+	// Estimated bytes per episode. Omit if the size or pack episode count is unknown.
+	PerEpisodeSizeBytes *uint64 `protobuf:"varint,19,opt,name=per_episode_size_bytes,json=perEpisodeSizeBytes,proto3,oneof" json:"per_episode_size_bytes,omitempty"`
+	// True for a season or episode range. False for a single item. Omit if unknown.
+	IsSeasonPack *bool `protobuf:"varint,20,opt,name=is_season_pack,json=isSeasonPack,proto3,oneof" json:"is_season_pack,omitempty"`
+	// Unique configured indexer IDs contributing this release, in stable order.
+	// Empty before merging or when no indexer participated.
+	MergedIndexerIds []string `protobuf:"bytes,21,rep,name=merged_indexer_ids,json=mergedIndexerIds,proto3" json:"merged_indexer_ids,omitempty"`
+	// Stable, protocol-scoped release fingerprint. Omit without a reliable
+	// identity. Never use a payload URL, credential or display title.
+	ContentIdentity *string `protobuf:"bytes,22,opt,name=content_identity,json=contentIdentity,proto3,oneof" json:"content_identity,omitempty"`
+	// Video sample bit depth, e.g. 10. Omit if unknown.
+	BitDepth *uint32 `protobuf:"varint,23,opt,name=bit_depth,json=bitDepth,proto3,oneof" json:"bit_depth,omitempty"`
+	// Normalized source tier such as remux, bluray or web-dl. Omit if unknown.
+	SourceTier *string `protobuf:"bytes,24,opt,name=source_tier,json=sourceTier,proto3,oneof" json:"source_tier,omitempty"`
+	// Estimated kilobits per second for one episode or film. Omit if unknown.
+	BitrateKbps *uint32 `protobuf:"varint,25,opt,name=bitrate_kbps,json=bitrateKbps,proto3,oneof" json:"bitrate_kbps,omitempty"`
+	// Normalized release traits such as cam, hardsub or dual_audio. Empty if unknown.
+	Tags []string `protobuf:"bytes,26,rep,name=tags,proto3" json:"tags,omitempty"`
+	// Candidate HDR metadata. Omit unless observed or explicitly signaled.
+	HdrProfile    *v1.HdrProfile `protobuf:"varint,27,opt,name=hdr_profile,json=hdrProfile,proto3,enum=suyori.common.v1.HdrProfile,oneof" json:"hdr_profile,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -294,6 +326,104 @@ func (x *ReleaseCandidate) GetAttributes() map[string]string {
 	return nil
 }
 
+func (x *ReleaseCandidate) GetAudioLanguages() []string {
+	if x != nil {
+		return x.AudioLanguages
+	}
+	return nil
+}
+
+func (x *ReleaseCandidate) GetSubtitleLanguages() []string {
+	if x != nil {
+		return x.SubtitleLanguages
+	}
+	return nil
+}
+
+func (x *ReleaseCandidate) GetReleaseGroup() string {
+	if x != nil && x.ReleaseGroup != nil {
+		return *x.ReleaseGroup
+	}
+	return ""
+}
+
+func (x *ReleaseCandidate) GetRevisionTag() string {
+	if x != nil && x.RevisionTag != nil {
+		return *x.RevisionTag
+	}
+	return ""
+}
+
+func (x *ReleaseCandidate) GetDolbyVisionProfile() v1.DolbyVisionProfile {
+	if x != nil && x.DolbyVisionProfile != nil {
+		return *x.DolbyVisionProfile
+	}
+	return v1.DolbyVisionProfile(0)
+}
+
+func (x *ReleaseCandidate) GetPerEpisodeSizeBytes() uint64 {
+	if x != nil && x.PerEpisodeSizeBytes != nil {
+		return *x.PerEpisodeSizeBytes
+	}
+	return 0
+}
+
+func (x *ReleaseCandidate) GetIsSeasonPack() bool {
+	if x != nil && x.IsSeasonPack != nil {
+		return *x.IsSeasonPack
+	}
+	return false
+}
+
+func (x *ReleaseCandidate) GetMergedIndexerIds() []string {
+	if x != nil {
+		return x.MergedIndexerIds
+	}
+	return nil
+}
+
+func (x *ReleaseCandidate) GetContentIdentity() string {
+	if x != nil && x.ContentIdentity != nil {
+		return *x.ContentIdentity
+	}
+	return ""
+}
+
+func (x *ReleaseCandidate) GetBitDepth() uint32 {
+	if x != nil && x.BitDepth != nil {
+		return *x.BitDepth
+	}
+	return 0
+}
+
+func (x *ReleaseCandidate) GetSourceTier() string {
+	if x != nil && x.SourceTier != nil {
+		return *x.SourceTier
+	}
+	return ""
+}
+
+func (x *ReleaseCandidate) GetBitrateKbps() uint32 {
+	if x != nil && x.BitrateKbps != nil {
+		return *x.BitrateKbps
+	}
+	return 0
+}
+
+func (x *ReleaseCandidate) GetTags() []string {
+	if x != nil {
+		return x.Tags
+	}
+	return nil
+}
+
+func (x *ReleaseCandidate) GetHdrProfile() v1.HdrProfile {
+	if x != nil && x.HdrProfile != nil {
+		return *x.HdrProfile
+	}
+	return v1.HdrProfile(0)
+}
+
 type GetIndexerCapabilitiesRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -381,8 +511,12 @@ type SearchByIdsRequest struct {
 	Episode            *v1.EpisodeRef         `protobuf:"bytes,2,opt,name=episode,proto3,oneof" json:"episode,omitempty"`
 	IncludeSeasonPacks bool                   `protobuf:"varint,3,opt,name=include_season_packs,json=includeSeasonPacks,proto3" json:"include_season_packs,omitempty"`
 	MaxResults         uint32                 `protobuf:"varint,4,opt,name=max_results,json=maxResults,proto3" json:"max_results,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// Optional canonical title supplied by Core after resolving the media.
+	// Only use it when no supported ID search exists. Preserve the domain
+	// and episode constraints and exclude unrelated results.
+	SearchTitle   string `protobuf:"bytes,5,opt,name=search_title,json=searchTitle,proto3" json:"search_title,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SearchByIdsRequest) Reset() {
@@ -441,6 +575,13 @@ func (x *SearchByIdsRequest) GetMaxResults() uint32 {
 		return x.MaxResults
 	}
 	return 0
+}
+
+func (x *SearchByIdsRequest) GetSearchTitle() string {
+	if x != nil {
+		return x.SearchTitle
+	}
+	return ""
 }
 
 type SearchByIdsResponse struct {
@@ -609,7 +750,7 @@ const file_suyori_plugin_v1_indexer_proto_rawDesc = "" +
 	"\x13supported_protocols\x18\x02 \x03(\x0e2!.suyori.plugin.v1.ReleaseProtocolR\x12supportedProtocols\x124\n" +
 	"\x16supported_id_providers\x18\x03 \x03(\tR\x14supportedIdProviders\x126\n" +
 	"\x17supports_episode_filter\x18\x04 \x01(\bR\x15supportsEpisodeFilter\x122\n" +
-	"\x15supports_season_packs\x18\x05 \x01(\bR\x13supportsSeasonPacks\"\x8e\x05\n" +
+	"\x15supports_season_packs\x18\x05 \x01(\bR\x13supportsSeasonPacks\"\xde\v\n" +
 	"\x10ReleaseCandidate\x12!\n" +
 	"\fcandidate_id\x18\x01 \x01(\tR\vcandidateId\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12=\n" +
@@ -628,7 +769,24 @@ const file_suyori_plugin_v1_indexer_proto_rawDesc = "" +
 	"\tlanguages\x18\f \x03(\tR\tlanguages\x12R\n" +
 	"\n" +
 	"attributes\x18\r \x03(\v22.suyori.plugin.v1.ReleaseCandidate.AttributesEntryR\n" +
-	"attributes\x1a=\n" +
+	"attributes\x12'\n" +
+	"\x0faudio_languages\x18\x0e \x03(\tR\x0eaudioLanguages\x12-\n" +
+	"\x12subtitle_languages\x18\x0f \x03(\tR\x11subtitleLanguages\x12(\n" +
+	"\rrelease_group\x18\x10 \x01(\tH\x04R\freleaseGroup\x88\x01\x01\x12&\n" +
+	"\frevision_tag\x18\x11 \x01(\tH\x05R\vrevisionTag\x88\x01\x01\x12[\n" +
+	"\x14dolby_vision_profile\x18\x12 \x01(\x0e2$.suyori.common.v1.DolbyVisionProfileH\x06R\x12dolbyVisionProfile\x88\x01\x01\x128\n" +
+	"\x16per_episode_size_bytes\x18\x13 \x01(\x04H\aR\x13perEpisodeSizeBytes\x88\x01\x01\x12)\n" +
+	"\x0eis_season_pack\x18\x14 \x01(\bH\bR\fisSeasonPack\x88\x01\x01\x12,\n" +
+	"\x12merged_indexer_ids\x18\x15 \x03(\tR\x10mergedIndexerIds\x12.\n" +
+	"\x10content_identity\x18\x16 \x01(\tH\tR\x0fcontentIdentity\x88\x01\x01\x12 \n" +
+	"\tbit_depth\x18\x17 \x01(\rH\n" +
+	"R\bbitDepth\x88\x01\x01\x12$\n" +
+	"\vsource_tier\x18\x18 \x01(\tH\vR\n" +
+	"sourceTier\x88\x01\x01\x12&\n" +
+	"\fbitrate_kbps\x18\x19 \x01(\rH\fR\vbitrateKbps\x88\x01\x01\x12\x12\n" +
+	"\x04tags\x18\x1a \x03(\tR\x04tags\x12B\n" +
+	"\vhdr_profile\x18\x1b \x01(\x0e2\x1c.suyori.common.v1.HdrProfileH\rR\n" +
+	"hdrProfile\x88\x01\x01\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x0f\n" +
@@ -636,16 +794,28 @@ const file_suyori_plugin_v1_indexer_proto_rawDesc = "" +
 	"\n" +
 	"\b_seedersB\v\n" +
 	"\t_leechersB\b\n" +
-	"\x06_grabs\"\x1f\n" +
+	"\x06_grabsB\x10\n" +
+	"\x0e_release_groupB\x0f\n" +
+	"\r_revision_tagB\x17\n" +
+	"\x15_dolby_vision_profileB\x19\n" +
+	"\x17_per_episode_size_bytesB\x11\n" +
+	"\x0f_is_season_packB\x13\n" +
+	"\x11_content_identityB\f\n" +
+	"\n" +
+	"_bit_depthB\x0e\n" +
+	"\f_source_tierB\x0f\n" +
+	"\r_bitrate_kbpsB\x0e\n" +
+	"\f_hdr_profile\"\x1f\n" +
 	"\x1dGetIndexerCapabilitiesRequest\"k\n" +
 	"\x1eGetIndexerCapabilitiesResponse\x12I\n" +
-	"\fcapabilities\x18\x01 \x01(\v2%.suyori.plugin.v1.IndexerCapabilitiesR\fcapabilities\"\xe6\x01\n" +
+	"\fcapabilities\x18\x01 \x01(\v2%.suyori.plugin.v1.IndexerCapabilitiesR\fcapabilities\"\x89\x02\n" +
 	"\x12SearchByIdsRequest\x124\n" +
 	"\x05media\x18\x01 \x01(\v2\x1e.suyori.common.v1.CanonicalRefR\x05media\x12;\n" +
 	"\aepisode\x18\x02 \x01(\v2\x1c.suyori.common.v1.EpisodeRefH\x00R\aepisode\x88\x01\x01\x120\n" +
 	"\x14include_season_packs\x18\x03 \x01(\bR\x12includeSeasonPacks\x12\x1f\n" +
 	"\vmax_results\x18\x04 \x01(\rR\n" +
-	"maxResultsB\n" +
+	"maxResults\x12!\n" +
+	"\fsearch_title\x18\x05 \x01(\tR\vsearchTitleB\n" +
 	"\n" +
 	"\b_episode\"Y\n" +
 	"\x13SearchByIdsResponse\x12B\n" +
@@ -698,8 +868,10 @@ var file_suyori_plugin_v1_indexer_proto_goTypes = []any{
 	nil,                                    // 9: suyori.plugin.v1.ReleaseCandidate.AttributesEntry
 	(v1.MediaDomain)(0),                    // 10: suyori.common.v1.MediaDomain
 	(*timestamppb.Timestamp)(nil),          // 11: google.protobuf.Timestamp
-	(*v1.CanonicalRef)(nil),                // 12: suyori.common.v1.CanonicalRef
-	(*v1.EpisodeRef)(nil),                  // 13: suyori.common.v1.EpisodeRef
+	(v1.DolbyVisionProfile)(0),             // 12: suyori.common.v1.DolbyVisionProfile
+	(v1.HdrProfile)(0),                     // 13: suyori.common.v1.HdrProfile
+	(*v1.CanonicalRef)(nil),                // 14: suyori.common.v1.CanonicalRef
+	(*v1.EpisodeRef)(nil),                  // 15: suyori.common.v1.EpisodeRef
 }
 var file_suyori_plugin_v1_indexer_proto_depIdxs = []int32{
 	10, // 0: suyori.plugin.v1.IndexerCapabilities.supported_domains:type_name -> suyori.common.v1.MediaDomain
@@ -707,21 +879,23 @@ var file_suyori_plugin_v1_indexer_proto_depIdxs = []int32{
 	0,  // 2: suyori.plugin.v1.ReleaseCandidate.protocol:type_name -> suyori.plugin.v1.ReleaseProtocol
 	11, // 3: suyori.plugin.v1.ReleaseCandidate.published_at:type_name -> google.protobuf.Timestamp
 	9,  // 4: suyori.plugin.v1.ReleaseCandidate.attributes:type_name -> suyori.plugin.v1.ReleaseCandidate.AttributesEntry
-	1,  // 5: suyori.plugin.v1.GetIndexerCapabilitiesResponse.capabilities:type_name -> suyori.plugin.v1.IndexerCapabilities
-	12, // 6: suyori.plugin.v1.SearchByIdsRequest.media:type_name -> suyori.common.v1.CanonicalRef
-	13, // 7: suyori.plugin.v1.SearchByIdsRequest.episode:type_name -> suyori.common.v1.EpisodeRef
-	2,  // 8: suyori.plugin.v1.SearchByIdsResponse.candidates:type_name -> suyori.plugin.v1.ReleaseCandidate
-	3,  // 9: suyori.plugin.v1.IndexerPluginService.GetIndexerCapabilities:input_type -> suyori.plugin.v1.GetIndexerCapabilitiesRequest
-	5,  // 10: suyori.plugin.v1.IndexerPluginService.SearchByIds:input_type -> suyori.plugin.v1.SearchByIdsRequest
-	7,  // 11: suyori.plugin.v1.IndexerPluginService.FetchReleasePayload:input_type -> suyori.plugin.v1.FetchReleasePayloadRequest
-	4,  // 12: suyori.plugin.v1.IndexerPluginService.GetIndexerCapabilities:output_type -> suyori.plugin.v1.GetIndexerCapabilitiesResponse
-	6,  // 13: suyori.plugin.v1.IndexerPluginService.SearchByIds:output_type -> suyori.plugin.v1.SearchByIdsResponse
-	8,  // 14: suyori.plugin.v1.IndexerPluginService.FetchReleasePayload:output_type -> suyori.plugin.v1.FetchReleasePayloadResponse
-	12, // [12:15] is the sub-list for method output_type
-	9,  // [9:12] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	12, // 5: suyori.plugin.v1.ReleaseCandidate.dolby_vision_profile:type_name -> suyori.common.v1.DolbyVisionProfile
+	13, // 6: suyori.plugin.v1.ReleaseCandidate.hdr_profile:type_name -> suyori.common.v1.HdrProfile
+	1,  // 7: suyori.plugin.v1.GetIndexerCapabilitiesResponse.capabilities:type_name -> suyori.plugin.v1.IndexerCapabilities
+	14, // 8: suyori.plugin.v1.SearchByIdsRequest.media:type_name -> suyori.common.v1.CanonicalRef
+	15, // 9: suyori.plugin.v1.SearchByIdsRequest.episode:type_name -> suyori.common.v1.EpisodeRef
+	2,  // 10: suyori.plugin.v1.SearchByIdsResponse.candidates:type_name -> suyori.plugin.v1.ReleaseCandidate
+	3,  // 11: suyori.plugin.v1.IndexerPluginService.GetIndexerCapabilities:input_type -> suyori.plugin.v1.GetIndexerCapabilitiesRequest
+	5,  // 12: suyori.plugin.v1.IndexerPluginService.SearchByIds:input_type -> suyori.plugin.v1.SearchByIdsRequest
+	7,  // 13: suyori.plugin.v1.IndexerPluginService.FetchReleasePayload:input_type -> suyori.plugin.v1.FetchReleasePayloadRequest
+	4,  // 14: suyori.plugin.v1.IndexerPluginService.GetIndexerCapabilities:output_type -> suyori.plugin.v1.GetIndexerCapabilitiesResponse
+	6,  // 15: suyori.plugin.v1.IndexerPluginService.SearchByIds:output_type -> suyori.plugin.v1.SearchByIdsResponse
+	8,  // 16: suyori.plugin.v1.IndexerPluginService.FetchReleasePayload:output_type -> suyori.plugin.v1.FetchReleasePayloadResponse
+	14, // [14:17] is the sub-list for method output_type
+	11, // [11:14] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_suyori_plugin_v1_indexer_proto_init() }
