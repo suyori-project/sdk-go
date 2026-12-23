@@ -603,7 +603,10 @@ func (CircuitBreakerState) EnumDescriptor() ([]byte, []int) {
 type DeliveryMode int32
 
 const (
-	DeliveryMode_DELIVERY_MODE_UNSPECIFIED     DeliveryMode = 0
+	DeliveryMode_DELIVERY_MODE_UNSPECIFIED DeliveryMode = 0
+	// Deprecated: Core exclusively emits DELIVERY_MODE_DIRECT_STREAM via /media/ relay.
+	//
+	// Deprecated: Marked as deprecated in suyori/common/v1/types.proto.
 	DeliveryMode_DELIVERY_MODE_DIRECT_REDIRECT DeliveryMode = 1
 	DeliveryMode_DELIVERY_MODE_DIRECT_STREAM   DeliveryMode = 2
 	DeliveryMode_DELIVERY_MODE_LOSSLESS_REMUX  DeliveryMode = 3
@@ -950,6 +953,9 @@ func (x *CacheProgress) GetRetryAfterSeconds() uint32 {
 }
 
 // External identifier with provenance metadata.
+// Plugins must emit canonicalized, normalized values (trimmed, provider-canonical
+// casing and formatting) so Core can index and match IDs without provider-specific
+// normalization tables.
 type ExternalId struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	Provider       string                 `protobuf:"bytes,1,opt,name=provider,proto3" json:"provider,omitempty"`
@@ -957,8 +963,11 @@ type ExternalId struct {
 	Value          string                 `protobuf:"bytes,3,opt,name=value,proto3" json:"value,omitempty"`
 	Confidence     float32                `protobuf:"fixed32,4,opt,name=confidence,proto3" json:"confidence,omitempty"`
 	SourcePluginId string                 `protobuf:"bytes,5,opt,name=source_plugin_id,json=sourcePluginId,proto3" json:"source_plugin_id,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// When true on an EpisodeRef external ID, `value` uniquely identifies the episode
+	// across the entire provider namespace rather than only within its parent media entry.
+	GloballyUniqueEpisodeId bool `protobuf:"varint,6,opt,name=globally_unique_episode_id,json=globallyUniqueEpisodeId,proto3" json:"globally_unique_episode_id,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *ExternalId) Reset() {
@@ -1024,6 +1033,13 @@ func (x *ExternalId) GetSourcePluginId() string {
 		return x.SourcePluginId
 	}
 	return ""
+}
+
+func (x *ExternalId) GetGloballyUniqueEpisodeId() bool {
+	if x != nil {
+		return x.GloballyUniqueEpisodeId
+	}
+	return false
 }
 
 // Canonical reference anchored on Suyori's immutable UUIDv7 internal identifier.
@@ -1318,24 +1334,38 @@ func (x *Artwork) GetSourcePluginId() string {
 }
 
 type ClientCapabilities struct {
-	state                  protoimpl.MessageState `protogen:"open.v1"`
-	ClientId               string                 `protobuf:"bytes,1,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
-	Platform               string                 `protobuf:"bytes,2,opt,name=platform,proto3" json:"platform,omitempty"`
-	PlayerEngine           string                 `protobuf:"bytes,3,opt,name=player_engine,json=playerEngine,proto3" json:"player_engine,omitempty"`
-	DirectContainers       []string               `protobuf:"bytes,4,rep,name=direct_containers,json=directContainers,proto3" json:"direct_containers,omitempty"`
-	VideoCodecs            []string               `protobuf:"bytes,5,rep,name=video_codecs,json=videoCodecs,proto3" json:"video_codecs,omitempty"`
-	AudioCodecs            []string               `protobuf:"bytes,6,rep,name=audio_codecs,json=audioCodecs,proto3" json:"audio_codecs,omitempty"`
-	SubtitleFormats        []string               `protobuf:"bytes,7,rep,name=subtitle_formats,json=subtitleFormats,proto3" json:"subtitle_formats,omitempty"`
-	HdrProfiles            []HdrProfile           `protobuf:"varint,8,rep,packed,name=hdr_profiles,json=hdrProfiles,proto3,enum=suyori.common.v1.HdrProfile" json:"hdr_profiles,omitempty"`
-	MaxHeight              uint32                 `protobuf:"varint,9,opt,name=max_height,json=maxHeight,proto3" json:"max_height,omitempty"`
-	MaxAudioChannels       uint32                 `protobuf:"varint,10,opt,name=max_audio_channels,json=maxAudioChannels,proto3" json:"max_audio_channels,omitempty"`
-	SupportsEmbeddedFonts  bool                   `protobuf:"varint,11,opt,name=supports_embedded_fonts,json=supportsEmbeddedFonts,proto3" json:"supports_embedded_fonts,omitempty"`
-	SupportsChapters       bool                   `protobuf:"varint,12,opt,name=supports_chapters,json=supportsChapters,proto3" json:"supports_chapters,omitempty"`
-	SupportsDirectRedirect bool                   `protobuf:"varint,13,opt,name=supports_direct_redirect,json=supportsDirectRedirect,proto3" json:"supports_direct_redirect,omitempty"`
-	SupportsCustomHeaders  bool                   `protobuf:"varint,14,opt,name=supports_custom_headers,json=supportsCustomHeaders,proto3" json:"supports_custom_headers,omitempty"`
-	MaxBitDepth            uint32                 `protobuf:"varint,15,opt,name=max_bit_depth,json=maxBitDepth,proto3" json:"max_bit_depth,omitempty"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                 protoimpl.MessageState `protogen:"open.v1"`
+	ClientId              string                 `protobuf:"bytes,1,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
+	Platform              string                 `protobuf:"bytes,2,opt,name=platform,proto3" json:"platform,omitempty"`
+	PlayerEngine          string                 `protobuf:"bytes,3,opt,name=player_engine,json=playerEngine,proto3" json:"player_engine,omitempty"`
+	DirectContainers      []string               `protobuf:"bytes,4,rep,name=direct_containers,json=directContainers,proto3" json:"direct_containers,omitempty"`
+	VideoCodecs           []string               `protobuf:"bytes,5,rep,name=video_codecs,json=videoCodecs,proto3" json:"video_codecs,omitempty"`
+	AudioCodecs           []string               `protobuf:"bytes,6,rep,name=audio_codecs,json=audioCodecs,proto3" json:"audio_codecs,omitempty"`
+	SubtitleFormats       []string               `protobuf:"bytes,7,rep,name=subtitle_formats,json=subtitleFormats,proto3" json:"subtitle_formats,omitempty"`
+	HdrProfiles           []HdrProfile           `protobuf:"varint,8,rep,packed,name=hdr_profiles,json=hdrProfiles,proto3,enum=suyori.common.v1.HdrProfile" json:"hdr_profiles,omitempty"`
+	MaxHeight             uint32                 `protobuf:"varint,9,opt,name=max_height,json=maxHeight,proto3" json:"max_height,omitempty"`
+	MaxAudioChannels      uint32                 `protobuf:"varint,10,opt,name=max_audio_channels,json=maxAudioChannels,proto3" json:"max_audio_channels,omitempty"`
+	SupportsEmbeddedFonts bool                   `protobuf:"varint,11,opt,name=supports_embedded_fonts,json=supportsEmbeddedFonts,proto3" json:"supports_embedded_fonts,omitempty"`
+	SupportsChapters      bool                   `protobuf:"varint,12,opt,name=supports_chapters,json=supportsChapters,proto3" json:"supports_chapters,omitempty"`
+	// Deprecated: clients receive server-mediated /media/ URLs via
+	// DELIVERY_MODE_DIRECT_STREAM instead of direct upstream redirects.
+	//
+	// Deprecated: Marked as deprecated in suyori/common/v1/types.proto.
+	SupportsDirectRedirect bool   `protobuf:"varint,13,opt,name=supports_direct_redirect,json=supportsDirectRedirect,proto3" json:"supports_direct_redirect,omitempty"`
+	SupportsCustomHeaders  bool   `protobuf:"varint,14,opt,name=supports_custom_headers,json=supportsCustomHeaders,proto3" json:"supports_custom_headers,omitempty"`
+	MaxBitDepth            uint32 `protobuf:"varint,15,opt,name=max_bit_depth,json=maxBitDepth,proto3" json:"max_bit_depth,omitempty"`
+	// Client supports WebGPU rendering and WGSL shader pipelines.
+	SupportsWebgpu bool `protobuf:"varint,16,opt,name=supports_webgpu,json=supportsWebgpu,proto3" json:"supports_webgpu,omitempty"`
+	// Video codecs decodable client-side via supplemental decoders (e.g. lazy WASM/WGSL).
+	SupplementalVideoCodecs []string `protobuf:"bytes,17,rep,name=supplemental_video_codecs,json=supplementalVideoCodecs,proto3" json:"supplemental_video_codecs,omitempty"`
+	// Audio codecs decodable client-side via supplemental decoders (e.g. lazy WASM).
+	SupplementalAudioCodecs []string `protobuf:"bytes,18,rep,name=supplemental_audio_codecs,json=supplementalAudioCodecs,proto3" json:"supplemental_audio_codecs,omitempty"`
+	// Client-side subtitle rendering engines available (e.g. "jassub", "libass", "pgs", "webvtt").
+	SupportedSubtitleRenderers []string `protobuf:"bytes,19,rep,name=supported_subtitle_renderers,json=supportedSubtitleRenderers,proto3" json:"supported_subtitle_renderers,omitempty"`
+	// Client can tone-map HDR/Dolby Vision streams to SDR in real time.
+	SupportsToneMapping bool `protobuf:"varint,20,opt,name=supports_tone_mapping,json=supportsToneMapping,proto3" json:"supports_tone_mapping,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *ClientCapabilities) Reset() {
@@ -1452,6 +1482,7 @@ func (x *ClientCapabilities) GetSupportsChapters() bool {
 	return false
 }
 
+// Deprecated: Marked as deprecated in suyori/common/v1/types.proto.
 func (x *ClientCapabilities) GetSupportsDirectRedirect() bool {
 	if x != nil {
 		return x.SupportsDirectRedirect
@@ -1471,6 +1502,41 @@ func (x *ClientCapabilities) GetMaxBitDepth() uint32 {
 		return x.MaxBitDepth
 	}
 	return 0
+}
+
+func (x *ClientCapabilities) GetSupportsWebgpu() bool {
+	if x != nil {
+		return x.SupportsWebgpu
+	}
+	return false
+}
+
+func (x *ClientCapabilities) GetSupplementalVideoCodecs() []string {
+	if x != nil {
+		return x.SupplementalVideoCodecs
+	}
+	return nil
+}
+
+func (x *ClientCapabilities) GetSupplementalAudioCodecs() []string {
+	if x != nil {
+		return x.SupplementalAudioCodecs
+	}
+	return nil
+}
+
+func (x *ClientCapabilities) GetSupportedSubtitleRenderers() []string {
+	if x != nil {
+		return x.SupportedSubtitleRenderers
+	}
+	return nil
+}
+
+func (x *ClientCapabilities) GetSupportsToneMapping() bool {
+	if x != nil {
+		return x.SupportsToneMapping
+	}
+	return false
 }
 
 type FallbackDecision struct {
@@ -1738,7 +1804,7 @@ const file_suyori_common_v1_types_proto_rawDesc = "" +
 	"\x05state\x18\x01 \x01(\x0e2\x1c.suyori.common.v1.CacheStateR\x05state\x12.\n" +
 	"\x10progress_percent\x18\x02 \x01(\rH\x00R\x0fprogressPercent\x88\x01\x01\x12.\n" +
 	"\x13retry_after_seconds\x18\x03 \x01(\rR\x11retryAfterSecondsB\x13\n" +
-	"\x11_progress_percent\"\xbf\x01\n" +
+	"\x11_progress_percent\"\xfc\x01\n" +
 	"\n" +
 	"ExternalId\x12\x1a\n" +
 	"\bprovider\x18\x01 \x01(\tR\bprovider\x125\n" +
@@ -1747,7 +1813,8 @@ const file_suyori_common_v1_types_proto_rawDesc = "" +
 	"\n" +
 	"confidence\x18\x04 \x01(\x02R\n" +
 	"confidence\x12(\n" +
-	"\x10source_plugin_id\x18\x05 \x01(\tR\x0esourcePluginId\"\xa9\x01\n" +
+	"\x10source_plugin_id\x18\x05 \x01(\tR\x0esourcePluginId\x12;\n" +
+	"\x1aglobally_unique_episode_id\x18\x06 \x01(\bR\x17globallyUniqueEpisodeId\"\xa9\x01\n" +
 	"\fCanonicalRef\x12!\n" +
 	"\fcanonical_id\x18\x01 \x01(\tR\vcanonicalId\x125\n" +
 	"\x06domain\x18\x02 \x01(\x0e2\x1d.suyori.common.v1.MediaDomainR\x06domain\x12?\n" +
@@ -1775,7 +1842,7 @@ const file_suyori_common_v1_types_proto_rawDesc = "" +
 	"\blanguage\x18\x05 \x01(\tR\blanguage\x12(\n" +
 	"\x10source_plugin_id\x18\x06 \x01(\tR\x0esourcePluginIdB\b\n" +
 	"\x06_widthB\t\n" +
-	"\a_height\"\x99\x05\n" +
+	"\a_height\"\xb4\a\n" +
 	"\x12ClientCapabilities\x12\x1b\n" +
 	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x1a\n" +
 	"\bplatform\x18\x02 \x01(\tR\bplatform\x12#\n" +
@@ -1790,10 +1857,15 @@ const file_suyori_common_v1_types_proto_rawDesc = "" +
 	"\x12max_audio_channels\x18\n" +
 	" \x01(\rR\x10maxAudioChannels\x126\n" +
 	"\x17supports_embedded_fonts\x18\v \x01(\bR\x15supportsEmbeddedFonts\x12+\n" +
-	"\x11supports_chapters\x18\f \x01(\bR\x10supportsChapters\x128\n" +
-	"\x18supports_direct_redirect\x18\r \x01(\bR\x16supportsDirectRedirect\x126\n" +
+	"\x11supports_chapters\x18\f \x01(\bR\x10supportsChapters\x12<\n" +
+	"\x18supports_direct_redirect\x18\r \x01(\bB\x02\x18\x01R\x16supportsDirectRedirect\x126\n" +
 	"\x17supports_custom_headers\x18\x0e \x01(\bR\x15supportsCustomHeaders\x12\"\n" +
-	"\rmax_bit_depth\x18\x0f \x01(\rR\vmaxBitDepth\"{\n" +
+	"\rmax_bit_depth\x18\x0f \x01(\rR\vmaxBitDepth\x12'\n" +
+	"\x0fsupports_webgpu\x18\x10 \x01(\bR\x0esupportsWebgpu\x12:\n" +
+	"\x19supplemental_video_codecs\x18\x11 \x03(\tR\x17supplementalVideoCodecs\x12:\n" +
+	"\x19supplemental_audio_codecs\x18\x12 \x03(\tR\x17supplementalAudioCodecs\x12@\n" +
+	"\x1csupported_subtitle_renderers\x18\x13 \x03(\tR\x1asupportedSubtitleRenderers\x122\n" +
+	"\x15supports_tone_mapping\x18\x14 \x01(\bR\x13supportsToneMapping\"{\n" +
 	"\x10FallbackDecision\x12\x12\n" +
 	"\x04step\x18\x01 \x01(\tR\x04step\x12!\n" +
 	"\fcandidate_id\x18\x02 \x01(\tR\vcandidateId\x12\x18\n" +
@@ -1882,10 +1954,10 @@ const file_suyori_common_v1_types_proto_rawDesc = "" +
 	"!CIRCUIT_BREAKER_STATE_UNSPECIFIED\x10\x00\x12 \n" +
 	"\x1cCIRCUIT_BREAKER_STATE_CLOSED\x10\x01\x12#\n" +
 	"\x1fCIRCUIT_BREAKER_STATE_HALF_OPEN\x10\x02\x12\x1e\n" +
-	"\x1aCIRCUIT_BREAKER_STATE_OPEN\x10\x03*\xd9\x01\n" +
+	"\x1aCIRCUIT_BREAKER_STATE_OPEN\x10\x03*\xdd\x01\n" +
 	"\fDeliveryMode\x12\x1d\n" +
-	"\x19DELIVERY_MODE_UNSPECIFIED\x10\x00\x12!\n" +
-	"\x1dDELIVERY_MODE_DIRECT_REDIRECT\x10\x01\x12\x1f\n" +
+	"\x19DELIVERY_MODE_UNSPECIFIED\x10\x00\x12%\n" +
+	"\x1dDELIVERY_MODE_DIRECT_REDIRECT\x10\x01\x1a\x02\b\x01\x12\x1f\n" +
 	"\x1bDELIVERY_MODE_DIRECT_STREAM\x10\x02\x12 \n" +
 	"\x1cDELIVERY_MODE_LOSSLESS_REMUX\x10\x03\x12!\n" +
 	"\x1dDELIVERY_MODE_AUDIO_TRANSCODE\x10\x04\x12!\n" +
