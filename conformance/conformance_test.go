@@ -96,6 +96,12 @@ func TestCheckPluginConformanceAllSixteenCategories(t *testing.T) {
 			t.Errorf("category %s result = %+v, want declared success", cat, res)
 		}
 	}
+	if got := report.CategoryResults[pluginv1.PluginCategory_PLUGIN_CATEGORY_SUBTITLES].Procedure; got != pluginv1connect.SubtitlesPluginServiceGetSubtitleCapabilitiesProcedure {
+		t.Fatalf("subtitles probe procedure = %q, want %q", got, pluginv1connect.SubtitlesPluginServiceGetSubtitleCapabilitiesProcedure)
+	}
+	if got := report.CategoryResults[pluginv1.PluginCategory_PLUGIN_CATEGORY_PLAYBACK_ENRICHMENT].Procedure; got != pluginv1connect.PlaybackEnrichmentPluginServiceGetEnrichmentCapabilitiesProcedure {
+		t.Fatalf("playback enrichment probe procedure = %q, want %q", got, pluginv1connect.PlaybackEnrichmentPluginServiceGetEnrichmentCapabilitiesProcedure)
+	}
 
 	// Verify ProtoJSON client option also passes across all 16 category probes.
 	ts := httptest.NewServer(srv.Handler())
@@ -216,8 +222,16 @@ func TestCheckPluginConformanceRejectsViolations(t *testing.T) {
 			h.manifest = validManifestFixture(t, pluginv1.PluginCategory_PLUGIN_CATEGORY_LIBRARY, pluginv1.PluginCategory_PLUGIN_CATEGORY_IDENTITY)
 			mux.Handle(pluginv1connect.NewIdentityPluginServiceHandler(stubIdentity{nilCaps: true}))
 		}},
-		{name: "declared route-only category unimplemented", mutate: func(h *brokenPluginHandler, _ *http.ServeMux) {
+		{name: "declared subtitles category missing", mutate: func(h *brokenPluginHandler, _ *http.ServeMux) {
 			h.manifest = validManifestFixture(t, pluginv1.PluginCategory_PLUGIN_CATEGORY_LIBRARY, pluginv1.PluginCategory_PLUGIN_CATEGORY_SUBTITLES)
+		}},
+		{name: "declared subtitles category returns nil capabilities", mutate: func(h *brokenPluginHandler, mux *http.ServeMux) {
+			h.manifest = validManifestFixture(t, pluginv1.PluginCategory_PLUGIN_CATEGORY_LIBRARY, pluginv1.PluginCategory_PLUGIN_CATEGORY_SUBTITLES)
+			mux.Handle(pluginv1connect.NewSubtitlesPluginServiceHandler(stubSubtitles{nilCaps: true}))
+		}},
+		{name: "declared playback enrichment category returns nil capabilities", mutate: func(h *brokenPluginHandler, mux *http.ServeMux) {
+			h.manifest = validManifestFixture(t, pluginv1.PluginCategory_PLUGIN_CATEGORY_LIBRARY, pluginv1.PluginCategory_PLUGIN_CATEGORY_PLAYBACK_ENRICHMENT)
+			mux.Handle(pluginv1connect.NewPlaybackEnrichmentPluginServiceHandler(stubPlaybackEnrichment{nilCaps: true}))
 		}},
 		{name: "undeclared category unexpectedly implemented", mutate: func(_ *brokenPluginHandler, mux *http.ServeMux) {
 			mux.Handle(pluginv1connect.NewMetadataPluginServiceHandler(stubMetadata{}))

@@ -23,7 +23,6 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// Playback enrichment (intro/outro skip segments, chapters, trickplay).
 type MediaSegmentKind int32
 
 const (
@@ -83,6 +82,170 @@ func (MediaSegmentKind) EnumDescriptor() ([]byte, []int) {
 }
 
 // Subtitles plugin contract.
+type SubtitleCapabilities struct {
+	state                         protoimpl.MessageState `protogen:"open.v1"`
+	SupportedDomains              []v1.MediaDomain       `protobuf:"varint,1,rep,packed,name=supported_domains,json=supportedDomains,proto3,enum=suyori.common.v1.MediaDomain" json:"supported_domains,omitempty"`
+	SupportedFormats              []string               `protobuf:"bytes,2,rep,name=supported_formats,json=supportedFormats,proto3" json:"supported_formats,omitempty"`
+	SupportsFileHashSearch        bool                   `protobuf:"varint,3,opt,name=supports_file_hash_search,json=supportsFileHashSearch,proto3" json:"supports_file_hash_search,omitempty"`
+	SupportsReleaseTitleSearch    bool                   `protobuf:"varint,4,opt,name=supports_release_title_search,json=supportsReleaseTitleSearch,proto3" json:"supports_release_title_search,omitempty"`
+	SupportsHearingImpairedFilter bool                   `protobuf:"varint,5,opt,name=supports_hearing_impaired_filter,json=supportsHearingImpairedFilter,proto3" json:"supports_hearing_impaired_filter,omitempty"`
+	SupportsForcedFilter          bool                   `protobuf:"varint,6,opt,name=supports_forced_filter,json=supportsForcedFilter,proto3" json:"supports_forced_filter,omitempty"`
+	unknownFields                 protoimpl.UnknownFields
+	sizeCache                     protoimpl.SizeCache
+}
+
+func (x *SubtitleCapabilities) Reset() {
+	*x = SubtitleCapabilities{}
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SubtitleCapabilities) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SubtitleCapabilities) ProtoMessage() {}
+
+func (x *SubtitleCapabilities) ProtoReflect() protoreflect.Message {
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SubtitleCapabilities.ProtoReflect.Descriptor instead.
+func (*SubtitleCapabilities) Descriptor() ([]byte, []int) {
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *SubtitleCapabilities) GetSupportedDomains() []v1.MediaDomain {
+	if x != nil {
+		return x.SupportedDomains
+	}
+	return nil
+}
+
+func (x *SubtitleCapabilities) GetSupportedFormats() []string {
+	if x != nil {
+		return x.SupportedFormats
+	}
+	return nil
+}
+
+func (x *SubtitleCapabilities) GetSupportsFileHashSearch() bool {
+	if x != nil {
+		return x.SupportsFileHashSearch
+	}
+	return false
+}
+
+func (x *SubtitleCapabilities) GetSupportsReleaseTitleSearch() bool {
+	if x != nil {
+		return x.SupportsReleaseTitleSearch
+	}
+	return false
+}
+
+func (x *SubtitleCapabilities) GetSupportsHearingImpairedFilter() bool {
+	if x != nil {
+		return x.SupportsHearingImpairedFilter
+	}
+	return false
+}
+
+func (x *SubtitleCapabilities) GetSupportsForcedFilter() bool {
+	if x != nil {
+		return x.SupportsForcedFilter
+	}
+	return false
+}
+
+type GetSubtitleCapabilitiesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSubtitleCapabilitiesRequest) Reset() {
+	*x = GetSubtitleCapabilitiesRequest{}
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSubtitleCapabilitiesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSubtitleCapabilitiesRequest) ProtoMessage() {}
+
+func (x *GetSubtitleCapabilitiesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSubtitleCapabilitiesRequest.ProtoReflect.Descriptor instead.
+func (*GetSubtitleCapabilitiesRequest) Descriptor() ([]byte, []int) {
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{1}
+}
+
+type GetSubtitleCapabilitiesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Capabilities  *SubtitleCapabilities  `protobuf:"bytes,1,opt,name=capabilities,proto3" json:"capabilities,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSubtitleCapabilitiesResponse) Reset() {
+	*x = GetSubtitleCapabilitiesResponse{}
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSubtitleCapabilitiesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSubtitleCapabilitiesResponse) ProtoMessage() {}
+
+func (x *GetSubtitleCapabilitiesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSubtitleCapabilitiesResponse.ProtoReflect.Descriptor instead.
+func (*GetSubtitleCapabilitiesResponse) Descriptor() ([]byte, []int) {
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *GetSubtitleCapabilitiesResponse) GetCapabilities() *SubtitleCapabilities {
+	if x != nil {
+		return x.Capabilities
+	}
+	return nil
+}
+
 type SubtitleTrack struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	TrackId         string                 `protobuf:"bytes,1,opt,name=track_id,json=trackId,proto3" json:"track_id,omitempty"`
@@ -103,7 +266,7 @@ type SubtitleTrack struct {
 
 func (x *SubtitleTrack) Reset() {
 	*x = SubtitleTrack{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[0]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -115,7 +278,7 @@ func (x *SubtitleTrack) String() string {
 func (*SubtitleTrack) ProtoMessage() {}
 
 func (x *SubtitleTrack) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[0]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -128,7 +291,7 @@ func (x *SubtitleTrack) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubtitleTrack.ProtoReflect.Descriptor instead.
 func (*SubtitleTrack) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{0}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *SubtitleTrack) GetTrackId() string {
@@ -217,7 +380,7 @@ type SearchSubtitlesRequest struct {
 
 func (x *SearchSubtitlesRequest) Reset() {
 	*x = SearchSubtitlesRequest{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[1]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -229,7 +392,7 @@ func (x *SearchSubtitlesRequest) String() string {
 func (*SearchSubtitlesRequest) ProtoMessage() {}
 
 func (x *SearchSubtitlesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[1]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -242,7 +405,7 @@ func (x *SearchSubtitlesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchSubtitlesRequest.ProtoReflect.Descriptor instead.
 func (*SearchSubtitlesRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{1}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *SearchSubtitlesRequest) GetMedia() *v1.CanonicalRef {
@@ -296,7 +459,7 @@ type SearchSubtitlesResponse struct {
 
 func (x *SearchSubtitlesResponse) Reset() {
 	*x = SearchSubtitlesResponse{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[2]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -308,7 +471,7 @@ func (x *SearchSubtitlesResponse) String() string {
 func (*SearchSubtitlesResponse) ProtoMessage() {}
 
 func (x *SearchSubtitlesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[2]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -321,7 +484,7 @@ func (x *SearchSubtitlesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchSubtitlesResponse.ProtoReflect.Descriptor instead.
 func (*SearchSubtitlesResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{2}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *SearchSubtitlesResponse) GetTracks() []*SubtitleTrack {
@@ -340,7 +503,7 @@ type FetchSubtitleRequest struct {
 
 func (x *FetchSubtitleRequest) Reset() {
 	*x = FetchSubtitleRequest{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[3]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -352,7 +515,7 @@ func (x *FetchSubtitleRequest) String() string {
 func (*FetchSubtitleRequest) ProtoMessage() {}
 
 func (x *FetchSubtitleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[3]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -365,7 +528,7 @@ func (x *FetchSubtitleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FetchSubtitleRequest.ProtoReflect.Descriptor instead.
 func (*FetchSubtitleRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{3}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *FetchSubtitleRequest) GetTrackId() string {
@@ -386,7 +549,7 @@ type FetchSubtitleResponse struct {
 
 func (x *FetchSubtitleResponse) Reset() {
 	*x = FetchSubtitleResponse{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[4]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -398,7 +561,7 @@ func (x *FetchSubtitleResponse) String() string {
 func (*FetchSubtitleResponse) ProtoMessage() {}
 
 func (x *FetchSubtitleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[4]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -411,7 +574,7 @@ func (x *FetchSubtitleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FetchSubtitleResponse.ProtoReflect.Descriptor instead.
 func (*FetchSubtitleResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{4}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *FetchSubtitleResponse) GetFormat() string {
@@ -435,6 +598,163 @@ func (x *FetchSubtitleResponse) GetPayload() []byte {
 	return nil
 }
 
+// Playback enrichment (intro/outro skip segments, chapters, trickplay).
+type EnrichmentCapabilities struct {
+	state                 protoimpl.MessageState `protogen:"open.v1"`
+	SupportedDomains      []v1.MediaDomain       `protobuf:"varint,1,rep,packed,name=supported_domains,json=supportedDomains,proto3,enum=suyori.common.v1.MediaDomain" json:"supported_domains,omitempty"`
+	SupportedSegmentKinds []MediaSegmentKind     `protobuf:"varint,2,rep,packed,name=supported_segment_kinds,json=supportedSegmentKinds,proto3,enum=suyori.plugin.v1.MediaSegmentKind" json:"supported_segment_kinds,omitempty"`
+	SupportsSegments      bool                   `protobuf:"varint,3,opt,name=supports_segments,json=supportsSegments,proto3" json:"supports_segments,omitempty"`
+	SupportsChapters      bool                   `protobuf:"varint,4,opt,name=supports_chapters,json=supportsChapters,proto3" json:"supports_chapters,omitempty"`
+	SupportsTrickplay     bool                   `protobuf:"varint,5,opt,name=supports_trickplay,json=supportsTrickplay,proto3" json:"supports_trickplay,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *EnrichmentCapabilities) Reset() {
+	*x = EnrichmentCapabilities{}
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EnrichmentCapabilities) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EnrichmentCapabilities) ProtoMessage() {}
+
+func (x *EnrichmentCapabilities) ProtoReflect() protoreflect.Message {
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EnrichmentCapabilities.ProtoReflect.Descriptor instead.
+func (*EnrichmentCapabilities) Descriptor() ([]byte, []int) {
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *EnrichmentCapabilities) GetSupportedDomains() []v1.MediaDomain {
+	if x != nil {
+		return x.SupportedDomains
+	}
+	return nil
+}
+
+func (x *EnrichmentCapabilities) GetSupportedSegmentKinds() []MediaSegmentKind {
+	if x != nil {
+		return x.SupportedSegmentKinds
+	}
+	return nil
+}
+
+func (x *EnrichmentCapabilities) GetSupportsSegments() bool {
+	if x != nil {
+		return x.SupportsSegments
+	}
+	return false
+}
+
+func (x *EnrichmentCapabilities) GetSupportsChapters() bool {
+	if x != nil {
+		return x.SupportsChapters
+	}
+	return false
+}
+
+func (x *EnrichmentCapabilities) GetSupportsTrickplay() bool {
+	if x != nil {
+		return x.SupportsTrickplay
+	}
+	return false
+}
+
+type GetEnrichmentCapabilitiesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetEnrichmentCapabilitiesRequest) Reset() {
+	*x = GetEnrichmentCapabilitiesRequest{}
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetEnrichmentCapabilitiesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetEnrichmentCapabilitiesRequest) ProtoMessage() {}
+
+func (x *GetEnrichmentCapabilitiesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetEnrichmentCapabilitiesRequest.ProtoReflect.Descriptor instead.
+func (*GetEnrichmentCapabilitiesRequest) Descriptor() ([]byte, []int) {
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{9}
+}
+
+type GetEnrichmentCapabilitiesResponse struct {
+	state         protoimpl.MessageState  `protogen:"open.v1"`
+	Capabilities  *EnrichmentCapabilities `protobuf:"bytes,1,opt,name=capabilities,proto3" json:"capabilities,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetEnrichmentCapabilitiesResponse) Reset() {
+	*x = GetEnrichmentCapabilitiesResponse{}
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetEnrichmentCapabilitiesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetEnrichmentCapabilitiesResponse) ProtoMessage() {}
+
+func (x *GetEnrichmentCapabilitiesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetEnrichmentCapabilitiesResponse.ProtoReflect.Descriptor instead.
+func (*GetEnrichmentCapabilitiesResponse) Descriptor() ([]byte, []int) {
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *GetEnrichmentCapabilitiesResponse) GetCapabilities() *EnrichmentCapabilities {
+	if x != nil {
+		return x.Capabilities
+	}
+	return nil
+}
+
 type MediaSegment struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	Kind           MediaSegmentKind       `protobuf:"varint,1,opt,name=kind,proto3,enum=suyori.plugin.v1.MediaSegmentKind" json:"kind,omitempty"`
@@ -447,7 +767,7 @@ type MediaSegment struct {
 
 func (x *MediaSegment) Reset() {
 	*x = MediaSegment{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[5]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -459,7 +779,7 @@ func (x *MediaSegment) String() string {
 func (*MediaSegment) ProtoMessage() {}
 
 func (x *MediaSegment) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[5]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -472,7 +792,7 @@ func (x *MediaSegment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MediaSegment.ProtoReflect.Descriptor instead.
 func (*MediaSegment) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{5}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *MediaSegment) GetKind() MediaSegmentKind {
@@ -514,7 +834,7 @@ type ChapterMark struct {
 
 func (x *ChapterMark) Reset() {
 	*x = ChapterMark{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[6]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -526,7 +846,7 @@ func (x *ChapterMark) String() string {
 func (*ChapterMark) ProtoMessage() {}
 
 func (x *ChapterMark) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[6]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -539,7 +859,7 @@ func (x *ChapterMark) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChapterMark.ProtoReflect.Descriptor instead.
 func (*ChapterMark) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{6}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ChapterMark) GetTitle() string {
@@ -579,7 +899,7 @@ type TrickplaySheet struct {
 
 func (x *TrickplaySheet) Reset() {
 	*x = TrickplaySheet{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[7]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -591,7 +911,7 @@ func (x *TrickplaySheet) String() string {
 func (*TrickplaySheet) ProtoMessage() {}
 
 func (x *TrickplaySheet) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[7]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -604,7 +924,7 @@ func (x *TrickplaySheet) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrickplaySheet.ProtoReflect.Descriptor instead.
 func (*TrickplaySheet) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{7}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *TrickplaySheet) GetIntervalSeconds() uint32 {
@@ -667,7 +987,7 @@ type GetPlaybackSegmentsRequest struct {
 
 func (x *GetPlaybackSegmentsRequest) Reset() {
 	*x = GetPlaybackSegmentsRequest{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[8]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -679,7 +999,7 @@ func (x *GetPlaybackSegmentsRequest) String() string {
 func (*GetPlaybackSegmentsRequest) ProtoMessage() {}
 
 func (x *GetPlaybackSegmentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[8]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -692,7 +1012,7 @@ func (x *GetPlaybackSegmentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPlaybackSegmentsRequest.ProtoReflect.Descriptor instead.
 func (*GetPlaybackSegmentsRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{8}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *GetPlaybackSegmentsRequest) GetMedia() *v1.CanonicalRef {
@@ -725,7 +1045,7 @@ type GetPlaybackSegmentsResponse struct {
 
 func (x *GetPlaybackSegmentsResponse) Reset() {
 	*x = GetPlaybackSegmentsResponse{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[9]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -737,7 +1057,7 @@ func (x *GetPlaybackSegmentsResponse) String() string {
 func (*GetPlaybackSegmentsResponse) ProtoMessage() {}
 
 func (x *GetPlaybackSegmentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[9]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -750,7 +1070,7 @@ func (x *GetPlaybackSegmentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPlaybackSegmentsResponse.ProtoReflect.Descriptor instead.
 func (*GetPlaybackSegmentsResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{9}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *GetPlaybackSegmentsResponse) GetSegments() []*MediaSegment {
@@ -772,7 +1092,7 @@ type GetChaptersRequest struct {
 
 func (x *GetChaptersRequest) Reset() {
 	*x = GetChaptersRequest{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[10]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -784,7 +1104,7 @@ func (x *GetChaptersRequest) String() string {
 func (*GetChaptersRequest) ProtoMessage() {}
 
 func (x *GetChaptersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[10]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -797,7 +1117,7 @@ func (x *GetChaptersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetChaptersRequest.ProtoReflect.Descriptor instead.
 func (*GetChaptersRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{10}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *GetChaptersRequest) GetMedia() *v1.CanonicalRef {
@@ -837,7 +1157,7 @@ type GetChaptersResponse struct {
 
 func (x *GetChaptersResponse) Reset() {
 	*x = GetChaptersResponse{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[11]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -849,7 +1169,7 @@ func (x *GetChaptersResponse) String() string {
 func (*GetChaptersResponse) ProtoMessage() {}
 
 func (x *GetChaptersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[11]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -862,7 +1182,7 @@ func (x *GetChaptersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetChaptersResponse.ProtoReflect.Descriptor instead.
 func (*GetChaptersResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{11}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *GetChaptersResponse) GetChapters() []*ChapterMark {
@@ -884,7 +1204,7 @@ type GetTrickplayRequest struct {
 
 func (x *GetTrickplayRequest) Reset() {
 	*x = GetTrickplayRequest{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[12]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -896,7 +1216,7 @@ func (x *GetTrickplayRequest) String() string {
 func (*GetTrickplayRequest) ProtoMessage() {}
 
 func (x *GetTrickplayRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[12]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -909,7 +1229,7 @@ func (x *GetTrickplayRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTrickplayRequest.ProtoReflect.Descriptor instead.
 func (*GetTrickplayRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{12}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GetTrickplayRequest) GetMedia() *v1.CanonicalRef {
@@ -949,7 +1269,7 @@ type GetTrickplayResponse struct {
 
 func (x *GetTrickplayResponse) Reset() {
 	*x = GetTrickplayResponse{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[13]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -961,7 +1281,7 @@ func (x *GetTrickplayResponse) String() string {
 func (*GetTrickplayResponse) ProtoMessage() {}
 
 func (x *GetTrickplayResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[13]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -974,7 +1294,7 @@ func (x *GetTrickplayResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTrickplayResponse.ProtoReflect.Descriptor instead.
 func (*GetTrickplayResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{13}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *GetTrickplayResponse) GetSheet() *TrickplaySheet {
@@ -1005,7 +1325,7 @@ type TransformCapabilities struct {
 
 func (x *TransformCapabilities) Reset() {
 	*x = TransformCapabilities{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[14]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1017,7 +1337,7 @@ func (x *TransformCapabilities) String() string {
 func (*TransformCapabilities) ProtoMessage() {}
 
 func (x *TransformCapabilities) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[14]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1030,7 +1350,7 @@ func (x *TransformCapabilities) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransformCapabilities.ProtoReflect.Descriptor instead.
 func (*TransformCapabilities) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{14}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *TransformCapabilities) GetSupportedModes() []v1.DeliveryMode {
@@ -1117,7 +1437,7 @@ type TransformPolicyLimits struct {
 
 func (x *TransformPolicyLimits) Reset() {
 	*x = TransformPolicyLimits{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[15]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1129,7 +1449,7 @@ func (x *TransformPolicyLimits) String() string {
 func (*TransformPolicyLimits) ProtoMessage() {}
 
 func (x *TransformPolicyLimits) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[15]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1142,7 +1462,7 @@ func (x *TransformPolicyLimits) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransformPolicyLimits.ProtoReflect.Descriptor instead.
 func (*TransformPolicyLimits) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{15}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *TransformPolicyLimits) GetAllowLosslessRemux() bool {
@@ -1195,7 +1515,7 @@ type GetTransformCapabilitiesRequest struct {
 
 func (x *GetTransformCapabilitiesRequest) Reset() {
 	*x = GetTransformCapabilitiesRequest{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[16]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1207,7 +1527,7 @@ func (x *GetTransformCapabilitiesRequest) String() string {
 func (*GetTransformCapabilitiesRequest) ProtoMessage() {}
 
 func (x *GetTransformCapabilitiesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[16]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1220,7 +1540,7 @@ func (x *GetTransformCapabilitiesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTransformCapabilitiesRequest.ProtoReflect.Descriptor instead.
 func (*GetTransformCapabilitiesRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{16}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{22}
 }
 
 type GetTransformCapabilitiesResponse struct {
@@ -1232,7 +1552,7 @@ type GetTransformCapabilitiesResponse struct {
 
 func (x *GetTransformCapabilitiesResponse) Reset() {
 	*x = GetTransformCapabilitiesResponse{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[17]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1244,7 +1564,7 @@ func (x *GetTransformCapabilitiesResponse) String() string {
 func (*GetTransformCapabilitiesResponse) ProtoMessage() {}
 
 func (x *GetTransformCapabilitiesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[17]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1257,7 +1577,7 @@ func (x *GetTransformCapabilitiesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTransformCapabilitiesResponse.ProtoReflect.Descriptor instead.
 func (*GetTransformCapabilitiesResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{17}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *GetTransformCapabilitiesResponse) GetCapabilities() *TransformCapabilities {
@@ -1278,7 +1598,7 @@ type PlanTransformRequest struct {
 
 func (x *PlanTransformRequest) Reset() {
 	*x = PlanTransformRequest{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[18]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1290,7 +1610,7 @@ func (x *PlanTransformRequest) String() string {
 func (*PlanTransformRequest) ProtoMessage() {}
 
 func (x *PlanTransformRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[18]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1303,7 +1623,7 @@ func (x *PlanTransformRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlanTransformRequest.ProtoReflect.Descriptor instead.
 func (*PlanTransformRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{18}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *PlanTransformRequest) GetSourceStream() *MediaStreamDescriptor {
@@ -1339,7 +1659,7 @@ type PlanTransformResponse struct {
 
 func (x *PlanTransformResponse) Reset() {
 	*x = PlanTransformResponse{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[19]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1351,7 +1671,7 @@ func (x *PlanTransformResponse) String() string {
 func (*PlanTransformResponse) ProtoMessage() {}
 
 func (x *PlanTransformResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[19]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1364,7 +1684,7 @@ func (x *PlanTransformResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlanTransformResponse.ProtoReflect.Descriptor instead.
 func (*PlanTransformResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{19}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *PlanTransformResponse) GetFeasible() bool {
@@ -1407,7 +1727,7 @@ type StartTransformSessionRequest struct {
 
 func (x *StartTransformSessionRequest) Reset() {
 	*x = StartTransformSessionRequest{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[20]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1419,7 +1739,7 @@ func (x *StartTransformSessionRequest) String() string {
 func (*StartTransformSessionRequest) ProtoMessage() {}
 
 func (x *StartTransformSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[20]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1432,7 +1752,7 @@ func (x *StartTransformSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartTransformSessionRequest.ProtoReflect.Descriptor instead.
 func (*StartTransformSessionRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{20}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *StartTransformSessionRequest) GetSourceStream() *MediaStreamDescriptor {
@@ -1483,7 +1803,7 @@ type StartTransformSessionResponse struct {
 
 func (x *StartTransformSessionResponse) Reset() {
 	*x = StartTransformSessionResponse{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[21]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1495,7 +1815,7 @@ func (x *StartTransformSessionResponse) String() string {
 func (*StartTransformSessionResponse) ProtoMessage() {}
 
 func (x *StartTransformSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[21]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1508,7 +1828,7 @@ func (x *StartTransformSessionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartTransformSessionResponse.ProtoReflect.Descriptor instead.
 func (*StartTransformSessionResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{21}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *StartTransformSessionResponse) GetTransformSessionId() string {
@@ -1578,7 +1898,7 @@ type ProbeMediaRequest struct {
 
 func (x *ProbeMediaRequest) Reset() {
 	*x = ProbeMediaRequest{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[22]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1590,7 +1910,7 @@ func (x *ProbeMediaRequest) String() string {
 func (*ProbeMediaRequest) ProtoMessage() {}
 
 func (x *ProbeMediaRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[22]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1603,7 +1923,7 @@ func (x *ProbeMediaRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProbeMediaRequest.ProtoReflect.Descriptor instead.
 func (*ProbeMediaRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{22}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *ProbeMediaRequest) GetSourceStream() *MediaStreamDescriptor {
@@ -1635,7 +1955,7 @@ type ProbedAudioTrack struct {
 
 func (x *ProbedAudioTrack) Reset() {
 	*x = ProbedAudioTrack{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[23]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1647,7 +1967,7 @@ func (x *ProbedAudioTrack) String() string {
 func (*ProbedAudioTrack) ProtoMessage() {}
 
 func (x *ProbedAudioTrack) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[23]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1660,7 +1980,7 @@ func (x *ProbedAudioTrack) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProbedAudioTrack.ProtoReflect.Descriptor instead.
 func (*ProbedAudioTrack) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{23}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *ProbedAudioTrack) GetStreamIndex() uint32 {
@@ -1728,7 +2048,7 @@ type ProbedSubtitleTrack struct {
 
 func (x *ProbedSubtitleTrack) Reset() {
 	*x = ProbedSubtitleTrack{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[24]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1740,7 +2060,7 @@ func (x *ProbedSubtitleTrack) String() string {
 func (*ProbedSubtitleTrack) ProtoMessage() {}
 
 func (x *ProbedSubtitleTrack) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[24]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1753,7 +2073,7 @@ func (x *ProbedSubtitleTrack) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProbedSubtitleTrack.ProtoReflect.Descriptor instead.
 func (*ProbedSubtitleTrack) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{24}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *ProbedSubtitleTrack) GetStreamIndex() uint32 {
@@ -1839,7 +2159,7 @@ type ProbeMediaResponse struct {
 
 func (x *ProbeMediaResponse) Reset() {
 	*x = ProbeMediaResponse{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[25]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1851,7 +2171,7 @@ func (x *ProbeMediaResponse) String() string {
 func (*ProbeMediaResponse) ProtoMessage() {}
 
 func (x *ProbeMediaResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[25]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1864,7 +2184,7 @@ func (x *ProbeMediaResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProbeMediaResponse.ProtoReflect.Descriptor instead.
 func (*ProbeMediaResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{25}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *ProbeMediaResponse) GetContainer() string {
@@ -1967,7 +2287,7 @@ type GenerateTrickplayRequest struct {
 
 func (x *GenerateTrickplayRequest) Reset() {
 	*x = GenerateTrickplayRequest{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[26]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1979,7 +2299,7 @@ func (x *GenerateTrickplayRequest) String() string {
 func (*GenerateTrickplayRequest) ProtoMessage() {}
 
 func (x *GenerateTrickplayRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[26]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1992,7 +2312,7 @@ func (x *GenerateTrickplayRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateTrickplayRequest.ProtoReflect.Descriptor instead.
 func (*GenerateTrickplayRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{26}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *GenerateTrickplayRequest) GetSourceStream() *MediaStreamDescriptor {
@@ -2038,7 +2358,7 @@ type GenerateTrickplayResponse struct {
 
 func (x *GenerateTrickplayResponse) Reset() {
 	*x = GenerateTrickplayResponse{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[27]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2050,7 +2370,7 @@ func (x *GenerateTrickplayResponse) String() string {
 func (*GenerateTrickplayResponse) ProtoMessage() {}
 
 func (x *GenerateTrickplayResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[27]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2063,7 +2383,7 @@ func (x *GenerateTrickplayResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateTrickplayResponse.ProtoReflect.Descriptor instead.
 func (*GenerateTrickplayResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{27}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *GenerateTrickplayResponse) GetTransformSessionId() string {
@@ -2096,7 +2416,7 @@ type StopTransformSessionRequest struct {
 
 func (x *StopTransformSessionRequest) Reset() {
 	*x = StopTransformSessionRequest{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[28]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2108,7 +2428,7 @@ func (x *StopTransformSessionRequest) String() string {
 func (*StopTransformSessionRequest) ProtoMessage() {}
 
 func (x *StopTransformSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[28]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2121,7 +2441,7 @@ func (x *StopTransformSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopTransformSessionRequest.ProtoReflect.Descriptor instead.
 func (*StopTransformSessionRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{28}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *StopTransformSessionRequest) GetTransformSessionId() string {
@@ -2139,7 +2459,7 @@ type StopTransformSessionResponse struct {
 
 func (x *StopTransformSessionResponse) Reset() {
 	*x = StopTransformSessionResponse{}
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[29]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2151,7 +2471,7 @@ func (x *StopTransformSessionResponse) String() string {
 func (*StopTransformSessionResponse) ProtoMessage() {}
 
 func (x *StopTransformSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[29]
+	mi := &file_suyori_plugin_v1_playback_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2164,14 +2484,24 @@ func (x *StopTransformSessionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopTransformSessionResponse.ProtoReflect.Descriptor instead.
 func (*StopTransformSessionResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{29}
+	return file_suyori_plugin_v1_playback_proto_rawDescGZIP(), []int{35}
 }
 
 var File_suyori_plugin_v1_playback_proto protoreflect.FileDescriptor
 
 const file_suyori_plugin_v1_playback_proto_rawDesc = "" +
 	"\n" +
-	"\x1fsuyori/plugin/v1/playback.proto\x12\x10suyori.plugin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1csuyori/common/v1/types.proto\x1a\x1dsuyori/plugin/v1/source.proto\"\xe2\x02\n" +
+	"\x1fsuyori/plugin/v1/playback.proto\x12\x10suyori.plugin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1csuyori/common/v1/types.proto\x1a\x1dsuyori/plugin/v1/source.proto\"\x8c\x03\n" +
+	"\x14SubtitleCapabilities\x12J\n" +
+	"\x11supported_domains\x18\x01 \x03(\x0e2\x1d.suyori.common.v1.MediaDomainR\x10supportedDomains\x12+\n" +
+	"\x11supported_formats\x18\x02 \x03(\tR\x10supportedFormats\x129\n" +
+	"\x19supports_file_hash_search\x18\x03 \x01(\bR\x16supportsFileHashSearch\x12A\n" +
+	"\x1dsupports_release_title_search\x18\x04 \x01(\bR\x1asupportsReleaseTitleSearch\x12G\n" +
+	" supports_hearing_impaired_filter\x18\x05 \x01(\bR\x1dsupportsHearingImpairedFilter\x124\n" +
+	"\x16supports_forced_filter\x18\x06 \x01(\bR\x14supportsForcedFilter\" \n" +
+	"\x1eGetSubtitleCapabilitiesRequest\"m\n" +
+	"\x1fGetSubtitleCapabilitiesResponse\x12J\n" +
+	"\fcapabilities\x18\x01 \x01(\v2&.suyori.plugin.v1.SubtitleCapabilitiesR\fcapabilities\"\xe2\x02\n" +
 	"\rSubtitleTrack\x12\x19\n" +
 	"\btrack_id\x18\x01 \x01(\tR\atrackId\x12\x1a\n" +
 	"\blanguage\x18\x02 \x01(\tR\blanguage\x12\x14\n" +
@@ -2204,7 +2534,16 @@ const file_suyori_plugin_v1_playback_proto_rawDesc = "" +
 	"\x15FetchSubtitleResponse\x12\x16\n" +
 	"\x06format\x18\x01 \x01(\tR\x06format\x12!\n" +
 	"\fcontent_type\x18\x02 \x01(\tR\vcontentType\x12\x18\n" +
-	"\apayload\x18\x03 \x01(\fR\apayload\"\xb6\x01\n" +
+	"\apayload\x18\x03 \x01(\fR\apayload\"\xc9\x02\n" +
+	"\x16EnrichmentCapabilities\x12J\n" +
+	"\x11supported_domains\x18\x01 \x03(\x0e2\x1d.suyori.common.v1.MediaDomainR\x10supportedDomains\x12Z\n" +
+	"\x17supported_segment_kinds\x18\x02 \x03(\x0e2\".suyori.plugin.v1.MediaSegmentKindR\x15supportedSegmentKinds\x12+\n" +
+	"\x11supports_segments\x18\x03 \x01(\bR\x10supportsSegments\x12+\n" +
+	"\x11supports_chapters\x18\x04 \x01(\bR\x10supportsChapters\x12-\n" +
+	"\x12supports_trickplay\x18\x05 \x01(\bR\x11supportsTrickplay\"\"\n" +
+	" GetEnrichmentCapabilitiesRequest\"q\n" +
+	"!GetEnrichmentCapabilitiesResponse\x12L\n" +
+	"\fcapabilities\x18\x01 \x01(\v2(.suyori.plugin.v1.EnrichmentCapabilitiesR\fcapabilities\"\xb6\x01\n" +
 	"\fMediaSegment\x126\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\".suyori.plugin.v1.MediaSegmentKindR\x04kind\x12#\n" +
 	"\rstart_seconds\x18\x02 \x01(\x01R\fstartSeconds\x12\x1f\n" +
@@ -2390,11 +2729,13 @@ const file_suyori_plugin_v1_playback_proto_rawDesc = "" +
 	"\x18MEDIA_SEGMENT_KIND_OUTRO\x10\x02\x12\x1c\n" +
 	"\x18MEDIA_SEGMENT_KIND_RECAP\x10\x03\x12\x1e\n" +
 	"\x1aMEDIA_SEGMENT_KIND_PREVIEW\x10\x04\x12\x1e\n" +
-	"\x1aMEDIA_SEGMENT_KIND_CREDITS\x10\x052\xe2\x01\n" +
-	"\x16SubtitlesPluginService\x12f\n" +
+	"\x1aMEDIA_SEGMENT_KIND_CREDITS\x10\x052\xe2\x02\n" +
+	"\x16SubtitlesPluginService\x12~\n" +
+	"\x17GetSubtitleCapabilities\x120.suyori.plugin.v1.GetSubtitleCapabilitiesRequest\x1a1.suyori.plugin.v1.GetSubtitleCapabilitiesResponse\x12f\n" +
 	"\x0fSearchSubtitles\x12(.suyori.plugin.v1.SearchSubtitlesRequest\x1a).suyori.plugin.v1.SearchSubtitlesResponse\x12`\n" +
-	"\rFetchSubtitle\x12&.suyori.plugin.v1.FetchSubtitleRequest\x1a'.suyori.plugin.v1.FetchSubtitleResponse2\xd0\x02\n" +
-	"\x1fPlaybackEnrichmentPluginService\x12r\n" +
+	"\rFetchSubtitle\x12&.suyori.plugin.v1.FetchSubtitleRequest\x1a'.suyori.plugin.v1.FetchSubtitleResponse2\xd7\x03\n" +
+	"\x1fPlaybackEnrichmentPluginService\x12\x84\x01\n" +
+	"\x19GetEnrichmentCapabilities\x122.suyori.plugin.v1.GetEnrichmentCapabilitiesRequest\x1a3.suyori.plugin.v1.GetEnrichmentCapabilitiesResponse\x12r\n" +
 	"\x13GetPlaybackSegments\x12,.suyori.plugin.v1.GetPlaybackSegmentsRequest\x1a-.suyori.plugin.v1.GetPlaybackSegmentsResponse\x12Z\n" +
 	"\vGetChapters\x12$.suyori.plugin.v1.GetChaptersRequest\x1a%.suyori.plugin.v1.GetChaptersResponse\x12]\n" +
 	"\fGetTrickplay\x12%.suyori.plugin.v1.GetTrickplayRequest\x1a&.suyori.plugin.v1.GetTrickplayResponse2\xbe\x05\n" +
@@ -2420,120 +2761,136 @@ func file_suyori_plugin_v1_playback_proto_rawDescGZIP() []byte {
 }
 
 var file_suyori_plugin_v1_playback_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_suyori_plugin_v1_playback_proto_msgTypes = make([]protoimpl.MessageInfo, 33)
+var file_suyori_plugin_v1_playback_proto_msgTypes = make([]protoimpl.MessageInfo, 39)
 var file_suyori_plugin_v1_playback_proto_goTypes = []any{
-	(MediaSegmentKind)(0),                    // 0: suyori.plugin.v1.MediaSegmentKind
-	(*SubtitleTrack)(nil),                    // 1: suyori.plugin.v1.SubtitleTrack
-	(*SearchSubtitlesRequest)(nil),           // 2: suyori.plugin.v1.SearchSubtitlesRequest
-	(*SearchSubtitlesResponse)(nil),          // 3: suyori.plugin.v1.SearchSubtitlesResponse
-	(*FetchSubtitleRequest)(nil),             // 4: suyori.plugin.v1.FetchSubtitleRequest
-	(*FetchSubtitleResponse)(nil),            // 5: suyori.plugin.v1.FetchSubtitleResponse
-	(*MediaSegment)(nil),                     // 6: suyori.plugin.v1.MediaSegment
-	(*ChapterMark)(nil),                      // 7: suyori.plugin.v1.ChapterMark
-	(*TrickplaySheet)(nil),                   // 8: suyori.plugin.v1.TrickplaySheet
-	(*GetPlaybackSegmentsRequest)(nil),       // 9: suyori.plugin.v1.GetPlaybackSegmentsRequest
-	(*GetPlaybackSegmentsResponse)(nil),      // 10: suyori.plugin.v1.GetPlaybackSegmentsResponse
-	(*GetChaptersRequest)(nil),               // 11: suyori.plugin.v1.GetChaptersRequest
-	(*GetChaptersResponse)(nil),              // 12: suyori.plugin.v1.GetChaptersResponse
-	(*GetTrickplayRequest)(nil),              // 13: suyori.plugin.v1.GetTrickplayRequest
-	(*GetTrickplayResponse)(nil),             // 14: suyori.plugin.v1.GetTrickplayResponse
-	(*TransformCapabilities)(nil),            // 15: suyori.plugin.v1.TransformCapabilities
-	(*TransformPolicyLimits)(nil),            // 16: suyori.plugin.v1.TransformPolicyLimits
-	(*GetTransformCapabilitiesRequest)(nil),  // 17: suyori.plugin.v1.GetTransformCapabilitiesRequest
-	(*GetTransformCapabilitiesResponse)(nil), // 18: suyori.plugin.v1.GetTransformCapabilitiesResponse
-	(*PlanTransformRequest)(nil),             // 19: suyori.plugin.v1.PlanTransformRequest
-	(*PlanTransformResponse)(nil),            // 20: suyori.plugin.v1.PlanTransformResponse
-	(*StartTransformSessionRequest)(nil),     // 21: suyori.plugin.v1.StartTransformSessionRequest
-	(*StartTransformSessionResponse)(nil),    // 22: suyori.plugin.v1.StartTransformSessionResponse
-	(*ProbeMediaRequest)(nil),                // 23: suyori.plugin.v1.ProbeMediaRequest
-	(*ProbedAudioTrack)(nil),                 // 24: suyori.plugin.v1.ProbedAudioTrack
-	(*ProbedSubtitleTrack)(nil),              // 25: suyori.plugin.v1.ProbedSubtitleTrack
-	(*ProbeMediaResponse)(nil),               // 26: suyori.plugin.v1.ProbeMediaResponse
-	(*GenerateTrickplayRequest)(nil),         // 27: suyori.plugin.v1.GenerateTrickplayRequest
-	(*GenerateTrickplayResponse)(nil),        // 28: suyori.plugin.v1.GenerateTrickplayResponse
-	(*StopTransformSessionRequest)(nil),      // 29: suyori.plugin.v1.StopTransformSessionRequest
-	(*StopTransformSessionResponse)(nil),     // 30: suyori.plugin.v1.StopTransformSessionResponse
-	nil,                                      // 31: suyori.plugin.v1.GetChaptersRequest.RequiredHeadersEntry
-	nil,                                      // 32: suyori.plugin.v1.GetTrickplayRequest.RequiredHeadersEntry
-	nil,                                      // 33: suyori.plugin.v1.StartTransformSessionResponse.HeadersEntry
-	(*v1.CanonicalRef)(nil),                  // 34: suyori.common.v1.CanonicalRef
-	(*v1.EpisodeRef)(nil),                    // 35: suyori.common.v1.EpisodeRef
-	(v1.DeliveryMode)(0),                     // 36: suyori.common.v1.DeliveryMode
-	(v1.HardwareAccelKind)(0),                // 37: suyori.common.v1.HardwareAccelKind
-	(*MediaStreamDescriptor)(nil),            // 38: suyori.plugin.v1.MediaStreamDescriptor
-	(*v1.ClientCapabilities)(nil),            // 39: suyori.common.v1.ClientCapabilities
-	(v1.HdrProfile)(0),                       // 40: suyori.common.v1.HdrProfile
-	(v1.DolbyVisionProfile)(0),               // 41: suyori.common.v1.DolbyVisionProfile
-	(*timestamppb.Timestamp)(nil),            // 42: google.protobuf.Timestamp
+	(MediaSegmentKind)(0),                     // 0: suyori.plugin.v1.MediaSegmentKind
+	(*SubtitleCapabilities)(nil),              // 1: suyori.plugin.v1.SubtitleCapabilities
+	(*GetSubtitleCapabilitiesRequest)(nil),    // 2: suyori.plugin.v1.GetSubtitleCapabilitiesRequest
+	(*GetSubtitleCapabilitiesResponse)(nil),   // 3: suyori.plugin.v1.GetSubtitleCapabilitiesResponse
+	(*SubtitleTrack)(nil),                     // 4: suyori.plugin.v1.SubtitleTrack
+	(*SearchSubtitlesRequest)(nil),            // 5: suyori.plugin.v1.SearchSubtitlesRequest
+	(*SearchSubtitlesResponse)(nil),           // 6: suyori.plugin.v1.SearchSubtitlesResponse
+	(*FetchSubtitleRequest)(nil),              // 7: suyori.plugin.v1.FetchSubtitleRequest
+	(*FetchSubtitleResponse)(nil),             // 8: suyori.plugin.v1.FetchSubtitleResponse
+	(*EnrichmentCapabilities)(nil),            // 9: suyori.plugin.v1.EnrichmentCapabilities
+	(*GetEnrichmentCapabilitiesRequest)(nil),  // 10: suyori.plugin.v1.GetEnrichmentCapabilitiesRequest
+	(*GetEnrichmentCapabilitiesResponse)(nil), // 11: suyori.plugin.v1.GetEnrichmentCapabilitiesResponse
+	(*MediaSegment)(nil),                      // 12: suyori.plugin.v1.MediaSegment
+	(*ChapterMark)(nil),                       // 13: suyori.plugin.v1.ChapterMark
+	(*TrickplaySheet)(nil),                    // 14: suyori.plugin.v1.TrickplaySheet
+	(*GetPlaybackSegmentsRequest)(nil),        // 15: suyori.plugin.v1.GetPlaybackSegmentsRequest
+	(*GetPlaybackSegmentsResponse)(nil),       // 16: suyori.plugin.v1.GetPlaybackSegmentsResponse
+	(*GetChaptersRequest)(nil),                // 17: suyori.plugin.v1.GetChaptersRequest
+	(*GetChaptersResponse)(nil),               // 18: suyori.plugin.v1.GetChaptersResponse
+	(*GetTrickplayRequest)(nil),               // 19: suyori.plugin.v1.GetTrickplayRequest
+	(*GetTrickplayResponse)(nil),              // 20: suyori.plugin.v1.GetTrickplayResponse
+	(*TransformCapabilities)(nil),             // 21: suyori.plugin.v1.TransformCapabilities
+	(*TransformPolicyLimits)(nil),             // 22: suyori.plugin.v1.TransformPolicyLimits
+	(*GetTransformCapabilitiesRequest)(nil),   // 23: suyori.plugin.v1.GetTransformCapabilitiesRequest
+	(*GetTransformCapabilitiesResponse)(nil),  // 24: suyori.plugin.v1.GetTransformCapabilitiesResponse
+	(*PlanTransformRequest)(nil),              // 25: suyori.plugin.v1.PlanTransformRequest
+	(*PlanTransformResponse)(nil),             // 26: suyori.plugin.v1.PlanTransformResponse
+	(*StartTransformSessionRequest)(nil),      // 27: suyori.plugin.v1.StartTransformSessionRequest
+	(*StartTransformSessionResponse)(nil),     // 28: suyori.plugin.v1.StartTransformSessionResponse
+	(*ProbeMediaRequest)(nil),                 // 29: suyori.plugin.v1.ProbeMediaRequest
+	(*ProbedAudioTrack)(nil),                  // 30: suyori.plugin.v1.ProbedAudioTrack
+	(*ProbedSubtitleTrack)(nil),               // 31: suyori.plugin.v1.ProbedSubtitleTrack
+	(*ProbeMediaResponse)(nil),                // 32: suyori.plugin.v1.ProbeMediaResponse
+	(*GenerateTrickplayRequest)(nil),          // 33: suyori.plugin.v1.GenerateTrickplayRequest
+	(*GenerateTrickplayResponse)(nil),         // 34: suyori.plugin.v1.GenerateTrickplayResponse
+	(*StopTransformSessionRequest)(nil),       // 35: suyori.plugin.v1.StopTransformSessionRequest
+	(*StopTransformSessionResponse)(nil),      // 36: suyori.plugin.v1.StopTransformSessionResponse
+	nil,                                       // 37: suyori.plugin.v1.GetChaptersRequest.RequiredHeadersEntry
+	nil,                                       // 38: suyori.plugin.v1.GetTrickplayRequest.RequiredHeadersEntry
+	nil,                                       // 39: suyori.plugin.v1.StartTransformSessionResponse.HeadersEntry
+	(v1.MediaDomain)(0),                       // 40: suyori.common.v1.MediaDomain
+	(*v1.CanonicalRef)(nil),                   // 41: suyori.common.v1.CanonicalRef
+	(*v1.EpisodeRef)(nil),                     // 42: suyori.common.v1.EpisodeRef
+	(v1.DeliveryMode)(0),                      // 43: suyori.common.v1.DeliveryMode
+	(v1.HardwareAccelKind)(0),                 // 44: suyori.common.v1.HardwareAccelKind
+	(*MediaStreamDescriptor)(nil),             // 45: suyori.plugin.v1.MediaStreamDescriptor
+	(*v1.ClientCapabilities)(nil),             // 46: suyori.common.v1.ClientCapabilities
+	(v1.HdrProfile)(0),                        // 47: suyori.common.v1.HdrProfile
+	(v1.DolbyVisionProfile)(0),                // 48: suyori.common.v1.DolbyVisionProfile
+	(*timestamppb.Timestamp)(nil),             // 49: google.protobuf.Timestamp
 }
 var file_suyori_plugin_v1_playback_proto_depIdxs = []int32{
-	34, // 0: suyori.plugin.v1.SearchSubtitlesRequest.media:type_name -> suyori.common.v1.CanonicalRef
-	35, // 1: suyori.plugin.v1.SearchSubtitlesRequest.episode:type_name -> suyori.common.v1.EpisodeRef
-	1,  // 2: suyori.plugin.v1.SearchSubtitlesResponse.tracks:type_name -> suyori.plugin.v1.SubtitleTrack
-	0,  // 3: suyori.plugin.v1.MediaSegment.kind:type_name -> suyori.plugin.v1.MediaSegmentKind
-	34, // 4: suyori.plugin.v1.GetPlaybackSegmentsRequest.media:type_name -> suyori.common.v1.CanonicalRef
-	35, // 5: suyori.plugin.v1.GetPlaybackSegmentsRequest.episode:type_name -> suyori.common.v1.EpisodeRef
-	6,  // 6: suyori.plugin.v1.GetPlaybackSegmentsResponse.segments:type_name -> suyori.plugin.v1.MediaSegment
-	34, // 7: suyori.plugin.v1.GetChaptersRequest.media:type_name -> suyori.common.v1.CanonicalRef
-	35, // 8: suyori.plugin.v1.GetChaptersRequest.episode:type_name -> suyori.common.v1.EpisodeRef
-	31, // 9: suyori.plugin.v1.GetChaptersRequest.required_headers:type_name -> suyori.plugin.v1.GetChaptersRequest.RequiredHeadersEntry
-	7,  // 10: suyori.plugin.v1.GetChaptersResponse.chapters:type_name -> suyori.plugin.v1.ChapterMark
-	34, // 11: suyori.plugin.v1.GetTrickplayRequest.media:type_name -> suyori.common.v1.CanonicalRef
-	35, // 12: suyori.plugin.v1.GetTrickplayRequest.episode:type_name -> suyori.common.v1.EpisodeRef
-	32, // 13: suyori.plugin.v1.GetTrickplayRequest.required_headers:type_name -> suyori.plugin.v1.GetTrickplayRequest.RequiredHeadersEntry
-	8,  // 14: suyori.plugin.v1.GetTrickplayResponse.sheet:type_name -> suyori.plugin.v1.TrickplaySheet
-	36, // 15: suyori.plugin.v1.TransformCapabilities.supported_modes:type_name -> suyori.common.v1.DeliveryMode
-	37, // 16: suyori.plugin.v1.TransformCapabilities.hardware_accel:type_name -> suyori.common.v1.HardwareAccelKind
-	15, // 17: suyori.plugin.v1.GetTransformCapabilitiesResponse.capabilities:type_name -> suyori.plugin.v1.TransformCapabilities
-	38, // 18: suyori.plugin.v1.PlanTransformRequest.source_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
-	39, // 19: suyori.plugin.v1.PlanTransformRequest.client:type_name -> suyori.common.v1.ClientCapabilities
-	16, // 20: suyori.plugin.v1.PlanTransformRequest.limits:type_name -> suyori.plugin.v1.TransformPolicyLimits
-	36, // 21: suyori.plugin.v1.PlanTransformResponse.planned_mode:type_name -> suyori.common.v1.DeliveryMode
-	37, // 22: suyori.plugin.v1.PlanTransformResponse.planned_hw_accel:type_name -> suyori.common.v1.HardwareAccelKind
-	38, // 23: suyori.plugin.v1.StartTransformSessionRequest.source_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
-	39, // 24: suyori.plugin.v1.StartTransformSessionRequest.client:type_name -> suyori.common.v1.ClientCapabilities
-	16, // 25: suyori.plugin.v1.StartTransformSessionRequest.limits:type_name -> suyori.plugin.v1.TransformPolicyLimits
-	36, // 26: suyori.plugin.v1.StartTransformSessionResponse.active_mode:type_name -> suyori.common.v1.DeliveryMode
-	33, // 27: suyori.plugin.v1.StartTransformSessionResponse.headers:type_name -> suyori.plugin.v1.StartTransformSessionResponse.HeadersEntry
-	1,  // 28: suyori.plugin.v1.StartTransformSessionResponse.embedded_subtitles:type_name -> suyori.plugin.v1.SubtitleTrack
-	7,  // 29: suyori.plugin.v1.StartTransformSessionResponse.chapters:type_name -> suyori.plugin.v1.ChapterMark
-	8,  // 30: suyori.plugin.v1.StartTransformSessionResponse.trickplay:type_name -> suyori.plugin.v1.TrickplaySheet
-	38, // 31: suyori.plugin.v1.StartTransformSessionResponse.output_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
-	38, // 32: suyori.plugin.v1.ProbeMediaRequest.source_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
-	40, // 33: suyori.plugin.v1.ProbeMediaResponse.hdr_profile:type_name -> suyori.common.v1.HdrProfile
-	41, // 34: suyori.plugin.v1.ProbeMediaResponse.dolby_vision_profile:type_name -> suyori.common.v1.DolbyVisionProfile
-	24, // 35: suyori.plugin.v1.ProbeMediaResponse.audio_tracks:type_name -> suyori.plugin.v1.ProbedAudioTrack
-	25, // 36: suyori.plugin.v1.ProbeMediaResponse.subtitle_tracks:type_name -> suyori.plugin.v1.ProbedSubtitleTrack
-	38, // 37: suyori.plugin.v1.GenerateTrickplayRequest.source_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
-	8,  // 38: suyori.plugin.v1.GenerateTrickplayResponse.trickplay:type_name -> suyori.plugin.v1.TrickplaySheet
-	42, // 39: suyori.plugin.v1.GenerateTrickplayResponse.expires_at:type_name -> google.protobuf.Timestamp
-	2,  // 40: suyori.plugin.v1.SubtitlesPluginService.SearchSubtitles:input_type -> suyori.plugin.v1.SearchSubtitlesRequest
-	4,  // 41: suyori.plugin.v1.SubtitlesPluginService.FetchSubtitle:input_type -> suyori.plugin.v1.FetchSubtitleRequest
-	9,  // 42: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetPlaybackSegments:input_type -> suyori.plugin.v1.GetPlaybackSegmentsRequest
-	11, // 43: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetChapters:input_type -> suyori.plugin.v1.GetChaptersRequest
-	13, // 44: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetTrickplay:input_type -> suyori.plugin.v1.GetTrickplayRequest
-	23, // 45: suyori.plugin.v1.PlaybackTransformPluginService.ProbeMedia:input_type -> suyori.plugin.v1.ProbeMediaRequest
-	27, // 46: suyori.plugin.v1.PlaybackTransformPluginService.GenerateTrickplay:input_type -> suyori.plugin.v1.GenerateTrickplayRequest
-	17, // 47: suyori.plugin.v1.PlaybackTransformPluginService.GetTransformCapabilities:input_type -> suyori.plugin.v1.GetTransformCapabilitiesRequest
-	19, // 48: suyori.plugin.v1.PlaybackTransformPluginService.PlanTransform:input_type -> suyori.plugin.v1.PlanTransformRequest
-	21, // 49: suyori.plugin.v1.PlaybackTransformPluginService.StartTransformSession:input_type -> suyori.plugin.v1.StartTransformSessionRequest
-	29, // 50: suyori.plugin.v1.PlaybackTransformPluginService.StopTransformSession:input_type -> suyori.plugin.v1.StopTransformSessionRequest
-	3,  // 51: suyori.plugin.v1.SubtitlesPluginService.SearchSubtitles:output_type -> suyori.plugin.v1.SearchSubtitlesResponse
-	5,  // 52: suyori.plugin.v1.SubtitlesPluginService.FetchSubtitle:output_type -> suyori.plugin.v1.FetchSubtitleResponse
-	10, // 53: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetPlaybackSegments:output_type -> suyori.plugin.v1.GetPlaybackSegmentsResponse
-	12, // 54: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetChapters:output_type -> suyori.plugin.v1.GetChaptersResponse
-	14, // 55: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetTrickplay:output_type -> suyori.plugin.v1.GetTrickplayResponse
-	26, // 56: suyori.plugin.v1.PlaybackTransformPluginService.ProbeMedia:output_type -> suyori.plugin.v1.ProbeMediaResponse
-	28, // 57: suyori.plugin.v1.PlaybackTransformPluginService.GenerateTrickplay:output_type -> suyori.plugin.v1.GenerateTrickplayResponse
-	18, // 58: suyori.plugin.v1.PlaybackTransformPluginService.GetTransformCapabilities:output_type -> suyori.plugin.v1.GetTransformCapabilitiesResponse
-	20, // 59: suyori.plugin.v1.PlaybackTransformPluginService.PlanTransform:output_type -> suyori.plugin.v1.PlanTransformResponse
-	22, // 60: suyori.plugin.v1.PlaybackTransformPluginService.StartTransformSession:output_type -> suyori.plugin.v1.StartTransformSessionResponse
-	30, // 61: suyori.plugin.v1.PlaybackTransformPluginService.StopTransformSession:output_type -> suyori.plugin.v1.StopTransformSessionResponse
-	51, // [51:62] is the sub-list for method output_type
-	40, // [40:51] is the sub-list for method input_type
-	40, // [40:40] is the sub-list for extension type_name
-	40, // [40:40] is the sub-list for extension extendee
-	0,  // [0:40] is the sub-list for field type_name
+	40, // 0: suyori.plugin.v1.SubtitleCapabilities.supported_domains:type_name -> suyori.common.v1.MediaDomain
+	1,  // 1: suyori.plugin.v1.GetSubtitleCapabilitiesResponse.capabilities:type_name -> suyori.plugin.v1.SubtitleCapabilities
+	41, // 2: suyori.plugin.v1.SearchSubtitlesRequest.media:type_name -> suyori.common.v1.CanonicalRef
+	42, // 3: suyori.plugin.v1.SearchSubtitlesRequest.episode:type_name -> suyori.common.v1.EpisodeRef
+	4,  // 4: suyori.plugin.v1.SearchSubtitlesResponse.tracks:type_name -> suyori.plugin.v1.SubtitleTrack
+	40, // 5: suyori.plugin.v1.EnrichmentCapabilities.supported_domains:type_name -> suyori.common.v1.MediaDomain
+	0,  // 6: suyori.plugin.v1.EnrichmentCapabilities.supported_segment_kinds:type_name -> suyori.plugin.v1.MediaSegmentKind
+	9,  // 7: suyori.plugin.v1.GetEnrichmentCapabilitiesResponse.capabilities:type_name -> suyori.plugin.v1.EnrichmentCapabilities
+	0,  // 8: suyori.plugin.v1.MediaSegment.kind:type_name -> suyori.plugin.v1.MediaSegmentKind
+	41, // 9: suyori.plugin.v1.GetPlaybackSegmentsRequest.media:type_name -> suyori.common.v1.CanonicalRef
+	42, // 10: suyori.plugin.v1.GetPlaybackSegmentsRequest.episode:type_name -> suyori.common.v1.EpisodeRef
+	12, // 11: suyori.plugin.v1.GetPlaybackSegmentsResponse.segments:type_name -> suyori.plugin.v1.MediaSegment
+	41, // 12: suyori.plugin.v1.GetChaptersRequest.media:type_name -> suyori.common.v1.CanonicalRef
+	42, // 13: suyori.plugin.v1.GetChaptersRequest.episode:type_name -> suyori.common.v1.EpisodeRef
+	37, // 14: suyori.plugin.v1.GetChaptersRequest.required_headers:type_name -> suyori.plugin.v1.GetChaptersRequest.RequiredHeadersEntry
+	13, // 15: suyori.plugin.v1.GetChaptersResponse.chapters:type_name -> suyori.plugin.v1.ChapterMark
+	41, // 16: suyori.plugin.v1.GetTrickplayRequest.media:type_name -> suyori.common.v1.CanonicalRef
+	42, // 17: suyori.plugin.v1.GetTrickplayRequest.episode:type_name -> suyori.common.v1.EpisodeRef
+	38, // 18: suyori.plugin.v1.GetTrickplayRequest.required_headers:type_name -> suyori.plugin.v1.GetTrickplayRequest.RequiredHeadersEntry
+	14, // 19: suyori.plugin.v1.GetTrickplayResponse.sheet:type_name -> suyori.plugin.v1.TrickplaySheet
+	43, // 20: suyori.plugin.v1.TransformCapabilities.supported_modes:type_name -> suyori.common.v1.DeliveryMode
+	44, // 21: suyori.plugin.v1.TransformCapabilities.hardware_accel:type_name -> suyori.common.v1.HardwareAccelKind
+	21, // 22: suyori.plugin.v1.GetTransformCapabilitiesResponse.capabilities:type_name -> suyori.plugin.v1.TransformCapabilities
+	45, // 23: suyori.plugin.v1.PlanTransformRequest.source_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
+	46, // 24: suyori.plugin.v1.PlanTransformRequest.client:type_name -> suyori.common.v1.ClientCapabilities
+	22, // 25: suyori.plugin.v1.PlanTransformRequest.limits:type_name -> suyori.plugin.v1.TransformPolicyLimits
+	43, // 26: suyori.plugin.v1.PlanTransformResponse.planned_mode:type_name -> suyori.common.v1.DeliveryMode
+	44, // 27: suyori.plugin.v1.PlanTransformResponse.planned_hw_accel:type_name -> suyori.common.v1.HardwareAccelKind
+	45, // 28: suyori.plugin.v1.StartTransformSessionRequest.source_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
+	46, // 29: suyori.plugin.v1.StartTransformSessionRequest.client:type_name -> suyori.common.v1.ClientCapabilities
+	22, // 30: suyori.plugin.v1.StartTransformSessionRequest.limits:type_name -> suyori.plugin.v1.TransformPolicyLimits
+	43, // 31: suyori.plugin.v1.StartTransformSessionResponse.active_mode:type_name -> suyori.common.v1.DeliveryMode
+	39, // 32: suyori.plugin.v1.StartTransformSessionResponse.headers:type_name -> suyori.plugin.v1.StartTransformSessionResponse.HeadersEntry
+	4,  // 33: suyori.plugin.v1.StartTransformSessionResponse.embedded_subtitles:type_name -> suyori.plugin.v1.SubtitleTrack
+	13, // 34: suyori.plugin.v1.StartTransformSessionResponse.chapters:type_name -> suyori.plugin.v1.ChapterMark
+	14, // 35: suyori.plugin.v1.StartTransformSessionResponse.trickplay:type_name -> suyori.plugin.v1.TrickplaySheet
+	45, // 36: suyori.plugin.v1.StartTransformSessionResponse.output_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
+	45, // 37: suyori.plugin.v1.ProbeMediaRequest.source_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
+	47, // 38: suyori.plugin.v1.ProbeMediaResponse.hdr_profile:type_name -> suyori.common.v1.HdrProfile
+	48, // 39: suyori.plugin.v1.ProbeMediaResponse.dolby_vision_profile:type_name -> suyori.common.v1.DolbyVisionProfile
+	30, // 40: suyori.plugin.v1.ProbeMediaResponse.audio_tracks:type_name -> suyori.plugin.v1.ProbedAudioTrack
+	31, // 41: suyori.plugin.v1.ProbeMediaResponse.subtitle_tracks:type_name -> suyori.plugin.v1.ProbedSubtitleTrack
+	45, // 42: suyori.plugin.v1.GenerateTrickplayRequest.source_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
+	14, // 43: suyori.plugin.v1.GenerateTrickplayResponse.trickplay:type_name -> suyori.plugin.v1.TrickplaySheet
+	49, // 44: suyori.plugin.v1.GenerateTrickplayResponse.expires_at:type_name -> google.protobuf.Timestamp
+	2,  // 45: suyori.plugin.v1.SubtitlesPluginService.GetSubtitleCapabilities:input_type -> suyori.plugin.v1.GetSubtitleCapabilitiesRequest
+	5,  // 46: suyori.plugin.v1.SubtitlesPluginService.SearchSubtitles:input_type -> suyori.plugin.v1.SearchSubtitlesRequest
+	7,  // 47: suyori.plugin.v1.SubtitlesPluginService.FetchSubtitle:input_type -> suyori.plugin.v1.FetchSubtitleRequest
+	10, // 48: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetEnrichmentCapabilities:input_type -> suyori.plugin.v1.GetEnrichmentCapabilitiesRequest
+	15, // 49: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetPlaybackSegments:input_type -> suyori.plugin.v1.GetPlaybackSegmentsRequest
+	17, // 50: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetChapters:input_type -> suyori.plugin.v1.GetChaptersRequest
+	19, // 51: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetTrickplay:input_type -> suyori.plugin.v1.GetTrickplayRequest
+	29, // 52: suyori.plugin.v1.PlaybackTransformPluginService.ProbeMedia:input_type -> suyori.plugin.v1.ProbeMediaRequest
+	33, // 53: suyori.plugin.v1.PlaybackTransformPluginService.GenerateTrickplay:input_type -> suyori.plugin.v1.GenerateTrickplayRequest
+	23, // 54: suyori.plugin.v1.PlaybackTransformPluginService.GetTransformCapabilities:input_type -> suyori.plugin.v1.GetTransformCapabilitiesRequest
+	25, // 55: suyori.plugin.v1.PlaybackTransformPluginService.PlanTransform:input_type -> suyori.plugin.v1.PlanTransformRequest
+	27, // 56: suyori.plugin.v1.PlaybackTransformPluginService.StartTransformSession:input_type -> suyori.plugin.v1.StartTransformSessionRequest
+	35, // 57: suyori.plugin.v1.PlaybackTransformPluginService.StopTransformSession:input_type -> suyori.plugin.v1.StopTransformSessionRequest
+	3,  // 58: suyori.plugin.v1.SubtitlesPluginService.GetSubtitleCapabilities:output_type -> suyori.plugin.v1.GetSubtitleCapabilitiesResponse
+	6,  // 59: suyori.plugin.v1.SubtitlesPluginService.SearchSubtitles:output_type -> suyori.plugin.v1.SearchSubtitlesResponse
+	8,  // 60: suyori.plugin.v1.SubtitlesPluginService.FetchSubtitle:output_type -> suyori.plugin.v1.FetchSubtitleResponse
+	11, // 61: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetEnrichmentCapabilities:output_type -> suyori.plugin.v1.GetEnrichmentCapabilitiesResponse
+	16, // 62: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetPlaybackSegments:output_type -> suyori.plugin.v1.GetPlaybackSegmentsResponse
+	18, // 63: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetChapters:output_type -> suyori.plugin.v1.GetChaptersResponse
+	20, // 64: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetTrickplay:output_type -> suyori.plugin.v1.GetTrickplayResponse
+	32, // 65: suyori.plugin.v1.PlaybackTransformPluginService.ProbeMedia:output_type -> suyori.plugin.v1.ProbeMediaResponse
+	34, // 66: suyori.plugin.v1.PlaybackTransformPluginService.GenerateTrickplay:output_type -> suyori.plugin.v1.GenerateTrickplayResponse
+	24, // 67: suyori.plugin.v1.PlaybackTransformPluginService.GetTransformCapabilities:output_type -> suyori.plugin.v1.GetTransformCapabilitiesResponse
+	26, // 68: suyori.plugin.v1.PlaybackTransformPluginService.PlanTransform:output_type -> suyori.plugin.v1.PlanTransformResponse
+	28, // 69: suyori.plugin.v1.PlaybackTransformPluginService.StartTransformSession:output_type -> suyori.plugin.v1.StartTransformSessionResponse
+	36, // 70: suyori.plugin.v1.PlaybackTransformPluginService.StopTransformSession:output_type -> suyori.plugin.v1.StopTransformSessionResponse
+	58, // [58:71] is the sub-list for method output_type
+	45, // [45:58] is the sub-list for method input_type
+	45, // [45:45] is the sub-list for extension type_name
+	45, // [45:45] is the sub-list for extension extendee
+	0,  // [0:45] is the sub-list for field type_name
 }
 
 func init() { file_suyori_plugin_v1_playback_proto_init() }
@@ -2542,26 +2899,26 @@ func file_suyori_plugin_v1_playback_proto_init() {
 		return
 	}
 	file_suyori_plugin_v1_source_proto_init()
-	file_suyori_plugin_v1_playback_proto_msgTypes[0].OneofWrappers = []any{}
-	file_suyori_plugin_v1_playback_proto_msgTypes[1].OneofWrappers = []any{}
-	file_suyori_plugin_v1_playback_proto_msgTypes[7].OneofWrappers = []any{}
-	file_suyori_plugin_v1_playback_proto_msgTypes[8].OneofWrappers = []any{}
-	file_suyori_plugin_v1_playback_proto_msgTypes[10].OneofWrappers = []any{}
-	file_suyori_plugin_v1_playback_proto_msgTypes[12].OneofWrappers = []any{}
+	file_suyori_plugin_v1_playback_proto_msgTypes[3].OneofWrappers = []any{}
+	file_suyori_plugin_v1_playback_proto_msgTypes[4].OneofWrappers = []any{}
 	file_suyori_plugin_v1_playback_proto_msgTypes[13].OneofWrappers = []any{}
-	file_suyori_plugin_v1_playback_proto_msgTypes[15].OneofWrappers = []any{}
+	file_suyori_plugin_v1_playback_proto_msgTypes[14].OneofWrappers = []any{}
+	file_suyori_plugin_v1_playback_proto_msgTypes[16].OneofWrappers = []any{}
+	file_suyori_plugin_v1_playback_proto_msgTypes[18].OneofWrappers = []any{}
+	file_suyori_plugin_v1_playback_proto_msgTypes[19].OneofWrappers = []any{}
 	file_suyori_plugin_v1_playback_proto_msgTypes[21].OneofWrappers = []any{}
-	file_suyori_plugin_v1_playback_proto_msgTypes[23].OneofWrappers = []any{}
-	file_suyori_plugin_v1_playback_proto_msgTypes[24].OneofWrappers = []any{}
-	file_suyori_plugin_v1_playback_proto_msgTypes[25].OneofWrappers = []any{}
-	file_suyori_plugin_v1_playback_proto_msgTypes[26].OneofWrappers = []any{}
+	file_suyori_plugin_v1_playback_proto_msgTypes[27].OneofWrappers = []any{}
+	file_suyori_plugin_v1_playback_proto_msgTypes[29].OneofWrappers = []any{}
+	file_suyori_plugin_v1_playback_proto_msgTypes[30].OneofWrappers = []any{}
+	file_suyori_plugin_v1_playback_proto_msgTypes[31].OneofWrappers = []any{}
+	file_suyori_plugin_v1_playback_proto_msgTypes[32].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_suyori_plugin_v1_playback_proto_rawDesc), len(file_suyori_plugin_v1_playback_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   33,
+			NumMessages:   39,
 			NumExtensions: 0,
 			NumServices:   3,
 		},

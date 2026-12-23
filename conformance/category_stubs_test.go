@@ -95,18 +95,26 @@ func (stubStorage) GetStorageCapabilities(context.Context, *connect.Request[plug
 
 type stubSubtitles struct {
 	pluginv1connect.UnimplementedSubtitlesPluginServiceHandler
+	nilCaps bool
 }
 
-func (stubSubtitles) SearchSubtitles(context.Context, *connect.Request[pluginv1.SearchSubtitlesRequest]) (*connect.Response[pluginv1.SearchSubtitlesResponse], error) {
-	return connect.NewResponse(&pluginv1.SearchSubtitlesResponse{}), nil
+func (s stubSubtitles) GetSubtitleCapabilities(context.Context, *connect.Request[pluginv1.GetSubtitleCapabilitiesRequest]) (*connect.Response[pluginv1.GetSubtitleCapabilitiesResponse], error) {
+	if s.nilCaps {
+		return connect.NewResponse(&pluginv1.GetSubtitleCapabilitiesResponse{}), nil
+	}
+	return connect.NewResponse(&pluginv1.GetSubtitleCapabilitiesResponse{Capabilities: &pluginv1.SubtitleCapabilities{}}), nil
 }
 
 type stubPlaybackEnrichment struct {
 	pluginv1connect.UnimplementedPlaybackEnrichmentPluginServiceHandler
+	nilCaps bool
 }
 
-func (stubPlaybackEnrichment) GetPlaybackSegments(context.Context, *connect.Request[pluginv1.GetPlaybackSegmentsRequest]) (*connect.Response[pluginv1.GetPlaybackSegmentsResponse], error) {
-	return connect.NewResponse(&pluginv1.GetPlaybackSegmentsResponse{}), nil
+func (s stubPlaybackEnrichment) GetEnrichmentCapabilities(context.Context, *connect.Request[pluginv1.GetEnrichmentCapabilitiesRequest]) (*connect.Response[pluginv1.GetEnrichmentCapabilitiesResponse], error) {
+	if s.nilCaps {
+		return connect.NewResponse(&pluginv1.GetEnrichmentCapabilitiesResponse{}), nil
+	}
+	return connect.NewResponse(&pluginv1.GetEnrichmentCapabilitiesResponse{Capabilities: &pluginv1.EnrichmentCapabilities{}}), nil
 }
 
 type stubPlaybackTransform struct {

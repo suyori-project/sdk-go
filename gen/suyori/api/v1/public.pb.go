@@ -2317,6 +2317,76 @@ func (*UnlinkProfileTrackerResponse) Descriptor() ([]byte, []int) {
 // ---------------------------------------------------------------------------
 // LibraryService & MediaService
 // ---------------------------------------------------------------------------
+// Saved playback resume position for a title or a specific episode.
+type PlaybackResumeState struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Present for episode-level progress; absent for movie or title-level progress.
+	CanonicalEpisodeId *string                `protobuf:"bytes,1,opt,name=canonical_episode_id,json=canonicalEpisodeId,proto3,oneof" json:"canonical_episode_id,omitempty"`
+	PositionSeconds    float64                `protobuf:"fixed64,2,opt,name=position_seconds,json=positionSeconds,proto3" json:"position_seconds,omitempty"`
+	DurationSeconds    float64                `protobuf:"fixed64,3,opt,name=duration_seconds,json=durationSeconds,proto3" json:"duration_seconds,omitempty"`
+	UpdatedAt          *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *PlaybackResumeState) Reset() {
+	*x = PlaybackResumeState{}
+	mi := &file_suyori_api_v1_public_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlaybackResumeState) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlaybackResumeState) ProtoMessage() {}
+
+func (x *PlaybackResumeState) ProtoReflect() protoreflect.Message {
+	mi := &file_suyori_api_v1_public_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlaybackResumeState.ProtoReflect.Descriptor instead.
+func (*PlaybackResumeState) Descriptor() ([]byte, []int) {
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *PlaybackResumeState) GetCanonicalEpisodeId() string {
+	if x != nil && x.CanonicalEpisodeId != nil {
+		return *x.CanonicalEpisodeId
+	}
+	return ""
+}
+
+func (x *PlaybackResumeState) GetPositionSeconds() float64 {
+	if x != nil {
+		return x.PositionSeconds
+	}
+	return 0
+}
+
+func (x *PlaybackResumeState) GetDurationSeconds() float64 {
+	if x != nil {
+		return x.DurationSeconds
+	}
+	return 0
+}
+
+func (x *PlaybackResumeState) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
+}
+
 type LibraryEntry struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	ProfileId         string                 `protobuf:"bytes,1,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
@@ -2332,13 +2402,15 @@ type LibraryEntry struct {
 	Notes             string                 `protobuf:"bytes,11,opt,name=notes,proto3" json:"notes,omitempty"`
 	IsPrivate         bool                   `protobuf:"varint,12,opt,name=is_private,json=isPrivate,proto3" json:"is_private,omitempty"`
 	CustomLists       []string               `protobuf:"bytes,13,rep,name=custom_lists,json=customLists,proto3" json:"custom_lists,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Most recent saved playback position for this title (episode or movie), if any.
+	Resume        *PlaybackResumeState `protobuf:"bytes,14,opt,name=resume,proto3,oneof" json:"resume,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *LibraryEntry) Reset() {
 	*x = LibraryEntry{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[39]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2350,7 +2422,7 @@ func (x *LibraryEntry) String() string {
 func (*LibraryEntry) ProtoMessage() {}
 
 func (x *LibraryEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[39]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2363,7 +2435,7 @@ func (x *LibraryEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LibraryEntry.ProtoReflect.Descriptor instead.
 func (*LibraryEntry) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{39}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *LibraryEntry) GetProfileId() string {
@@ -2457,6 +2529,13 @@ func (x *LibraryEntry) GetCustomLists() []string {
 	return nil
 }
 
+func (x *LibraryEntry) GetResume() *PlaybackResumeState {
+	if x != nil {
+		return x.Resume
+	}
+	return nil
+}
+
 type SyncConflict struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ConflictId    string                 `protobuf:"bytes,1,opt,name=conflict_id,json=conflictId,proto3" json:"conflict_id,omitempty"`
@@ -2473,7 +2552,7 @@ type SyncConflict struct {
 
 func (x *SyncConflict) Reset() {
 	*x = SyncConflict{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[40]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2485,7 +2564,7 @@ func (x *SyncConflict) String() string {
 func (*SyncConflict) ProtoMessage() {}
 
 func (x *SyncConflict) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[40]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2498,7 +2577,7 @@ func (x *SyncConflict) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncConflict.ProtoReflect.Descriptor instead.
 func (*SyncConflict) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{40}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *SyncConflict) GetConflictId() string {
@@ -2567,7 +2646,7 @@ type GetLibraryEntryRequest struct {
 
 func (x *GetLibraryEntryRequest) Reset() {
 	*x = GetLibraryEntryRequest{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[41]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2579,7 +2658,7 @@ func (x *GetLibraryEntryRequest) String() string {
 func (*GetLibraryEntryRequest) ProtoMessage() {}
 
 func (x *GetLibraryEntryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[41]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2592,7 +2671,7 @@ func (x *GetLibraryEntryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLibraryEntryRequest.ProtoReflect.Descriptor instead.
 func (*GetLibraryEntryRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{41}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *GetLibraryEntryRequest) GetProfileId() string {
@@ -2618,7 +2697,7 @@ type GetLibraryEntryResponse struct {
 
 func (x *GetLibraryEntryResponse) Reset() {
 	*x = GetLibraryEntryResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[42]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2630,7 +2709,7 @@ func (x *GetLibraryEntryResponse) String() string {
 func (*GetLibraryEntryResponse) ProtoMessage() {}
 
 func (x *GetLibraryEntryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[42]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2643,7 +2722,7 @@ func (x *GetLibraryEntryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLibraryEntryResponse.ProtoReflect.Descriptor instead.
 func (*GetLibraryEntryResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{42}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *GetLibraryEntryResponse) GetEntry() *LibraryEntry {
@@ -2667,7 +2746,7 @@ type ListLibraryEntriesRequest struct {
 
 func (x *ListLibraryEntriesRequest) Reset() {
 	*x = ListLibraryEntriesRequest{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[43]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2679,7 +2758,7 @@ func (x *ListLibraryEntriesRequest) String() string {
 func (*ListLibraryEntriesRequest) ProtoMessage() {}
 
 func (x *ListLibraryEntriesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[43]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2692,7 +2771,7 @@ func (x *ListLibraryEntriesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListLibraryEntriesRequest.ProtoReflect.Descriptor instead.
 func (*ListLibraryEntriesRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{43}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *ListLibraryEntriesRequest) GetProfileId() string {
@@ -2743,7 +2822,7 @@ type ListLibraryEntriesResponse struct {
 
 func (x *ListLibraryEntriesResponse) Reset() {
 	*x = ListLibraryEntriesResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[44]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2755,7 +2834,7 @@ func (x *ListLibraryEntriesResponse) String() string {
 func (*ListLibraryEntriesResponse) ProtoMessage() {}
 
 func (x *ListLibraryEntriesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[44]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2768,7 +2847,7 @@ func (x *ListLibraryEntriesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListLibraryEntriesResponse.ProtoReflect.Descriptor instead.
 func (*ListLibraryEntriesResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{44}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *ListLibraryEntriesResponse) GetEntries() []*LibraryEntry {
@@ -2816,7 +2895,7 @@ type UpdateLibraryEntryRequest struct {
 
 func (x *UpdateLibraryEntryRequest) Reset() {
 	*x = UpdateLibraryEntryRequest{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[45]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2828,7 +2907,7 @@ func (x *UpdateLibraryEntryRequest) String() string {
 func (*UpdateLibraryEntryRequest) ProtoMessage() {}
 
 func (x *UpdateLibraryEntryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[45]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2841,7 +2920,7 @@ func (x *UpdateLibraryEntryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateLibraryEntryRequest.ProtoReflect.Descriptor instead.
 func (*UpdateLibraryEntryRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{45}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *UpdateLibraryEntryRequest) GetProfileId() string {
@@ -2944,7 +3023,7 @@ type UpdateLibraryEntryResponse struct {
 
 func (x *UpdateLibraryEntryResponse) Reset() {
 	*x = UpdateLibraryEntryResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[46]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2956,7 +3035,7 @@ func (x *UpdateLibraryEntryResponse) String() string {
 func (*UpdateLibraryEntryResponse) ProtoMessage() {}
 
 func (x *UpdateLibraryEntryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[46]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2969,7 +3048,7 @@ func (x *UpdateLibraryEntryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateLibraryEntryResponse.ProtoReflect.Descriptor instead.
 func (*UpdateLibraryEntryResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{46}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *UpdateLibraryEntryResponse) GetEntry() *LibraryEntry {
@@ -2989,7 +3068,7 @@ type DeleteLibraryEntryRequest struct {
 
 func (x *DeleteLibraryEntryRequest) Reset() {
 	*x = DeleteLibraryEntryRequest{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[47]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3001,7 +3080,7 @@ func (x *DeleteLibraryEntryRequest) String() string {
 func (*DeleteLibraryEntryRequest) ProtoMessage() {}
 
 func (x *DeleteLibraryEntryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[47]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3014,7 +3093,7 @@ func (x *DeleteLibraryEntryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteLibraryEntryRequest.ProtoReflect.Descriptor instead.
 func (*DeleteLibraryEntryRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{47}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *DeleteLibraryEntryRequest) GetProfileId() string {
@@ -3040,7 +3119,7 @@ type DeleteLibraryEntryResponse struct {
 
 func (x *DeleteLibraryEntryResponse) Reset() {
 	*x = DeleteLibraryEntryResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[48]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3052,7 +3131,7 @@ func (x *DeleteLibraryEntryResponse) String() string {
 func (*DeleteLibraryEntryResponse) ProtoMessage() {}
 
 func (x *DeleteLibraryEntryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[48]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3065,7 +3144,7 @@ func (x *DeleteLibraryEntryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteLibraryEntryResponse.ProtoReflect.Descriptor instead.
 func (*DeleteLibraryEntryResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{48}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *DeleteLibraryEntryResponse) GetDeleted() bool {
@@ -3091,7 +3170,7 @@ type MarkEpisodeWatchedRequest struct {
 
 func (x *MarkEpisodeWatchedRequest) Reset() {
 	*x = MarkEpisodeWatchedRequest{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[49]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3103,7 +3182,7 @@ func (x *MarkEpisodeWatchedRequest) String() string {
 func (*MarkEpisodeWatchedRequest) ProtoMessage() {}
 
 func (x *MarkEpisodeWatchedRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[49]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3116,7 +3195,7 @@ func (x *MarkEpisodeWatchedRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MarkEpisodeWatchedRequest.ProtoReflect.Descriptor instead.
 func (*MarkEpisodeWatchedRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{49}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *MarkEpisodeWatchedRequest) GetProfileId() string {
@@ -3184,7 +3263,7 @@ type MarkEpisodeWatchedResponse struct {
 
 func (x *MarkEpisodeWatchedResponse) Reset() {
 	*x = MarkEpisodeWatchedResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[50]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3196,7 +3275,7 @@ func (x *MarkEpisodeWatchedResponse) String() string {
 func (*MarkEpisodeWatchedResponse) ProtoMessage() {}
 
 func (x *MarkEpisodeWatchedResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[50]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3209,7 +3288,7 @@ func (x *MarkEpisodeWatchedResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MarkEpisodeWatchedResponse.ProtoReflect.Descriptor instead.
 func (*MarkEpisodeWatchedResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{50}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *MarkEpisodeWatchedResponse) GetEntry() *LibraryEntry {
@@ -3229,7 +3308,7 @@ type ListSyncConflictsRequest struct {
 
 func (x *ListSyncConflictsRequest) Reset() {
 	*x = ListSyncConflictsRequest{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[51]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3241,7 +3320,7 @@ func (x *ListSyncConflictsRequest) String() string {
 func (*ListSyncConflictsRequest) ProtoMessage() {}
 
 func (x *ListSyncConflictsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[51]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3254,7 +3333,7 @@ func (x *ListSyncConflictsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSyncConflictsRequest.ProtoReflect.Descriptor instead.
 func (*ListSyncConflictsRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{51}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *ListSyncConflictsRequest) GetProfileId() string {
@@ -3281,7 +3360,7 @@ type ListSyncConflictsResponse struct {
 
 func (x *ListSyncConflictsResponse) Reset() {
 	*x = ListSyncConflictsResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[52]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3293,7 +3372,7 @@ func (x *ListSyncConflictsResponse) String() string {
 func (*ListSyncConflictsResponse) ProtoMessage() {}
 
 func (x *ListSyncConflictsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[52]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3306,7 +3385,7 @@ func (x *ListSyncConflictsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSyncConflictsResponse.ProtoReflect.Descriptor instead.
 func (*ListSyncConflictsResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{52}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *ListSyncConflictsResponse) GetConflicts() []*SyncConflict {
@@ -3334,7 +3413,7 @@ type ResolveSyncConflictRequest struct {
 
 func (x *ResolveSyncConflictRequest) Reset() {
 	*x = ResolveSyncConflictRequest{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[53]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3346,7 +3425,7 @@ func (x *ResolveSyncConflictRequest) String() string {
 func (*ResolveSyncConflictRequest) ProtoMessage() {}
 
 func (x *ResolveSyncConflictRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[53]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3359,7 +3438,7 @@ func (x *ResolveSyncConflictRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveSyncConflictRequest.ProtoReflect.Descriptor instead.
 func (*ResolveSyncConflictRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{53}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *ResolveSyncConflictRequest) GetConflictId() string {
@@ -3392,7 +3471,7 @@ type ResolveSyncConflictResponse struct {
 
 func (x *ResolveSyncConflictResponse) Reset() {
 	*x = ResolveSyncConflictResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[54]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3404,7 +3483,7 @@ func (x *ResolveSyncConflictResponse) String() string {
 func (*ResolveSyncConflictResponse) ProtoMessage() {}
 
 func (x *ResolveSyncConflictResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[54]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3417,7 +3496,7 @@ func (x *ResolveSyncConflictResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveSyncConflictResponse.ProtoReflect.Descriptor instead.
 func (*ResolveSyncConflictResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{54}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *ResolveSyncConflictResponse) GetEntry() *LibraryEntry {
@@ -3439,7 +3518,7 @@ type TriggerLibrarySyncRequest struct {
 
 func (x *TriggerLibrarySyncRequest) Reset() {
 	*x = TriggerLibrarySyncRequest{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[55]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3451,7 +3530,7 @@ func (x *TriggerLibrarySyncRequest) String() string {
 func (*TriggerLibrarySyncRequest) ProtoMessage() {}
 
 func (x *TriggerLibrarySyncRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[55]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3464,7 +3543,7 @@ func (x *TriggerLibrarySyncRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TriggerLibrarySyncRequest.ProtoReflect.Descriptor instead.
 func (*TriggerLibrarySyncRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{55}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *TriggerLibrarySyncRequest) GetProfileId() string {
@@ -3509,7 +3588,7 @@ type TriggerLibrarySyncResponse struct {
 
 func (x *TriggerLibrarySyncResponse) Reset() {
 	*x = TriggerLibrarySyncResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[56]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3521,7 +3600,7 @@ func (x *TriggerLibrarySyncResponse) String() string {
 func (*TriggerLibrarySyncResponse) ProtoMessage() {}
 
 func (x *TriggerLibrarySyncResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[56]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3534,7 +3613,7 @@ func (x *TriggerLibrarySyncResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TriggerLibrarySyncResponse.ProtoReflect.Descriptor instead.
 func (*TriggerLibrarySyncResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{56}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *TriggerLibrarySyncResponse) GetImportedEntries() uint32 {
@@ -3592,7 +3671,7 @@ type CanonicalMedia struct {
 
 func (x *CanonicalMedia) Reset() {
 	*x = CanonicalMedia{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[57]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3604,7 +3683,7 @@ func (x *CanonicalMedia) String() string {
 func (*CanonicalMedia) ProtoMessage() {}
 
 func (x *CanonicalMedia) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[57]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3617,7 +3696,7 @@ func (x *CanonicalMedia) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CanonicalMedia.ProtoReflect.Descriptor instead.
 func (*CanonicalMedia) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{57}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *CanonicalMedia) GetRef() *v1.CanonicalRef {
@@ -3654,7 +3733,7 @@ type GetMediaRequest struct {
 
 func (x *GetMediaRequest) Reset() {
 	*x = GetMediaRequest{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[58]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3666,7 +3745,7 @@ func (x *GetMediaRequest) String() string {
 func (*GetMediaRequest) ProtoMessage() {}
 
 func (x *GetMediaRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[58]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3679,7 +3758,7 @@ func (x *GetMediaRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMediaRequest.ProtoReflect.Descriptor instead.
 func (*GetMediaRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{58}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *GetMediaRequest) GetProfileId() string {
@@ -3719,7 +3798,7 @@ type MediaFile struct {
 
 func (x *MediaFile) Reset() {
 	*x = MediaFile{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[59]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3731,7 +3810,7 @@ func (x *MediaFile) String() string {
 func (*MediaFile) ProtoMessage() {}
 
 func (x *MediaFile) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[59]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3744,7 +3823,7 @@ func (x *MediaFile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MediaFile.ProtoReflect.Descriptor instead.
 func (*MediaFile) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{59}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *MediaFile) GetOptionId() string {
@@ -3794,7 +3873,7 @@ type MediaFileInventory struct {
 
 func (x *MediaFileInventory) Reset() {
 	*x = MediaFileInventory{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[60]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3806,7 +3885,7 @@ func (x *MediaFileInventory) String() string {
 func (*MediaFileInventory) ProtoMessage() {}
 
 func (x *MediaFileInventory) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[60]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3819,7 +3898,7 @@ func (x *MediaFileInventory) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MediaFileInventory.ProtoReflect.Descriptor instead.
 func (*MediaFileInventory) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{60}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *MediaFileInventory) GetFiles() []*MediaFile {
@@ -3842,7 +3921,7 @@ type CanonicalMediaRelation struct {
 
 func (x *CanonicalMediaRelation) Reset() {
 	*x = CanonicalMediaRelation{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[61]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3854,7 +3933,7 @@ func (x *CanonicalMediaRelation) String() string {
 func (*CanonicalMediaRelation) ProtoMessage() {}
 
 func (x *CanonicalMediaRelation) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[61]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3867,7 +3946,7 @@ func (x *CanonicalMediaRelation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CanonicalMediaRelation.ProtoReflect.Descriptor instead.
 func (*CanonicalMediaRelation) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{61}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *CanonicalMediaRelation) GetRelationType() v1.RelationType {
@@ -3901,13 +3980,16 @@ type GetMediaResponse struct {
 	// Absent if not requested or unsupported. A supported, empty inventory
 	// means there are no eligible files for this client.
 	FileInventory *MediaFileInventory `protobuf:"bytes,4,opt,name=file_inventory,json=fileInventory,proto3,oneof" json:"file_inventory,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Saved playback positions for episodes (and/or title-level progress) owned
+	// by the requesting profile.
+	EpisodeProgress []*PlaybackResumeState `protobuf:"bytes,5,rep,name=episode_progress,json=episodeProgress,proto3" json:"episode_progress,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *GetMediaResponse) Reset() {
 	*x = GetMediaResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[62]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3919,7 +4001,7 @@ func (x *GetMediaResponse) String() string {
 func (*GetMediaResponse) ProtoMessage() {}
 
 func (x *GetMediaResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[62]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3932,7 +4014,7 @@ func (x *GetMediaResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMediaResponse.ProtoReflect.Descriptor instead.
 func (*GetMediaResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{62}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *GetMediaResponse) GetMedia() *CanonicalMedia {
@@ -3963,6 +4045,13 @@ func (x *GetMediaResponse) GetFileInventory() *MediaFileInventory {
 	return nil
 }
 
+func (x *GetMediaResponse) GetEpisodeProgress() []*PlaybackResumeState {
+	if x != nil {
+		return x.EpisodeProgress
+	}
+	return nil
+}
+
 type SearchMediaRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ProfileId     string                 `protobuf:"bytes,1,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
@@ -3975,7 +4064,7 @@ type SearchMediaRequest struct {
 
 func (x *SearchMediaRequest) Reset() {
 	*x = SearchMediaRequest{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[63]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3987,7 +4076,7 @@ func (x *SearchMediaRequest) String() string {
 func (*SearchMediaRequest) ProtoMessage() {}
 
 func (x *SearchMediaRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[63]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4000,7 +4089,7 @@ func (x *SearchMediaRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchMediaRequest.ProtoReflect.Descriptor instead.
 func (*SearchMediaRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{63}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *SearchMediaRequest) GetProfileId() string {
@@ -4041,7 +4130,7 @@ type SearchMediaResponse struct {
 
 func (x *SearchMediaResponse) Reset() {
 	*x = SearchMediaResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[64]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4053,7 +4142,7 @@ func (x *SearchMediaResponse) String() string {
 func (*SearchMediaResponse) ProtoMessage() {}
 
 func (x *SearchMediaResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[64]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4066,7 +4155,7 @@ func (x *SearchMediaResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchMediaResponse.ProtoReflect.Descriptor instead.
 func (*SearchMediaResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{64}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *SearchMediaResponse) GetItems() []*CanonicalMedia {
@@ -4096,7 +4185,7 @@ type AiringScheduleEntry struct {
 
 func (x *AiringScheduleEntry) Reset() {
 	*x = AiringScheduleEntry{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[65]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4108,7 +4197,7 @@ func (x *AiringScheduleEntry) String() string {
 func (*AiringScheduleEntry) ProtoMessage() {}
 
 func (x *AiringScheduleEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[65]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4121,7 +4210,7 @@ func (x *AiringScheduleEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AiringScheduleEntry.ProtoReflect.Descriptor instead.
 func (*AiringScheduleEntry) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{65}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *AiringScheduleEntry) GetMedia() *CanonicalMedia {
@@ -4150,7 +4239,7 @@ type GetAiringScheduleResponse struct {
 
 func (x *GetAiringScheduleResponse) Reset() {
 	*x = GetAiringScheduleResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[66]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4162,7 +4251,7 @@ func (x *GetAiringScheduleResponse) String() string {
 func (*GetAiringScheduleResponse) ProtoMessage() {}
 
 func (x *GetAiringScheduleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[66]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4175,7 +4264,7 @@ func (x *GetAiringScheduleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAiringScheduleResponse.ProtoReflect.Descriptor instead.
 func (*GetAiringScheduleResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{66}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *GetAiringScheduleResponse) GetEntries() []*AiringScheduleEntry {
@@ -4210,7 +4299,7 @@ type RenderedShelf struct {
 
 func (x *RenderedShelf) Reset() {
 	*x = RenderedShelf{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[67]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4222,7 +4311,7 @@ func (x *RenderedShelf) String() string {
 func (*RenderedShelf) ProtoMessage() {}
 
 func (x *RenderedShelf) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[67]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4235,7 +4324,7 @@ func (x *RenderedShelf) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RenderedShelf.ProtoReflect.Descriptor instead.
 func (*RenderedShelf) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{67}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *RenderedShelf) GetShelfId() string {
@@ -4298,7 +4387,7 @@ type GetLayoutRequest struct {
 
 func (x *GetLayoutRequest) Reset() {
 	*x = GetLayoutRequest{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[68]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4310,7 +4399,7 @@ func (x *GetLayoutRequest) String() string {
 func (*GetLayoutRequest) ProtoMessage() {}
 
 func (x *GetLayoutRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[68]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4323,7 +4412,7 @@ func (x *GetLayoutRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLayoutRequest.ProtoReflect.Descriptor instead.
 func (*GetLayoutRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{68}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *GetLayoutRequest) GetProfileId() string {
@@ -4357,7 +4446,7 @@ type GetLayoutResponse struct {
 
 func (x *GetLayoutResponse) Reset() {
 	*x = GetLayoutResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[69]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4369,7 +4458,7 @@ func (x *GetLayoutResponse) String() string {
 func (*GetLayoutResponse) ProtoMessage() {}
 
 func (x *GetLayoutResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[69]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4382,7 +4471,7 @@ func (x *GetLayoutResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLayoutResponse.ProtoReflect.Descriptor instead.
 func (*GetLayoutResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{69}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *GetLayoutResponse) GetShelves() []*RenderedShelf {
@@ -4410,7 +4499,7 @@ type EvaluateSmartViewRequest struct {
 
 func (x *EvaluateSmartViewRequest) Reset() {
 	*x = EvaluateSmartViewRequest{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[70]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4422,7 +4511,7 @@ func (x *EvaluateSmartViewRequest) String() string {
 func (*EvaluateSmartViewRequest) ProtoMessage() {}
 
 func (x *EvaluateSmartViewRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[70]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4435,7 +4524,7 @@ func (x *EvaluateSmartViewRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EvaluateSmartViewRequest.ProtoReflect.Descriptor instead.
 func (*EvaluateSmartViewRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{70}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *EvaluateSmartViewRequest) GetProfileId() string {
@@ -4472,7 +4561,7 @@ type EvaluateSmartViewResponse struct {
 
 func (x *EvaluateSmartViewResponse) Reset() {
 	*x = EvaluateSmartViewResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[71]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4484,7 +4573,7 @@ func (x *EvaluateSmartViewResponse) String() string {
 func (*EvaluateSmartViewResponse) ProtoMessage() {}
 
 func (x *EvaluateSmartViewResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[71]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4497,7 +4586,7 @@ func (x *EvaluateSmartViewResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EvaluateSmartViewResponse.ProtoReflect.Descriptor instead.
 func (*EvaluateSmartViewResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{71}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *EvaluateSmartViewResponse) GetViewId() string {
@@ -4594,7 +4683,7 @@ type RankedStreamOption struct {
 
 func (x *RankedStreamOption) Reset() {
 	*x = RankedStreamOption{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[72]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4606,7 +4695,7 @@ func (x *RankedStreamOption) String() string {
 func (*RankedStreamOption) ProtoMessage() {}
 
 func (x *RankedStreamOption) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[72]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4619,7 +4708,7 @@ func (x *RankedStreamOption) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RankedStreamOption.ProtoReflect.Descriptor instead.
 func (*RankedStreamOption) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{72}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *RankedStreamOption) GetOptionId() string {
@@ -4831,7 +4920,7 @@ type ListPlaybackOptionsResponse struct {
 
 func (x *ListPlaybackOptionsResponse) Reset() {
 	*x = ListPlaybackOptionsResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[73]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4843,7 +4932,7 @@ func (x *ListPlaybackOptionsResponse) String() string {
 func (*ListPlaybackOptionsResponse) ProtoMessage() {}
 
 func (x *ListPlaybackOptionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[73]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4856,7 +4945,7 @@ func (x *ListPlaybackOptionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPlaybackOptionsResponse.ProtoReflect.Descriptor instead.
 func (*ListPlaybackOptionsResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{73}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *ListPlaybackOptionsResponse) GetOptions() []*RankedStreamOption {
@@ -4897,7 +4986,7 @@ type ResolvePlaybackRequest struct {
 
 func (x *ResolvePlaybackRequest) Reset() {
 	*x = ResolvePlaybackRequest{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[74]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4909,7 +4998,7 @@ func (x *ResolvePlaybackRequest) String() string {
 func (*ResolvePlaybackRequest) ProtoMessage() {}
 
 func (x *ResolvePlaybackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[74]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4922,7 +5011,7 @@ func (x *ResolvePlaybackRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolvePlaybackRequest.ProtoReflect.Descriptor instead.
 func (*ResolvePlaybackRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{74}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *ResolvePlaybackRequest) GetProfileId() string {
@@ -5017,7 +5106,7 @@ type ResolvePlaybackResponse struct {
 
 func (x *ResolvePlaybackResponse) Reset() {
 	*x = ResolvePlaybackResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[75]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5029,7 +5118,7 @@ func (x *ResolvePlaybackResponse) String() string {
 func (*ResolvePlaybackResponse) ProtoMessage() {}
 
 func (x *ResolvePlaybackResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[75]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5042,7 +5131,7 @@ func (x *ResolvePlaybackResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolvePlaybackResponse.ProtoReflect.Descriptor instead.
 func (*ResolvePlaybackResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{75}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *ResolvePlaybackResponse) GetPrimaryStream() *v11.MediaStreamDescriptor {
@@ -5153,7 +5242,7 @@ type ReportPlaybackProgressRequest struct {
 
 func (x *ReportPlaybackProgressRequest) Reset() {
 	*x = ReportPlaybackProgressRequest{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[76]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5165,7 +5254,7 @@ func (x *ReportPlaybackProgressRequest) String() string {
 func (*ReportPlaybackProgressRequest) ProtoMessage() {}
 
 func (x *ReportPlaybackProgressRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[76]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5178,7 +5267,7 @@ func (x *ReportPlaybackProgressRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportPlaybackProgressRequest.ProtoReflect.Descriptor instead.
 func (*ReportPlaybackProgressRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{76}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *ReportPlaybackProgressRequest) GetProfileId() string {
@@ -5253,7 +5342,7 @@ type ReportPlaybackProgressResponse struct {
 
 func (x *ReportPlaybackProgressResponse) Reset() {
 	*x = ReportPlaybackProgressResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[77]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5265,7 +5354,7 @@ func (x *ReportPlaybackProgressResponse) String() string {
 func (*ReportPlaybackProgressResponse) ProtoMessage() {}
 
 func (x *ReportPlaybackProgressResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[77]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5278,7 +5367,7 @@ func (x *ReportPlaybackProgressResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportPlaybackProgressResponse.ProtoReflect.Descriptor instead.
 func (*ReportPlaybackProgressResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{77}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *ReportPlaybackProgressResponse) GetAutoMarkedWatched() bool {
@@ -5299,7 +5388,7 @@ type FetchSubtitleRequest struct {
 
 func (x *FetchSubtitleRequest) Reset() {
 	*x = FetchSubtitleRequest{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[78]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5311,7 +5400,7 @@ func (x *FetchSubtitleRequest) String() string {
 func (*FetchSubtitleRequest) ProtoMessage() {}
 
 func (x *FetchSubtitleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[78]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5324,7 +5413,7 @@ func (x *FetchSubtitleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FetchSubtitleRequest.ProtoReflect.Descriptor instead.
 func (*FetchSubtitleRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{78}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *FetchSubtitleRequest) GetProfileId() string {
@@ -5359,7 +5448,7 @@ type FetchSubtitleResponse struct {
 
 func (x *FetchSubtitleResponse) Reset() {
 	*x = FetchSubtitleResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[79]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5371,7 +5460,7 @@ func (x *FetchSubtitleResponse) String() string {
 func (*FetchSubtitleResponse) ProtoMessage() {}
 
 func (x *FetchSubtitleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[79]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5384,7 +5473,7 @@ func (x *FetchSubtitleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FetchSubtitleResponse.ProtoReflect.Descriptor instead.
 func (*FetchSubtitleResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{79}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *FetchSubtitleResponse) GetFormat() string {
@@ -5418,7 +5507,7 @@ type StopPlaybackSessionRequest struct {
 
 func (x *StopPlaybackSessionRequest) Reset() {
 	*x = StopPlaybackSessionRequest{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[80]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5430,7 +5519,7 @@ func (x *StopPlaybackSessionRequest) String() string {
 func (*StopPlaybackSessionRequest) ProtoMessage() {}
 
 func (x *StopPlaybackSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[80]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5443,7 +5532,7 @@ func (x *StopPlaybackSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopPlaybackSessionRequest.ProtoReflect.Descriptor instead.
 func (*StopPlaybackSessionRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{80}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *StopPlaybackSessionRequest) GetProfileId() string {
@@ -5469,7 +5558,7 @@ type StopPlaybackSessionResponse struct {
 
 func (x *StopPlaybackSessionResponse) Reset() {
 	*x = StopPlaybackSessionResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[81]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5481,7 +5570,7 @@ func (x *StopPlaybackSessionResponse) String() string {
 func (*StopPlaybackSessionResponse) ProtoMessage() {}
 
 func (x *StopPlaybackSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[81]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5494,7 +5583,7 @@ func (x *StopPlaybackSessionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopPlaybackSessionResponse.ProtoReflect.Descriptor instead.
 func (*StopPlaybackSessionResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{81}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *StopPlaybackSessionResponse) GetReleased() bool {
@@ -5515,7 +5604,7 @@ type ReportPlaybackFailureResponse struct {
 
 func (x *ReportPlaybackFailureResponse) Reset() {
 	*x = ReportPlaybackFailureResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[82]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5527,7 +5616,7 @@ func (x *ReportPlaybackFailureResponse) String() string {
 func (*ReportPlaybackFailureResponse) ProtoMessage() {}
 
 func (x *ReportPlaybackFailureResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[82]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5540,7 +5629,7 @@ func (x *ReportPlaybackFailureResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportPlaybackFailureResponse.ProtoReflect.Descriptor instead.
 func (*ReportPlaybackFailureResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{82}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *ReportPlaybackFailureResponse) GetPlayback() *ResolvePlaybackResponse {
@@ -5568,7 +5657,7 @@ type WatchTogetherRoom struct {
 
 func (x *WatchTogetherRoom) Reset() {
 	*x = WatchTogetherRoom{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[83]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5580,7 +5669,7 @@ func (x *WatchTogetherRoom) String() string {
 func (*WatchTogetherRoom) ProtoMessage() {}
 
 func (x *WatchTogetherRoom) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[83]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5593,7 +5682,7 @@ func (x *WatchTogetherRoom) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchTogetherRoom.ProtoReflect.Descriptor instead.
 func (*WatchTogetherRoom) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{83}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *WatchTogetherRoom) GetRoomId() string {
@@ -5677,7 +5766,7 @@ type CreateWatchTogetherRoomRequest struct {
 
 func (x *CreateWatchTogetherRoomRequest) Reset() {
 	*x = CreateWatchTogetherRoomRequest{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[84]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5689,7 +5778,7 @@ func (x *CreateWatchTogetherRoomRequest) String() string {
 func (*CreateWatchTogetherRoomRequest) ProtoMessage() {}
 
 func (x *CreateWatchTogetherRoomRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[84]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5702,7 +5791,7 @@ func (x *CreateWatchTogetherRoomRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateWatchTogetherRoomRequest.ProtoReflect.Descriptor instead.
 func (*CreateWatchTogetherRoomRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{84}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *CreateWatchTogetherRoomRequest) GetProfileId() string {
@@ -5735,7 +5824,7 @@ type CreateWatchTogetherRoomResponse struct {
 
 func (x *CreateWatchTogetherRoomResponse) Reset() {
 	*x = CreateWatchTogetherRoomResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[85]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5747,7 +5836,7 @@ func (x *CreateWatchTogetherRoomResponse) String() string {
 func (*CreateWatchTogetherRoomResponse) ProtoMessage() {}
 
 func (x *CreateWatchTogetherRoomResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[85]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5760,7 +5849,7 @@ func (x *CreateWatchTogetherRoomResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateWatchTogetherRoomResponse.ProtoReflect.Descriptor instead.
 func (*CreateWatchTogetherRoomResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{85}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *CreateWatchTogetherRoomResponse) GetRoom() *WatchTogetherRoom {
@@ -5780,7 +5869,7 @@ type JoinWatchTogetherRoomRequest struct {
 
 func (x *JoinWatchTogetherRoomRequest) Reset() {
 	*x = JoinWatchTogetherRoomRequest{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[86]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5792,7 +5881,7 @@ func (x *JoinWatchTogetherRoomRequest) String() string {
 func (*JoinWatchTogetherRoomRequest) ProtoMessage() {}
 
 func (x *JoinWatchTogetherRoomRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[86]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5805,7 +5894,7 @@ func (x *JoinWatchTogetherRoomRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JoinWatchTogetherRoomRequest.ProtoReflect.Descriptor instead.
 func (*JoinWatchTogetherRoomRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{86}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *JoinWatchTogetherRoomRequest) GetProfileId() string {
@@ -5831,7 +5920,7 @@ type JoinWatchTogetherRoomResponse struct {
 
 func (x *JoinWatchTogetherRoomResponse) Reset() {
 	*x = JoinWatchTogetherRoomResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[87]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5843,7 +5932,7 @@ func (x *JoinWatchTogetherRoomResponse) String() string {
 func (*JoinWatchTogetherRoomResponse) ProtoMessage() {}
 
 func (x *JoinWatchTogetherRoomResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[87]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5856,7 +5945,7 @@ func (x *JoinWatchTogetherRoomResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JoinWatchTogetherRoomResponse.ProtoReflect.Descriptor instead.
 func (*JoinWatchTogetherRoomResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{87}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *JoinWatchTogetherRoomResponse) GetRoom() *WatchTogetherRoom {
@@ -5880,7 +5969,7 @@ type SyncWatchTogetherStateRequest struct {
 
 func (x *SyncWatchTogetherStateRequest) Reset() {
 	*x = SyncWatchTogetherStateRequest{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[88]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5892,7 +5981,7 @@ func (x *SyncWatchTogetherStateRequest) String() string {
 func (*SyncWatchTogetherStateRequest) ProtoMessage() {}
 
 func (x *SyncWatchTogetherStateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[88]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5905,7 +5994,7 @@ func (x *SyncWatchTogetherStateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncWatchTogetherStateRequest.ProtoReflect.Descriptor instead.
 func (*SyncWatchTogetherStateRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{88}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *SyncWatchTogetherStateRequest) GetProfileId() string {
@@ -5959,7 +6048,7 @@ type SyncWatchTogetherStateResponse struct {
 
 func (x *SyncWatchTogetherStateResponse) Reset() {
 	*x = SyncWatchTogetherStateResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[89]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5971,7 +6060,7 @@ func (x *SyncWatchTogetherStateResponse) String() string {
 func (*SyncWatchTogetherStateResponse) ProtoMessage() {}
 
 func (x *SyncWatchTogetherStateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[89]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5984,7 +6073,7 @@ func (x *SyncWatchTogetherStateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncWatchTogetherStateResponse.ProtoReflect.Descriptor instead.
 func (*SyncWatchTogetherStateResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{89}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *SyncWatchTogetherStateResponse) GetRoom() *WatchTogetherRoom {
@@ -6004,7 +6093,7 @@ type LeaveWatchTogetherRoomRequest struct {
 
 func (x *LeaveWatchTogetherRoomRequest) Reset() {
 	*x = LeaveWatchTogetherRoomRequest{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[90]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6016,7 +6105,7 @@ func (x *LeaveWatchTogetherRoomRequest) String() string {
 func (*LeaveWatchTogetherRoomRequest) ProtoMessage() {}
 
 func (x *LeaveWatchTogetherRoomRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[90]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6029,7 +6118,7 @@ func (x *LeaveWatchTogetherRoomRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LeaveWatchTogetherRoomRequest.ProtoReflect.Descriptor instead.
 func (*LeaveWatchTogetherRoomRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{90}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *LeaveWatchTogetherRoomRequest) GetProfileId() string {
@@ -6054,7 +6143,7 @@ type LeaveWatchTogetherRoomResponse struct {
 
 func (x *LeaveWatchTogetherRoomResponse) Reset() {
 	*x = LeaveWatchTogetherRoomResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[91]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6066,7 +6155,7 @@ func (x *LeaveWatchTogetherRoomResponse) String() string {
 func (*LeaveWatchTogetherRoomResponse) ProtoMessage() {}
 
 func (x *LeaveWatchTogetherRoomResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[91]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6079,7 +6168,7 @@ func (x *LeaveWatchTogetherRoomResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LeaveWatchTogetherRoomResponse.ProtoReflect.Descriptor instead.
 func (*LeaveWatchTogetherRoomResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{91}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{92}
 }
 
 type GetServerTimeRequest struct {
@@ -6090,7 +6179,7 @@ type GetServerTimeRequest struct {
 
 func (x *GetServerTimeRequest) Reset() {
 	*x = GetServerTimeRequest{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[92]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6102,7 +6191,7 @@ func (x *GetServerTimeRequest) String() string {
 func (*GetServerTimeRequest) ProtoMessage() {}
 
 func (x *GetServerTimeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[92]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6115,7 +6204,7 @@ func (x *GetServerTimeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetServerTimeRequest.ProtoReflect.Descriptor instead.
 func (*GetServerTimeRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{92}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{93}
 }
 
 type GetServerTimeResponse struct {
@@ -6129,7 +6218,7 @@ type GetServerTimeResponse struct {
 
 func (x *GetServerTimeResponse) Reset() {
 	*x = GetServerTimeResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[93]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6141,7 +6230,7 @@ func (x *GetServerTimeResponse) String() string {
 func (*GetServerTimeResponse) ProtoMessage() {}
 
 func (x *GetServerTimeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[93]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6154,7 +6243,7 @@ func (x *GetServerTimeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetServerTimeResponse.ProtoReflect.Descriptor instead.
 func (*GetServerTimeResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{93}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *GetServerTimeResponse) GetServerTime() *timestamppb.Timestamp {
@@ -6176,7 +6265,7 @@ type WatchTogetherSyncEvent struct {
 
 func (x *WatchTogetherSyncEvent) Reset() {
 	*x = WatchTogetherSyncEvent{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[94]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6188,7 +6277,7 @@ func (x *WatchTogetherSyncEvent) String() string {
 func (*WatchTogetherSyncEvent) ProtoMessage() {}
 
 func (x *WatchTogetherSyncEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[94]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6201,7 +6290,7 @@ func (x *WatchTogetherSyncEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchTogetherSyncEvent.ProtoReflect.Descriptor instead.
 func (*WatchTogetherSyncEvent) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{94}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *WatchTogetherSyncEvent) GetKind() WatchTogetherEventKind {
@@ -6236,7 +6325,7 @@ type WatchTogetherEnvelope struct {
 
 func (x *WatchTogetherEnvelope) Reset() {
 	*x = WatchTogetherEnvelope{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[95]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6248,7 +6337,7 @@ func (x *WatchTogetherEnvelope) String() string {
 func (*WatchTogetherEnvelope) ProtoMessage() {}
 
 func (x *WatchTogetherEnvelope) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[95]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6261,7 +6350,7 @@ func (x *WatchTogetherEnvelope) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchTogetherEnvelope.ProtoReflect.Descriptor instead.
 func (*WatchTogetherEnvelope) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{95}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *WatchTogetherEnvelope) GetPayload() isWatchTogetherEnvelope_Payload {
@@ -6319,7 +6408,7 @@ type ExportUserDataRequest struct {
 
 func (x *ExportUserDataRequest) Reset() {
 	*x = ExportUserDataRequest{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[96]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6331,7 +6420,7 @@ func (x *ExportUserDataRequest) String() string {
 func (*ExportUserDataRequest) ProtoMessage() {}
 
 func (x *ExportUserDataRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[96]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6344,7 +6433,7 @@ func (x *ExportUserDataRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportUserDataRequest.ProtoReflect.Descriptor instead.
 func (*ExportUserDataRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{96}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *ExportUserDataRequest) GetProfileId() string {
@@ -6367,7 +6456,7 @@ type ExportUserDataResponse struct {
 
 func (x *ExportUserDataResponse) Reset() {
 	*x = ExportUserDataResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[97]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6379,7 +6468,7 @@ func (x *ExportUserDataResponse) String() string {
 func (*ExportUserDataResponse) ProtoMessage() {}
 
 func (x *ExportUserDataResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[97]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6392,7 +6481,7 @@ func (x *ExportUserDataResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportUserDataResponse.ProtoReflect.Descriptor instead.
 func (*ExportUserDataResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{97}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *ExportUserDataResponse) GetArchiveChunk() []byte {
@@ -6416,7 +6505,7 @@ type ImportUserDataOptions struct {
 
 func (x *ImportUserDataOptions) Reset() {
 	*x = ImportUserDataOptions{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[98]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6428,7 +6517,7 @@ func (x *ImportUserDataOptions) String() string {
 func (*ImportUserDataOptions) ProtoMessage() {}
 
 func (x *ImportUserDataOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[98]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6441,7 +6530,7 @@ func (x *ImportUserDataOptions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportUserDataOptions.ProtoReflect.Descriptor instead.
 func (*ImportUserDataOptions) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{98}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *ImportUserDataOptions) GetProfileId() string {
@@ -6480,7 +6569,7 @@ type ImportUserDataRequest struct {
 
 func (x *ImportUserDataRequest) Reset() {
 	*x = ImportUserDataRequest{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[99]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6492,7 +6581,7 @@ func (x *ImportUserDataRequest) String() string {
 func (*ImportUserDataRequest) ProtoMessage() {}
 
 func (x *ImportUserDataRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[99]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6505,7 +6594,7 @@ func (x *ImportUserDataRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportUserDataRequest.ProtoReflect.Descriptor instead.
 func (*ImportUserDataRequest) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{99}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *ImportUserDataRequest) GetPayload() isImportUserDataRequest_Payload {
@@ -6563,7 +6652,7 @@ type ImportUserDataResponse struct {
 
 func (x *ImportUserDataResponse) Reset() {
 	*x = ImportUserDataResponse{}
-	mi := &file_suyori_api_v1_public_proto_msgTypes[100]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6575,7 +6664,7 @@ func (x *ImportUserDataResponse) String() string {
 func (*ImportUserDataResponse) ProtoMessage() {}
 
 func (x *ImportUserDataResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_suyori_api_v1_public_proto_msgTypes[100]
+	mi := &file_suyori_api_v1_public_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6588,7 +6677,7 @@ func (x *ImportUserDataResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportUserDataResponse.ProtoReflect.Descriptor instead.
 func (*ImportUserDataResponse) Descriptor() ([]byte, []int) {
-	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{100}
+	return file_suyori_api_v1_public_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *ImportUserDataResponse) GetArchiveId() string {
@@ -6782,7 +6871,14 @@ const file_suyori_api_v1_public_proto_rawDesc = "" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12\x1b\n" +
 	"\tplugin_id\x18\x02 \x01(\tR\bpluginId\"\x1e\n" +
-	"\x1cUnlinkProfileTrackerResponse\"\x92\x05\n" +
+	"\x1cUnlinkProfileTrackerResponse\"\xf6\x01\n" +
+	"\x13PlaybackResumeState\x125\n" +
+	"\x14canonical_episode_id\x18\x01 \x01(\tH\x00R\x12canonicalEpisodeId\x88\x01\x01\x12)\n" +
+	"\x10position_seconds\x18\x02 \x01(\x01R\x0fpositionSeconds\x12)\n" +
+	"\x10duration_seconds\x18\x03 \x01(\x01R\x0fdurationSeconds\x129\n" +
+	"\n" +
+	"updated_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAtB\x17\n" +
+	"\x15_canonical_episode_id\"\xde\x05\n" +
 	"\fLibraryEntry\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x124\n" +
@@ -6801,10 +6897,12 @@ const file_suyori_api_v1_public_proto_rawDesc = "" +
 	"\x05notes\x18\v \x01(\tR\x05notes\x12\x1d\n" +
 	"\n" +
 	"is_private\x18\f \x01(\bR\tisPrivate\x12!\n" +
-	"\fcustom_lists\x18\r \x03(\tR\vcustomListsB\x13\n" +
+	"\fcustom_lists\x18\r \x03(\tR\vcustomLists\x12?\n" +
+	"\x06resume\x18\x0e \x01(\v2\".suyori.api.v1.PlaybackResumeStateH\x03R\x06resume\x88\x01\x01B\x13\n" +
 	"\x11_score_normalizedB\r\n" +
 	"\v_started_atB\x0f\n" +
-	"\r_completed_at\"\xc1\x02\n" +
+	"\r_completed_atB\t\n" +
+	"\a_resume\"\xc1\x02\n" +
 	"\fSyncConflict\x12\x1f\n" +
 	"\vconflict_id\x18\x01 \x01(\tR\n" +
 	"conflictId\x12\x1d\n" +
@@ -6950,12 +7048,13 @@ const file_suyori_api_v1_public_proto_rawDesc = "" +
 	"\x16CanonicalMediaRelation\x12C\n" +
 	"\rrelation_type\x18\x01 \x01(\x0e2\x1e.suyori.common.v1.RelationTypeR\frelationType\x126\n" +
 	"\x06target\x18\x02 \x01(\v2\x1e.suyori.common.v1.CanonicalRefR\x06target\x127\n" +
-	"\x06titles\x18\x03 \x03(\v2\x1f.suyori.common.v1.LocalizedTextR\x06titles\"\xad\x02\n" +
+	"\x06titles\x18\x03 \x03(\v2\x1f.suyori.common.v1.LocalizedTextR\x06titles\"\xfc\x02\n" +
 	"\x10GetMediaResponse\x123\n" +
 	"\x05media\x18\x01 \x01(\v2\x1d.suyori.api.v1.CanonicalMediaR\x05media\x12=\n" +
 	"\bepisodes\x18\x02 \x03(\v2!.suyori.plugin.v1.EpisodeMetadataR\bepisodes\x12C\n" +
 	"\trelations\x18\x03 \x03(\v2%.suyori.api.v1.CanonicalMediaRelationR\trelations\x12M\n" +
-	"\x0efile_inventory\x18\x04 \x01(\v2!.suyori.api.v1.MediaFileInventoryH\x00R\rfileInventory\x88\x01\x01B\x11\n" +
+	"\x0efile_inventory\x18\x04 \x01(\v2!.suyori.api.v1.MediaFileInventoryH\x00R\rfileInventory\x88\x01\x01\x12M\n" +
+	"\x10episode_progress\x18\x05 \x03(\v2\".suyori.api.v1.PlaybackResumeStateR\x0fepisodeProgressB\x11\n" +
 	"\x0f_file_inventory\"\xc3\x01\n" +
 	"\x12SearchMediaRequest\x12\x1d\n" +
 	"\n" +
@@ -7282,7 +7381,7 @@ func file_suyori_api_v1_public_proto_rawDescGZIP() []byte {
 }
 
 var file_suyori_api_v1_public_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_suyori_api_v1_public_proto_msgTypes = make([]protoimpl.MessageInfo, 101)
+var file_suyori_api_v1_public_proto_msgTypes = make([]protoimpl.MessageInfo, 102)
 var file_suyori_api_v1_public_proto_goTypes = []any{
 	(WatchTogetherEventKind)(0),                 // 0: suyori.api.v1.WatchTogetherEventKind
 	(ImportMergePolicy)(0),                      // 1: suyori.api.v1.ImportMergePolicy
@@ -7325,102 +7424,103 @@ var file_suyori_api_v1_public_proto_goTypes = []any{
 	(*CompleteProfileTrackerOAuthResponse)(nil), // 38: suyori.api.v1.CompleteProfileTrackerOAuthResponse
 	(*UnlinkProfileTrackerRequest)(nil),         // 39: suyori.api.v1.UnlinkProfileTrackerRequest
 	(*UnlinkProfileTrackerResponse)(nil),        // 40: suyori.api.v1.UnlinkProfileTrackerResponse
-	(*LibraryEntry)(nil),                        // 41: suyori.api.v1.LibraryEntry
-	(*SyncConflict)(nil),                        // 42: suyori.api.v1.SyncConflict
-	(*GetLibraryEntryRequest)(nil),              // 43: suyori.api.v1.GetLibraryEntryRequest
-	(*GetLibraryEntryResponse)(nil),             // 44: suyori.api.v1.GetLibraryEntryResponse
-	(*ListLibraryEntriesRequest)(nil),           // 45: suyori.api.v1.ListLibraryEntriesRequest
-	(*ListLibraryEntriesResponse)(nil),          // 46: suyori.api.v1.ListLibraryEntriesResponse
-	(*UpdateLibraryEntryRequest)(nil),           // 47: suyori.api.v1.UpdateLibraryEntryRequest
-	(*UpdateLibraryEntryResponse)(nil),          // 48: suyori.api.v1.UpdateLibraryEntryResponse
-	(*DeleteLibraryEntryRequest)(nil),           // 49: suyori.api.v1.DeleteLibraryEntryRequest
-	(*DeleteLibraryEntryResponse)(nil),          // 50: suyori.api.v1.DeleteLibraryEntryResponse
-	(*MarkEpisodeWatchedRequest)(nil),           // 51: suyori.api.v1.MarkEpisodeWatchedRequest
-	(*MarkEpisodeWatchedResponse)(nil),          // 52: suyori.api.v1.MarkEpisodeWatchedResponse
-	(*ListSyncConflictsRequest)(nil),            // 53: suyori.api.v1.ListSyncConflictsRequest
-	(*ListSyncConflictsResponse)(nil),           // 54: suyori.api.v1.ListSyncConflictsResponse
-	(*ResolveSyncConflictRequest)(nil),          // 55: suyori.api.v1.ResolveSyncConflictRequest
-	(*ResolveSyncConflictResponse)(nil),         // 56: suyori.api.v1.ResolveSyncConflictResponse
-	(*TriggerLibrarySyncRequest)(nil),           // 57: suyori.api.v1.TriggerLibrarySyncRequest
-	(*TriggerLibrarySyncResponse)(nil),          // 58: suyori.api.v1.TriggerLibrarySyncResponse
-	(*CanonicalMedia)(nil),                      // 59: suyori.api.v1.CanonicalMedia
-	(*GetMediaRequest)(nil),                     // 60: suyori.api.v1.GetMediaRequest
-	(*MediaFile)(nil),                           // 61: suyori.api.v1.MediaFile
-	(*MediaFileInventory)(nil),                  // 62: suyori.api.v1.MediaFileInventory
-	(*CanonicalMediaRelation)(nil),              // 63: suyori.api.v1.CanonicalMediaRelation
-	(*GetMediaResponse)(nil),                    // 64: suyori.api.v1.GetMediaResponse
-	(*SearchMediaRequest)(nil),                  // 65: suyori.api.v1.SearchMediaRequest
-	(*SearchMediaResponse)(nil),                 // 66: suyori.api.v1.SearchMediaResponse
-	(*AiringScheduleEntry)(nil),                 // 67: suyori.api.v1.AiringScheduleEntry
-	(*GetAiringScheduleResponse)(nil),           // 68: suyori.api.v1.GetAiringScheduleResponse
-	(*RenderedShelf)(nil),                       // 69: suyori.api.v1.RenderedShelf
-	(*GetLayoutRequest)(nil),                    // 70: suyori.api.v1.GetLayoutRequest
-	(*GetLayoutResponse)(nil),                   // 71: suyori.api.v1.GetLayoutResponse
-	(*EvaluateSmartViewRequest)(nil),            // 72: suyori.api.v1.EvaluateSmartViewRequest
-	(*EvaluateSmartViewResponse)(nil),           // 73: suyori.api.v1.EvaluateSmartViewResponse
-	(*RankedStreamOption)(nil),                  // 74: suyori.api.v1.RankedStreamOption
-	(*ListPlaybackOptionsResponse)(nil),         // 75: suyori.api.v1.ListPlaybackOptionsResponse
-	(*ResolvePlaybackRequest)(nil),              // 76: suyori.api.v1.ResolvePlaybackRequest
-	(*ResolvePlaybackResponse)(nil),             // 77: suyori.api.v1.ResolvePlaybackResponse
-	(*ReportPlaybackProgressRequest)(nil),       // 78: suyori.api.v1.ReportPlaybackProgressRequest
-	(*ReportPlaybackProgressResponse)(nil),      // 79: suyori.api.v1.ReportPlaybackProgressResponse
-	(*FetchSubtitleRequest)(nil),                // 80: suyori.api.v1.FetchSubtitleRequest
-	(*FetchSubtitleResponse)(nil),               // 81: suyori.api.v1.FetchSubtitleResponse
-	(*StopPlaybackSessionRequest)(nil),          // 82: suyori.api.v1.StopPlaybackSessionRequest
-	(*StopPlaybackSessionResponse)(nil),         // 83: suyori.api.v1.StopPlaybackSessionResponse
-	(*ReportPlaybackFailureResponse)(nil),       // 84: suyori.api.v1.ReportPlaybackFailureResponse
-	(*WatchTogetherRoom)(nil),                   // 85: suyori.api.v1.WatchTogetherRoom
-	(*CreateWatchTogetherRoomRequest)(nil),      // 86: suyori.api.v1.CreateWatchTogetherRoomRequest
-	(*CreateWatchTogetherRoomResponse)(nil),     // 87: suyori.api.v1.CreateWatchTogetherRoomResponse
-	(*JoinWatchTogetherRoomRequest)(nil),        // 88: suyori.api.v1.JoinWatchTogetherRoomRequest
-	(*JoinWatchTogetherRoomResponse)(nil),       // 89: suyori.api.v1.JoinWatchTogetherRoomResponse
-	(*SyncWatchTogetherStateRequest)(nil),       // 90: suyori.api.v1.SyncWatchTogetherStateRequest
-	(*SyncWatchTogetherStateResponse)(nil),      // 91: suyori.api.v1.SyncWatchTogetherStateResponse
-	(*LeaveWatchTogetherRoomRequest)(nil),       // 92: suyori.api.v1.LeaveWatchTogetherRoomRequest
-	(*LeaveWatchTogetherRoomResponse)(nil),      // 93: suyori.api.v1.LeaveWatchTogetherRoomResponse
-	(*GetServerTimeRequest)(nil),                // 94: suyori.api.v1.GetServerTimeRequest
-	(*GetServerTimeResponse)(nil),               // 95: suyori.api.v1.GetServerTimeResponse
-	(*WatchTogetherSyncEvent)(nil),              // 96: suyori.api.v1.WatchTogetherSyncEvent
-	(*WatchTogetherEnvelope)(nil),               // 97: suyori.api.v1.WatchTogetherEnvelope
-	(*ExportUserDataRequest)(nil),               // 98: suyori.api.v1.ExportUserDataRequest
-	(*ExportUserDataResponse)(nil),              // 99: suyori.api.v1.ExportUserDataResponse
-	(*ImportUserDataOptions)(nil),               // 100: suyori.api.v1.ImportUserDataOptions
-	(*ImportUserDataRequest)(nil),               // 101: suyori.api.v1.ImportUserDataRequest
-	(*ImportUserDataResponse)(nil),              // 102: suyori.api.v1.ImportUserDataResponse
-	(*timestamppb.Timestamp)(nil),               // 103: google.protobuf.Timestamp
-	(StreamSelectionMode)(0),                    // 104: suyori.api.v1.StreamSelectionMode
-	(v1.SyncRole)(0),                            // 105: suyori.common.v1.SyncRole
-	(v1.MediaDomain)(0),                         // 106: suyori.common.v1.MediaDomain
-	(*v1.CanonicalRef)(nil),                     // 107: suyori.common.v1.CanonicalRef
-	(v1.WatchStatus)(0),                         // 108: suyori.common.v1.WatchStatus
-	(*v1.PageRequest)(nil),                      // 109: suyori.common.v1.PageRequest
-	(*v1.PageResponse)(nil),                     // 110: suyori.common.v1.PageResponse
-	(*fieldmaskpb.FieldMask)(nil),               // 111: google.protobuf.FieldMask
-	(v1.ConflictPolicy)(0),                      // 112: suyori.common.v1.ConflictPolicy
-	(*v11.MediaMetadata)(nil),                   // 113: suyori.plugin.v1.MediaMetadata
-	(*v1.ClientCapabilities)(nil),               // 114: suyori.common.v1.ClientCapabilities
-	(v1.RelationType)(0),                        // 115: suyori.common.v1.RelationType
-	(*v1.LocalizedText)(nil),                    // 116: suyori.common.v1.LocalizedText
-	(*v11.EpisodeMetadata)(nil),                 // 117: suyori.plugin.v1.EpisodeMetadata
-	(v11.AvailabilityState)(0),                  // 118: suyori.plugin.v1.AvailabilityState
-	(v1.DeliveryMode)(0),                        // 119: suyori.common.v1.DeliveryMode
-	(v1.HdrProfile)(0),                          // 120: suyori.common.v1.HdrProfile
-	(v1.DolbyVisionProfile)(0),                  // 121: suyori.common.v1.DolbyVisionProfile
-	(*v1.CacheProgress)(nil),                    // 122: suyori.common.v1.CacheProgress
-	(*v1.FallbackTrace)(nil),                    // 123: suyori.common.v1.FallbackTrace
-	(*v11.MediaStreamDescriptor)(nil),           // 124: suyori.plugin.v1.MediaStreamDescriptor
-	(*v11.SubtitleTrack)(nil),                   // 125: suyori.plugin.v1.SubtitleTrack
-	(*v11.MediaSegment)(nil),                    // 126: suyori.plugin.v1.MediaSegment
-	(*v11.ChapterMark)(nil),                     // 127: suyori.plugin.v1.ChapterMark
-	(*v11.TrickplaySheet)(nil),                  // 128: suyori.plugin.v1.TrickplaySheet
-	(*v1.EpisodeRef)(nil),                       // 129: suyori.common.v1.EpisodeRef
-	(*GetAiringScheduleRequest)(nil),            // 130: suyori.api.v1.GetAiringScheduleRequest
-	(*ListPlaybackOptionsRequest)(nil),          // 131: suyori.api.v1.ListPlaybackOptionsRequest
-	(*ReportPlaybackFailureRequest)(nil),        // 132: suyori.api.v1.ReportPlaybackFailureRequest
+	(*PlaybackResumeState)(nil),                 // 41: suyori.api.v1.PlaybackResumeState
+	(*LibraryEntry)(nil),                        // 42: suyori.api.v1.LibraryEntry
+	(*SyncConflict)(nil),                        // 43: suyori.api.v1.SyncConflict
+	(*GetLibraryEntryRequest)(nil),              // 44: suyori.api.v1.GetLibraryEntryRequest
+	(*GetLibraryEntryResponse)(nil),             // 45: suyori.api.v1.GetLibraryEntryResponse
+	(*ListLibraryEntriesRequest)(nil),           // 46: suyori.api.v1.ListLibraryEntriesRequest
+	(*ListLibraryEntriesResponse)(nil),          // 47: suyori.api.v1.ListLibraryEntriesResponse
+	(*UpdateLibraryEntryRequest)(nil),           // 48: suyori.api.v1.UpdateLibraryEntryRequest
+	(*UpdateLibraryEntryResponse)(nil),          // 49: suyori.api.v1.UpdateLibraryEntryResponse
+	(*DeleteLibraryEntryRequest)(nil),           // 50: suyori.api.v1.DeleteLibraryEntryRequest
+	(*DeleteLibraryEntryResponse)(nil),          // 51: suyori.api.v1.DeleteLibraryEntryResponse
+	(*MarkEpisodeWatchedRequest)(nil),           // 52: suyori.api.v1.MarkEpisodeWatchedRequest
+	(*MarkEpisodeWatchedResponse)(nil),          // 53: suyori.api.v1.MarkEpisodeWatchedResponse
+	(*ListSyncConflictsRequest)(nil),            // 54: suyori.api.v1.ListSyncConflictsRequest
+	(*ListSyncConflictsResponse)(nil),           // 55: suyori.api.v1.ListSyncConflictsResponse
+	(*ResolveSyncConflictRequest)(nil),          // 56: suyori.api.v1.ResolveSyncConflictRequest
+	(*ResolveSyncConflictResponse)(nil),         // 57: suyori.api.v1.ResolveSyncConflictResponse
+	(*TriggerLibrarySyncRequest)(nil),           // 58: suyori.api.v1.TriggerLibrarySyncRequest
+	(*TriggerLibrarySyncResponse)(nil),          // 59: suyori.api.v1.TriggerLibrarySyncResponse
+	(*CanonicalMedia)(nil),                      // 60: suyori.api.v1.CanonicalMedia
+	(*GetMediaRequest)(nil),                     // 61: suyori.api.v1.GetMediaRequest
+	(*MediaFile)(nil),                           // 62: suyori.api.v1.MediaFile
+	(*MediaFileInventory)(nil),                  // 63: suyori.api.v1.MediaFileInventory
+	(*CanonicalMediaRelation)(nil),              // 64: suyori.api.v1.CanonicalMediaRelation
+	(*GetMediaResponse)(nil),                    // 65: suyori.api.v1.GetMediaResponse
+	(*SearchMediaRequest)(nil),                  // 66: suyori.api.v1.SearchMediaRequest
+	(*SearchMediaResponse)(nil),                 // 67: suyori.api.v1.SearchMediaResponse
+	(*AiringScheduleEntry)(nil),                 // 68: suyori.api.v1.AiringScheduleEntry
+	(*GetAiringScheduleResponse)(nil),           // 69: suyori.api.v1.GetAiringScheduleResponse
+	(*RenderedShelf)(nil),                       // 70: suyori.api.v1.RenderedShelf
+	(*GetLayoutRequest)(nil),                    // 71: suyori.api.v1.GetLayoutRequest
+	(*GetLayoutResponse)(nil),                   // 72: suyori.api.v1.GetLayoutResponse
+	(*EvaluateSmartViewRequest)(nil),            // 73: suyori.api.v1.EvaluateSmartViewRequest
+	(*EvaluateSmartViewResponse)(nil),           // 74: suyori.api.v1.EvaluateSmartViewResponse
+	(*RankedStreamOption)(nil),                  // 75: suyori.api.v1.RankedStreamOption
+	(*ListPlaybackOptionsResponse)(nil),         // 76: suyori.api.v1.ListPlaybackOptionsResponse
+	(*ResolvePlaybackRequest)(nil),              // 77: suyori.api.v1.ResolvePlaybackRequest
+	(*ResolvePlaybackResponse)(nil),             // 78: suyori.api.v1.ResolvePlaybackResponse
+	(*ReportPlaybackProgressRequest)(nil),       // 79: suyori.api.v1.ReportPlaybackProgressRequest
+	(*ReportPlaybackProgressResponse)(nil),      // 80: suyori.api.v1.ReportPlaybackProgressResponse
+	(*FetchSubtitleRequest)(nil),                // 81: suyori.api.v1.FetchSubtitleRequest
+	(*FetchSubtitleResponse)(nil),               // 82: suyori.api.v1.FetchSubtitleResponse
+	(*StopPlaybackSessionRequest)(nil),          // 83: suyori.api.v1.StopPlaybackSessionRequest
+	(*StopPlaybackSessionResponse)(nil),         // 84: suyori.api.v1.StopPlaybackSessionResponse
+	(*ReportPlaybackFailureResponse)(nil),       // 85: suyori.api.v1.ReportPlaybackFailureResponse
+	(*WatchTogetherRoom)(nil),                   // 86: suyori.api.v1.WatchTogetherRoom
+	(*CreateWatchTogetherRoomRequest)(nil),      // 87: suyori.api.v1.CreateWatchTogetherRoomRequest
+	(*CreateWatchTogetherRoomResponse)(nil),     // 88: suyori.api.v1.CreateWatchTogetherRoomResponse
+	(*JoinWatchTogetherRoomRequest)(nil),        // 89: suyori.api.v1.JoinWatchTogetherRoomRequest
+	(*JoinWatchTogetherRoomResponse)(nil),       // 90: suyori.api.v1.JoinWatchTogetherRoomResponse
+	(*SyncWatchTogetherStateRequest)(nil),       // 91: suyori.api.v1.SyncWatchTogetherStateRequest
+	(*SyncWatchTogetherStateResponse)(nil),      // 92: suyori.api.v1.SyncWatchTogetherStateResponse
+	(*LeaveWatchTogetherRoomRequest)(nil),       // 93: suyori.api.v1.LeaveWatchTogetherRoomRequest
+	(*LeaveWatchTogetherRoomResponse)(nil),      // 94: suyori.api.v1.LeaveWatchTogetherRoomResponse
+	(*GetServerTimeRequest)(nil),                // 95: suyori.api.v1.GetServerTimeRequest
+	(*GetServerTimeResponse)(nil),               // 96: suyori.api.v1.GetServerTimeResponse
+	(*WatchTogetherSyncEvent)(nil),              // 97: suyori.api.v1.WatchTogetherSyncEvent
+	(*WatchTogetherEnvelope)(nil),               // 98: suyori.api.v1.WatchTogetherEnvelope
+	(*ExportUserDataRequest)(nil),               // 99: suyori.api.v1.ExportUserDataRequest
+	(*ExportUserDataResponse)(nil),              // 100: suyori.api.v1.ExportUserDataResponse
+	(*ImportUserDataOptions)(nil),               // 101: suyori.api.v1.ImportUserDataOptions
+	(*ImportUserDataRequest)(nil),               // 102: suyori.api.v1.ImportUserDataRequest
+	(*ImportUserDataResponse)(nil),              // 103: suyori.api.v1.ImportUserDataResponse
+	(*timestamppb.Timestamp)(nil),               // 104: google.protobuf.Timestamp
+	(StreamSelectionMode)(0),                    // 105: suyori.api.v1.StreamSelectionMode
+	(v1.SyncRole)(0),                            // 106: suyori.common.v1.SyncRole
+	(v1.MediaDomain)(0),                         // 107: suyori.common.v1.MediaDomain
+	(*v1.CanonicalRef)(nil),                     // 108: suyori.common.v1.CanonicalRef
+	(v1.WatchStatus)(0),                         // 109: suyori.common.v1.WatchStatus
+	(*v1.PageRequest)(nil),                      // 110: suyori.common.v1.PageRequest
+	(*v1.PageResponse)(nil),                     // 111: suyori.common.v1.PageResponse
+	(*fieldmaskpb.FieldMask)(nil),               // 112: google.protobuf.FieldMask
+	(v1.ConflictPolicy)(0),                      // 113: suyori.common.v1.ConflictPolicy
+	(*v11.MediaMetadata)(nil),                   // 114: suyori.plugin.v1.MediaMetadata
+	(*v1.ClientCapabilities)(nil),               // 115: suyori.common.v1.ClientCapabilities
+	(v1.RelationType)(0),                        // 116: suyori.common.v1.RelationType
+	(*v1.LocalizedText)(nil),                    // 117: suyori.common.v1.LocalizedText
+	(*v11.EpisodeMetadata)(nil),                 // 118: suyori.plugin.v1.EpisodeMetadata
+	(v11.AvailabilityState)(0),                  // 119: suyori.plugin.v1.AvailabilityState
+	(v1.DeliveryMode)(0),                        // 120: suyori.common.v1.DeliveryMode
+	(v1.HdrProfile)(0),                          // 121: suyori.common.v1.HdrProfile
+	(v1.DolbyVisionProfile)(0),                  // 122: suyori.common.v1.DolbyVisionProfile
+	(*v1.CacheProgress)(nil),                    // 123: suyori.common.v1.CacheProgress
+	(*v1.FallbackTrace)(nil),                    // 124: suyori.common.v1.FallbackTrace
+	(*v11.MediaStreamDescriptor)(nil),           // 125: suyori.plugin.v1.MediaStreamDescriptor
+	(*v11.SubtitleTrack)(nil),                   // 126: suyori.plugin.v1.SubtitleTrack
+	(*v11.MediaSegment)(nil),                    // 127: suyori.plugin.v1.MediaSegment
+	(*v11.ChapterMark)(nil),                     // 128: suyori.plugin.v1.ChapterMark
+	(*v11.TrickplaySheet)(nil),                  // 129: suyori.plugin.v1.TrickplaySheet
+	(*v1.EpisodeRef)(nil),                       // 130: suyori.common.v1.EpisodeRef
+	(*GetAiringScheduleRequest)(nil),            // 131: suyori.api.v1.GetAiringScheduleRequest
+	(*ListPlaybackOptionsRequest)(nil),          // 132: suyori.api.v1.ListPlaybackOptionsRequest
+	(*ReportPlaybackFailureRequest)(nil),        // 133: suyori.api.v1.ReportPlaybackFailureRequest
 }
 var file_suyori_api_v1_public_proto_depIdxs = []int32{
 	2,   // 0: suyori.api.v1.ListAuthProvidersResponse.providers:type_name -> suyori.api.v1.AuthProviderInfo
-	103, // 1: suyori.api.v1.SessionTokens.expires_at:type_name -> google.protobuf.Timestamp
+	104, // 1: suyori.api.v1.SessionTokens.expires_at:type_name -> google.protobuf.Timestamp
 	8,   // 2: suyori.api.v1.FinishLoginResponse.tokens:type_name -> suyori.api.v1.SessionTokens
 	20,  // 3: suyori.api.v1.FinishLoginResponse.user:type_name -> suyori.api.v1.UserAccount
 	8,   // 4: suyori.api.v1.PollDeviceLoginResponse.tokens:type_name -> suyori.api.v1.SessionTokens
@@ -7428,199 +7528,202 @@ var file_suyori_api_v1_public_proto_depIdxs = []int32{
 	8,   // 6: suyori.api.v1.RefreshSessionResponse.tokens:type_name -> suyori.api.v1.SessionTokens
 	20,  // 7: suyori.api.v1.RefreshSessionResponse.user:type_name -> suyori.api.v1.UserAccount
 	20,  // 8: suyori.api.v1.GetCurrentUserResponse.user:type_name -> suyori.api.v1.UserAccount
-	104, // 9: suyori.api.v1.PlaybackPreferences.stream_selection_mode:type_name -> suyori.api.v1.StreamSelectionMode
-	105, // 10: suyori.api.v1.TrackerLinkSummary.sync_role:type_name -> suyori.common.v1.SyncRole
-	106, // 11: suyori.api.v1.TrackerLinkSummary.domains:type_name -> suyori.common.v1.MediaDomain
-	103, // 12: suyori.api.v1.TrackerLinkSummary.last_synced_at:type_name -> google.protobuf.Timestamp
+	105, // 9: suyori.api.v1.PlaybackPreferences.stream_selection_mode:type_name -> suyori.api.v1.StreamSelectionMode
+	106, // 10: suyori.api.v1.TrackerLinkSummary.sync_role:type_name -> suyori.common.v1.SyncRole
+	107, // 11: suyori.api.v1.TrackerLinkSummary.domains:type_name -> suyori.common.v1.MediaDomain
+	104, // 12: suyori.api.v1.TrackerLinkSummary.last_synced_at:type_name -> google.protobuf.Timestamp
 	21,  // 13: suyori.api.v1.Profile.playback_preferences:type_name -> suyori.api.v1.PlaybackPreferences
 	22,  // 14: suyori.api.v1.Profile.tracker_links:type_name -> suyori.api.v1.TrackerLinkSummary
-	106, // 15: suyori.api.v1.Profile.default_domain:type_name -> suyori.common.v1.MediaDomain
-	106, // 16: suyori.api.v1.TrackerProvider.domains:type_name -> suyori.common.v1.MediaDomain
+	107, // 15: suyori.api.v1.Profile.default_domain:type_name -> suyori.common.v1.MediaDomain
+	107, // 16: suyori.api.v1.TrackerProvider.domains:type_name -> suyori.common.v1.MediaDomain
 	23,  // 17: suyori.api.v1.ListProfilesResponse.profiles:type_name -> suyori.api.v1.Profile
 	25,  // 18: suyori.api.v1.ListProfilesResponse.available_trackers:type_name -> suyori.api.v1.TrackerProvider
 	23,  // 19: suyori.api.v1.CreateProfileResponse.profile:type_name -> suyori.api.v1.Profile
 	21,  // 20: suyori.api.v1.UpdateProfileRequest.playback_preferences:type_name -> suyori.api.v1.PlaybackPreferences
-	106, // 21: suyori.api.v1.UpdateProfileRequest.default_domain:type_name -> suyori.common.v1.MediaDomain
+	107, // 21: suyori.api.v1.UpdateProfileRequest.default_domain:type_name -> suyori.common.v1.MediaDomain
 	23,  // 22: suyori.api.v1.UpdateProfileResponse.profile:type_name -> suyori.api.v1.Profile
 	21,  // 23: suyori.api.v1.UpdatePlaybackPreferencesRequest.preferences:type_name -> suyori.api.v1.PlaybackPreferences
 	23,  // 24: suyori.api.v1.UpdatePlaybackPreferencesResponse.profile:type_name -> suyori.api.v1.Profile
 	22,  // 25: suyori.api.v1.CompleteProfileTrackerOAuthResponse.link:type_name -> suyori.api.v1.TrackerLinkSummary
-	107, // 26: suyori.api.v1.LibraryEntry.media:type_name -> suyori.common.v1.CanonicalRef
-	108, // 27: suyori.api.v1.LibraryEntry.status:type_name -> suyori.common.v1.WatchStatus
-	103, // 28: suyori.api.v1.LibraryEntry.started_at:type_name -> google.protobuf.Timestamp
-	103, // 29: suyori.api.v1.LibraryEntry.completed_at:type_name -> google.protobuf.Timestamp
-	103, // 30: suyori.api.v1.LibraryEntry.updated_at:type_name -> google.protobuf.Timestamp
-	107, // 31: suyori.api.v1.SyncConflict.media:type_name -> suyori.common.v1.CanonicalRef
-	103, // 32: suyori.api.v1.SyncConflict.detected_at:type_name -> google.protobuf.Timestamp
-	41,  // 33: suyori.api.v1.GetLibraryEntryResponse.entry:type_name -> suyori.api.v1.LibraryEntry
-	106, // 34: suyori.api.v1.ListLibraryEntriesRequest.domain:type_name -> suyori.common.v1.MediaDomain
-	108, // 35: suyori.api.v1.ListLibraryEntriesRequest.statuses:type_name -> suyori.common.v1.WatchStatus
-	109, // 36: suyori.api.v1.ListLibraryEntriesRequest.page:type_name -> suyori.common.v1.PageRequest
-	41,  // 37: suyori.api.v1.ListLibraryEntriesResponse.entries:type_name -> suyori.api.v1.LibraryEntry
-	110, // 38: suyori.api.v1.ListLibraryEntriesResponse.page:type_name -> suyori.common.v1.PageResponse
-	59,  // 39: suyori.api.v1.ListLibraryEntriesResponse.media:type_name -> suyori.api.v1.CanonicalMedia
-	108, // 40: suyori.api.v1.UpdateLibraryEntryRequest.status:type_name -> suyori.common.v1.WatchStatus
-	111, // 41: suyori.api.v1.UpdateLibraryEntryRequest.update_mask:type_name -> google.protobuf.FieldMask
-	103, // 42: suyori.api.v1.UpdateLibraryEntryRequest.started_at:type_name -> google.protobuf.Timestamp
-	103, // 43: suyori.api.v1.UpdateLibraryEntryRequest.completed_at:type_name -> google.protobuf.Timestamp
-	41,  // 44: suyori.api.v1.UpdateLibraryEntryResponse.entry:type_name -> suyori.api.v1.LibraryEntry
-	103, // 45: suyori.api.v1.MarkEpisodeWatchedRequest.watched_at:type_name -> google.protobuf.Timestamp
-	41,  // 46: suyori.api.v1.MarkEpisodeWatchedResponse.entry:type_name -> suyori.api.v1.LibraryEntry
-	109, // 47: suyori.api.v1.ListSyncConflictsRequest.page:type_name -> suyori.common.v1.PageRequest
-	42,  // 48: suyori.api.v1.ListSyncConflictsResponse.conflicts:type_name -> suyori.api.v1.SyncConflict
-	110, // 49: suyori.api.v1.ListSyncConflictsResponse.page:type_name -> suyori.common.v1.PageResponse
-	112, // 50: suyori.api.v1.ResolveSyncConflictRequest.resolution:type_name -> suyori.common.v1.ConflictPolicy
-	41,  // 51: suyori.api.v1.ResolveSyncConflictResponse.entry:type_name -> suyori.api.v1.LibraryEntry
-	103, // 52: suyori.api.v1.TriggerLibrarySyncResponse.synced_at:type_name -> google.protobuf.Timestamp
-	107, // 53: suyori.api.v1.CanonicalMedia.ref:type_name -> suyori.common.v1.CanonicalRef
-	113, // 54: suyori.api.v1.CanonicalMedia.metadata:type_name -> suyori.plugin.v1.MediaMetadata
-	41,  // 55: suyori.api.v1.CanonicalMedia.profile_entry:type_name -> suyori.api.v1.LibraryEntry
-	114, // 56: suyori.api.v1.GetMediaRequest.file_client:type_name -> suyori.common.v1.ClientCapabilities
-	103, // 57: suyori.api.v1.MediaFile.modified_at:type_name -> google.protobuf.Timestamp
-	61,  // 58: suyori.api.v1.MediaFileInventory.files:type_name -> suyori.api.v1.MediaFile
-	115, // 59: suyori.api.v1.CanonicalMediaRelation.relation_type:type_name -> suyori.common.v1.RelationType
-	107, // 60: suyori.api.v1.CanonicalMediaRelation.target:type_name -> suyori.common.v1.CanonicalRef
-	116, // 61: suyori.api.v1.CanonicalMediaRelation.titles:type_name -> suyori.common.v1.LocalizedText
-	59,  // 62: suyori.api.v1.GetMediaResponse.media:type_name -> suyori.api.v1.CanonicalMedia
-	117, // 63: suyori.api.v1.GetMediaResponse.episodes:type_name -> suyori.plugin.v1.EpisodeMetadata
-	63,  // 64: suyori.api.v1.GetMediaResponse.relations:type_name -> suyori.api.v1.CanonicalMediaRelation
-	62,  // 65: suyori.api.v1.GetMediaResponse.file_inventory:type_name -> suyori.api.v1.MediaFileInventory
-	106, // 66: suyori.api.v1.SearchMediaRequest.domain:type_name -> suyori.common.v1.MediaDomain
-	109, // 67: suyori.api.v1.SearchMediaRequest.page:type_name -> suyori.common.v1.PageRequest
-	59,  // 68: suyori.api.v1.SearchMediaResponse.items:type_name -> suyori.api.v1.CanonicalMedia
-	110, // 69: suyori.api.v1.SearchMediaResponse.page:type_name -> suyori.common.v1.PageResponse
-	59,  // 70: suyori.api.v1.AiringScheduleEntry.media:type_name -> suyori.api.v1.CanonicalMedia
-	117, // 71: suyori.api.v1.AiringScheduleEntry.episode:type_name -> suyori.plugin.v1.EpisodeMetadata
-	67,  // 72: suyori.api.v1.GetAiringScheduleResponse.entries:type_name -> suyori.api.v1.AiringScheduleEntry
-	110, // 73: suyori.api.v1.GetAiringScheduleResponse.page:type_name -> suyori.common.v1.PageResponse
-	59,  // 74: suyori.api.v1.RenderedShelf.items:type_name -> suyori.api.v1.CanonicalMedia
-	110, // 75: suyori.api.v1.RenderedShelf.page:type_name -> suyori.common.v1.PageResponse
-	69,  // 76: suyori.api.v1.GetLayoutResponse.shelves:type_name -> suyori.api.v1.RenderedShelf
-	109, // 77: suyori.api.v1.EvaluateSmartViewRequest.page:type_name -> suyori.common.v1.PageRequest
-	59,  // 78: suyori.api.v1.EvaluateSmartViewResponse.items:type_name -> suyori.api.v1.CanonicalMedia
-	110, // 79: suyori.api.v1.EvaluateSmartViewResponse.page:type_name -> suyori.common.v1.PageResponse
-	118, // 80: suyori.api.v1.RankedStreamOption.availability:type_name -> suyori.plugin.v1.AvailabilityState
-	119, // 81: suyori.api.v1.RankedStreamOption.predicted_mode:type_name -> suyori.common.v1.DeliveryMode
-	120, // 82: suyori.api.v1.RankedStreamOption.hdr_profile:type_name -> suyori.common.v1.HdrProfile
-	121, // 83: suyori.api.v1.RankedStreamOption.dolby_vision_profile:type_name -> suyori.common.v1.DolbyVisionProfile
-	122, // 84: suyori.api.v1.RankedStreamOption.cache_progress:type_name -> suyori.common.v1.CacheProgress
-	74,  // 85: suyori.api.v1.ListPlaybackOptionsResponse.options:type_name -> suyori.api.v1.RankedStreamOption
-	123, // 86: suyori.api.v1.ListPlaybackOptionsResponse.trace:type_name -> suyori.common.v1.FallbackTrace
-	114, // 87: suyori.api.v1.ResolvePlaybackRequest.client:type_name -> suyori.common.v1.ClientCapabilities
-	124, // 88: suyori.api.v1.ResolvePlaybackResponse.primary_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
-	74,  // 89: suyori.api.v1.ResolvePlaybackResponse.fallback_options:type_name -> suyori.api.v1.RankedStreamOption
-	125, // 90: suyori.api.v1.ResolvePlaybackResponse.subtitles:type_name -> suyori.plugin.v1.SubtitleTrack
-	126, // 91: suyori.api.v1.ResolvePlaybackResponse.segments:type_name -> suyori.plugin.v1.MediaSegment
-	127, // 92: suyori.api.v1.ResolvePlaybackResponse.chapters:type_name -> suyori.plugin.v1.ChapterMark
-	128, // 93: suyori.api.v1.ResolvePlaybackResponse.trickplay:type_name -> suyori.plugin.v1.TrickplaySheet
-	123, // 94: suyori.api.v1.ResolvePlaybackResponse.trace:type_name -> suyori.common.v1.FallbackTrace
-	74,  // 95: suyori.api.v1.ResolvePlaybackResponse.alternative_options:type_name -> suyori.api.v1.RankedStreamOption
-	122, // 96: suyori.api.v1.ResolvePlaybackResponse.cache_progress:type_name -> suyori.common.v1.CacheProgress
-	103, // 97: suyori.api.v1.ResolvePlaybackResponse.acquisition_expires_at:type_name -> google.protobuf.Timestamp
-	103, // 98: suyori.api.v1.ReportPlaybackProgressRequest.recorded_at:type_name -> google.protobuf.Timestamp
-	77,  // 99: suyori.api.v1.ReportPlaybackFailureResponse.playback:type_name -> suyori.api.v1.ResolvePlaybackResponse
-	107, // 100: suyori.api.v1.WatchTogetherRoom.media:type_name -> suyori.common.v1.CanonicalRef
-	129, // 101: suyori.api.v1.WatchTogetherRoom.episode:type_name -> suyori.common.v1.EpisodeRef
-	103, // 102: suyori.api.v1.WatchTogetherRoom.state_timestamp:type_name -> google.protobuf.Timestamp
-	85,  // 103: suyori.api.v1.CreateWatchTogetherRoomResponse.room:type_name -> suyori.api.v1.WatchTogetherRoom
-	85,  // 104: suyori.api.v1.JoinWatchTogetherRoomResponse.room:type_name -> suyori.api.v1.WatchTogetherRoom
-	85,  // 105: suyori.api.v1.SyncWatchTogetherStateResponse.room:type_name -> suyori.api.v1.WatchTogetherRoom
-	103, // 106: suyori.api.v1.GetServerTimeResponse.server_time:type_name -> google.protobuf.Timestamp
-	0,   // 107: suyori.api.v1.WatchTogetherSyncEvent.kind:type_name -> suyori.api.v1.WatchTogetherEventKind
-	85,  // 108: suyori.api.v1.WatchTogetherSyncEvent.room:type_name -> suyori.api.v1.WatchTogetherRoom
-	90,  // 109: suyori.api.v1.WatchTogetherEnvelope.sync:type_name -> suyori.api.v1.SyncWatchTogetherStateRequest
-	96,  // 110: suyori.api.v1.WatchTogetherEnvelope.event:type_name -> suyori.api.v1.WatchTogetherSyncEvent
-	1,   // 111: suyori.api.v1.ImportUserDataOptions.merge_policy:type_name -> suyori.api.v1.ImportMergePolicy
-	100, // 112: suyori.api.v1.ImportUserDataRequest.options:type_name -> suyori.api.v1.ImportUserDataOptions
-	3,   // 113: suyori.api.v1.AuthService.ListAuthProviders:input_type -> suyori.api.v1.ListAuthProvidersRequest
-	5,   // 114: suyori.api.v1.AuthService.BeginLogin:input_type -> suyori.api.v1.BeginLoginRequest
-	7,   // 115: suyori.api.v1.AuthService.FinishLogin:input_type -> suyori.api.v1.FinishLoginRequest
-	10,  // 116: suyori.api.v1.AuthService.BeginDeviceLogin:input_type -> suyori.api.v1.BeginDeviceLoginRequest
-	12,  // 117: suyori.api.v1.AuthService.PollDeviceLogin:input_type -> suyori.api.v1.PollDeviceLoginRequest
-	14,  // 118: suyori.api.v1.AuthService.RefreshSession:input_type -> suyori.api.v1.RefreshSessionRequest
-	16,  // 119: suyori.api.v1.AuthService.Logout:input_type -> suyori.api.v1.LogoutRequest
-	18,  // 120: suyori.api.v1.AuthService.GetCurrentUser:input_type -> suyori.api.v1.GetCurrentUserRequest
-	24,  // 121: suyori.api.v1.ProfileService.ListProfiles:input_type -> suyori.api.v1.ListProfilesRequest
-	27,  // 122: suyori.api.v1.ProfileService.CreateProfile:input_type -> suyori.api.v1.CreateProfileRequest
-	29,  // 123: suyori.api.v1.ProfileService.UpdateProfile:input_type -> suyori.api.v1.UpdateProfileRequest
-	31,  // 124: suyori.api.v1.ProfileService.DeleteProfile:input_type -> suyori.api.v1.DeleteProfileRequest
-	33,  // 125: suyori.api.v1.ProfileService.UpdatePlaybackPreferences:input_type -> suyori.api.v1.UpdatePlaybackPreferencesRequest
-	35,  // 126: suyori.api.v1.ProfileService.StartProfileTrackerOAuth:input_type -> suyori.api.v1.StartProfileTrackerOAuthRequest
-	37,  // 127: suyori.api.v1.ProfileService.CompleteProfileTrackerOAuth:input_type -> suyori.api.v1.CompleteProfileTrackerOAuthRequest
-	39,  // 128: suyori.api.v1.ProfileService.UnlinkProfileTracker:input_type -> suyori.api.v1.UnlinkProfileTrackerRequest
-	43,  // 129: suyori.api.v1.LibraryService.GetLibraryEntry:input_type -> suyori.api.v1.GetLibraryEntryRequest
-	45,  // 130: suyori.api.v1.LibraryService.ListLibraryEntries:input_type -> suyori.api.v1.ListLibraryEntriesRequest
-	47,  // 131: suyori.api.v1.LibraryService.UpdateLibraryEntry:input_type -> suyori.api.v1.UpdateLibraryEntryRequest
-	49,  // 132: suyori.api.v1.LibraryService.DeleteLibraryEntry:input_type -> suyori.api.v1.DeleteLibraryEntryRequest
-	51,  // 133: suyori.api.v1.LibraryService.MarkEpisodeWatched:input_type -> suyori.api.v1.MarkEpisodeWatchedRequest
-	53,  // 134: suyori.api.v1.LibraryService.ListSyncConflicts:input_type -> suyori.api.v1.ListSyncConflictsRequest
-	55,  // 135: suyori.api.v1.LibraryService.ResolveSyncConflict:input_type -> suyori.api.v1.ResolveSyncConflictRequest
-	57,  // 136: suyori.api.v1.LibraryService.TriggerLibrarySync:input_type -> suyori.api.v1.TriggerLibrarySyncRequest
-	130, // 137: suyori.api.v1.MediaService.GetAiringSchedule:input_type -> suyori.api.v1.GetAiringScheduleRequest
-	60,  // 138: suyori.api.v1.MediaService.GetMedia:input_type -> suyori.api.v1.GetMediaRequest
-	65,  // 139: suyori.api.v1.MediaService.SearchMedia:input_type -> suyori.api.v1.SearchMediaRequest
-	70,  // 140: suyori.api.v1.ViewService.GetLayout:input_type -> suyori.api.v1.GetLayoutRequest
-	72,  // 141: suyori.api.v1.ViewService.EvaluateSmartView:input_type -> suyori.api.v1.EvaluateSmartViewRequest
-	131, // 142: suyori.api.v1.PlaybackService.ListPlaybackOptions:input_type -> suyori.api.v1.ListPlaybackOptionsRequest
-	132, // 143: suyori.api.v1.PlaybackService.ReportPlaybackFailure:input_type -> suyori.api.v1.ReportPlaybackFailureRequest
-	76,  // 144: suyori.api.v1.PlaybackService.ResolvePlayback:input_type -> suyori.api.v1.ResolvePlaybackRequest
-	78,  // 145: suyori.api.v1.PlaybackService.ReportPlaybackProgress:input_type -> suyori.api.v1.ReportPlaybackProgressRequest
-	80,  // 146: suyori.api.v1.PlaybackService.FetchSubtitle:input_type -> suyori.api.v1.FetchSubtitleRequest
-	82,  // 147: suyori.api.v1.PlaybackService.StopPlaybackSession:input_type -> suyori.api.v1.StopPlaybackSessionRequest
-	94,  // 148: suyori.api.v1.WatchTogetherService.GetServerTime:input_type -> suyori.api.v1.GetServerTimeRequest
-	86,  // 149: suyori.api.v1.WatchTogetherService.CreateWatchTogetherRoom:input_type -> suyori.api.v1.CreateWatchTogetherRoomRequest
-	88,  // 150: suyori.api.v1.WatchTogetherService.JoinWatchTogetherRoom:input_type -> suyori.api.v1.JoinWatchTogetherRoomRequest
-	90,  // 151: suyori.api.v1.WatchTogetherService.SyncWatchTogetherState:input_type -> suyori.api.v1.SyncWatchTogetherStateRequest
-	92,  // 152: suyori.api.v1.WatchTogetherService.LeaveWatchTogetherRoom:input_type -> suyori.api.v1.LeaveWatchTogetherRoomRequest
-	98,  // 153: suyori.api.v1.DataPortabilityService.ExportUserData:input_type -> suyori.api.v1.ExportUserDataRequest
-	101, // 154: suyori.api.v1.DataPortabilityService.ImportUserData:input_type -> suyori.api.v1.ImportUserDataRequest
-	4,   // 155: suyori.api.v1.AuthService.ListAuthProviders:output_type -> suyori.api.v1.ListAuthProvidersResponse
-	6,   // 156: suyori.api.v1.AuthService.BeginLogin:output_type -> suyori.api.v1.BeginLoginResponse
-	9,   // 157: suyori.api.v1.AuthService.FinishLogin:output_type -> suyori.api.v1.FinishLoginResponse
-	11,  // 158: suyori.api.v1.AuthService.BeginDeviceLogin:output_type -> suyori.api.v1.BeginDeviceLoginResponse
-	13,  // 159: suyori.api.v1.AuthService.PollDeviceLogin:output_type -> suyori.api.v1.PollDeviceLoginResponse
-	15,  // 160: suyori.api.v1.AuthService.RefreshSession:output_type -> suyori.api.v1.RefreshSessionResponse
-	17,  // 161: suyori.api.v1.AuthService.Logout:output_type -> suyori.api.v1.LogoutResponse
-	19,  // 162: suyori.api.v1.AuthService.GetCurrentUser:output_type -> suyori.api.v1.GetCurrentUserResponse
-	26,  // 163: suyori.api.v1.ProfileService.ListProfiles:output_type -> suyori.api.v1.ListProfilesResponse
-	28,  // 164: suyori.api.v1.ProfileService.CreateProfile:output_type -> suyori.api.v1.CreateProfileResponse
-	30,  // 165: suyori.api.v1.ProfileService.UpdateProfile:output_type -> suyori.api.v1.UpdateProfileResponse
-	32,  // 166: suyori.api.v1.ProfileService.DeleteProfile:output_type -> suyori.api.v1.DeleteProfileResponse
-	34,  // 167: suyori.api.v1.ProfileService.UpdatePlaybackPreferences:output_type -> suyori.api.v1.UpdatePlaybackPreferencesResponse
-	36,  // 168: suyori.api.v1.ProfileService.StartProfileTrackerOAuth:output_type -> suyori.api.v1.StartProfileTrackerOAuthResponse
-	38,  // 169: suyori.api.v1.ProfileService.CompleteProfileTrackerOAuth:output_type -> suyori.api.v1.CompleteProfileTrackerOAuthResponse
-	40,  // 170: suyori.api.v1.ProfileService.UnlinkProfileTracker:output_type -> suyori.api.v1.UnlinkProfileTrackerResponse
-	44,  // 171: suyori.api.v1.LibraryService.GetLibraryEntry:output_type -> suyori.api.v1.GetLibraryEntryResponse
-	46,  // 172: suyori.api.v1.LibraryService.ListLibraryEntries:output_type -> suyori.api.v1.ListLibraryEntriesResponse
-	48,  // 173: suyori.api.v1.LibraryService.UpdateLibraryEntry:output_type -> suyori.api.v1.UpdateLibraryEntryResponse
-	50,  // 174: suyori.api.v1.LibraryService.DeleteLibraryEntry:output_type -> suyori.api.v1.DeleteLibraryEntryResponse
-	52,  // 175: suyori.api.v1.LibraryService.MarkEpisodeWatched:output_type -> suyori.api.v1.MarkEpisodeWatchedResponse
-	54,  // 176: suyori.api.v1.LibraryService.ListSyncConflicts:output_type -> suyori.api.v1.ListSyncConflictsResponse
-	56,  // 177: suyori.api.v1.LibraryService.ResolveSyncConflict:output_type -> suyori.api.v1.ResolveSyncConflictResponse
-	58,  // 178: suyori.api.v1.LibraryService.TriggerLibrarySync:output_type -> suyori.api.v1.TriggerLibrarySyncResponse
-	68,  // 179: suyori.api.v1.MediaService.GetAiringSchedule:output_type -> suyori.api.v1.GetAiringScheduleResponse
-	64,  // 180: suyori.api.v1.MediaService.GetMedia:output_type -> suyori.api.v1.GetMediaResponse
-	66,  // 181: suyori.api.v1.MediaService.SearchMedia:output_type -> suyori.api.v1.SearchMediaResponse
-	71,  // 182: suyori.api.v1.ViewService.GetLayout:output_type -> suyori.api.v1.GetLayoutResponse
-	73,  // 183: suyori.api.v1.ViewService.EvaluateSmartView:output_type -> suyori.api.v1.EvaluateSmartViewResponse
-	75,  // 184: suyori.api.v1.PlaybackService.ListPlaybackOptions:output_type -> suyori.api.v1.ListPlaybackOptionsResponse
-	84,  // 185: suyori.api.v1.PlaybackService.ReportPlaybackFailure:output_type -> suyori.api.v1.ReportPlaybackFailureResponse
-	77,  // 186: suyori.api.v1.PlaybackService.ResolvePlayback:output_type -> suyori.api.v1.ResolvePlaybackResponse
-	79,  // 187: suyori.api.v1.PlaybackService.ReportPlaybackProgress:output_type -> suyori.api.v1.ReportPlaybackProgressResponse
-	81,  // 188: suyori.api.v1.PlaybackService.FetchSubtitle:output_type -> suyori.api.v1.FetchSubtitleResponse
-	83,  // 189: suyori.api.v1.PlaybackService.StopPlaybackSession:output_type -> suyori.api.v1.StopPlaybackSessionResponse
-	95,  // 190: suyori.api.v1.WatchTogetherService.GetServerTime:output_type -> suyori.api.v1.GetServerTimeResponse
-	87,  // 191: suyori.api.v1.WatchTogetherService.CreateWatchTogetherRoom:output_type -> suyori.api.v1.CreateWatchTogetherRoomResponse
-	89,  // 192: suyori.api.v1.WatchTogetherService.JoinWatchTogetherRoom:output_type -> suyori.api.v1.JoinWatchTogetherRoomResponse
-	91,  // 193: suyori.api.v1.WatchTogetherService.SyncWatchTogetherState:output_type -> suyori.api.v1.SyncWatchTogetherStateResponse
-	93,  // 194: suyori.api.v1.WatchTogetherService.LeaveWatchTogetherRoom:output_type -> suyori.api.v1.LeaveWatchTogetherRoomResponse
-	99,  // 195: suyori.api.v1.DataPortabilityService.ExportUserData:output_type -> suyori.api.v1.ExportUserDataResponse
-	102, // 196: suyori.api.v1.DataPortabilityService.ImportUserData:output_type -> suyori.api.v1.ImportUserDataResponse
-	155, // [155:197] is the sub-list for method output_type
-	113, // [113:155] is the sub-list for method input_type
-	113, // [113:113] is the sub-list for extension type_name
-	113, // [113:113] is the sub-list for extension extendee
-	0,   // [0:113] is the sub-list for field type_name
+	104, // 26: suyori.api.v1.PlaybackResumeState.updated_at:type_name -> google.protobuf.Timestamp
+	108, // 27: suyori.api.v1.LibraryEntry.media:type_name -> suyori.common.v1.CanonicalRef
+	109, // 28: suyori.api.v1.LibraryEntry.status:type_name -> suyori.common.v1.WatchStatus
+	104, // 29: suyori.api.v1.LibraryEntry.started_at:type_name -> google.protobuf.Timestamp
+	104, // 30: suyori.api.v1.LibraryEntry.completed_at:type_name -> google.protobuf.Timestamp
+	104, // 31: suyori.api.v1.LibraryEntry.updated_at:type_name -> google.protobuf.Timestamp
+	41,  // 32: suyori.api.v1.LibraryEntry.resume:type_name -> suyori.api.v1.PlaybackResumeState
+	108, // 33: suyori.api.v1.SyncConflict.media:type_name -> suyori.common.v1.CanonicalRef
+	104, // 34: suyori.api.v1.SyncConflict.detected_at:type_name -> google.protobuf.Timestamp
+	42,  // 35: suyori.api.v1.GetLibraryEntryResponse.entry:type_name -> suyori.api.v1.LibraryEntry
+	107, // 36: suyori.api.v1.ListLibraryEntriesRequest.domain:type_name -> suyori.common.v1.MediaDomain
+	109, // 37: suyori.api.v1.ListLibraryEntriesRequest.statuses:type_name -> suyori.common.v1.WatchStatus
+	110, // 38: suyori.api.v1.ListLibraryEntriesRequest.page:type_name -> suyori.common.v1.PageRequest
+	42,  // 39: suyori.api.v1.ListLibraryEntriesResponse.entries:type_name -> suyori.api.v1.LibraryEntry
+	111, // 40: suyori.api.v1.ListLibraryEntriesResponse.page:type_name -> suyori.common.v1.PageResponse
+	60,  // 41: suyori.api.v1.ListLibraryEntriesResponse.media:type_name -> suyori.api.v1.CanonicalMedia
+	109, // 42: suyori.api.v1.UpdateLibraryEntryRequest.status:type_name -> suyori.common.v1.WatchStatus
+	112, // 43: suyori.api.v1.UpdateLibraryEntryRequest.update_mask:type_name -> google.protobuf.FieldMask
+	104, // 44: suyori.api.v1.UpdateLibraryEntryRequest.started_at:type_name -> google.protobuf.Timestamp
+	104, // 45: suyori.api.v1.UpdateLibraryEntryRequest.completed_at:type_name -> google.protobuf.Timestamp
+	42,  // 46: suyori.api.v1.UpdateLibraryEntryResponse.entry:type_name -> suyori.api.v1.LibraryEntry
+	104, // 47: suyori.api.v1.MarkEpisodeWatchedRequest.watched_at:type_name -> google.protobuf.Timestamp
+	42,  // 48: suyori.api.v1.MarkEpisodeWatchedResponse.entry:type_name -> suyori.api.v1.LibraryEntry
+	110, // 49: suyori.api.v1.ListSyncConflictsRequest.page:type_name -> suyori.common.v1.PageRequest
+	43,  // 50: suyori.api.v1.ListSyncConflictsResponse.conflicts:type_name -> suyori.api.v1.SyncConflict
+	111, // 51: suyori.api.v1.ListSyncConflictsResponse.page:type_name -> suyori.common.v1.PageResponse
+	113, // 52: suyori.api.v1.ResolveSyncConflictRequest.resolution:type_name -> suyori.common.v1.ConflictPolicy
+	42,  // 53: suyori.api.v1.ResolveSyncConflictResponse.entry:type_name -> suyori.api.v1.LibraryEntry
+	104, // 54: suyori.api.v1.TriggerLibrarySyncResponse.synced_at:type_name -> google.protobuf.Timestamp
+	108, // 55: suyori.api.v1.CanonicalMedia.ref:type_name -> suyori.common.v1.CanonicalRef
+	114, // 56: suyori.api.v1.CanonicalMedia.metadata:type_name -> suyori.plugin.v1.MediaMetadata
+	42,  // 57: suyori.api.v1.CanonicalMedia.profile_entry:type_name -> suyori.api.v1.LibraryEntry
+	115, // 58: suyori.api.v1.GetMediaRequest.file_client:type_name -> suyori.common.v1.ClientCapabilities
+	104, // 59: suyori.api.v1.MediaFile.modified_at:type_name -> google.protobuf.Timestamp
+	62,  // 60: suyori.api.v1.MediaFileInventory.files:type_name -> suyori.api.v1.MediaFile
+	116, // 61: suyori.api.v1.CanonicalMediaRelation.relation_type:type_name -> suyori.common.v1.RelationType
+	108, // 62: suyori.api.v1.CanonicalMediaRelation.target:type_name -> suyori.common.v1.CanonicalRef
+	117, // 63: suyori.api.v1.CanonicalMediaRelation.titles:type_name -> suyori.common.v1.LocalizedText
+	60,  // 64: suyori.api.v1.GetMediaResponse.media:type_name -> suyori.api.v1.CanonicalMedia
+	118, // 65: suyori.api.v1.GetMediaResponse.episodes:type_name -> suyori.plugin.v1.EpisodeMetadata
+	64,  // 66: suyori.api.v1.GetMediaResponse.relations:type_name -> suyori.api.v1.CanonicalMediaRelation
+	63,  // 67: suyori.api.v1.GetMediaResponse.file_inventory:type_name -> suyori.api.v1.MediaFileInventory
+	41,  // 68: suyori.api.v1.GetMediaResponse.episode_progress:type_name -> suyori.api.v1.PlaybackResumeState
+	107, // 69: suyori.api.v1.SearchMediaRequest.domain:type_name -> suyori.common.v1.MediaDomain
+	110, // 70: suyori.api.v1.SearchMediaRequest.page:type_name -> suyori.common.v1.PageRequest
+	60,  // 71: suyori.api.v1.SearchMediaResponse.items:type_name -> suyori.api.v1.CanonicalMedia
+	111, // 72: suyori.api.v1.SearchMediaResponse.page:type_name -> suyori.common.v1.PageResponse
+	60,  // 73: suyori.api.v1.AiringScheduleEntry.media:type_name -> suyori.api.v1.CanonicalMedia
+	118, // 74: suyori.api.v1.AiringScheduleEntry.episode:type_name -> suyori.plugin.v1.EpisodeMetadata
+	68,  // 75: suyori.api.v1.GetAiringScheduleResponse.entries:type_name -> suyori.api.v1.AiringScheduleEntry
+	111, // 76: suyori.api.v1.GetAiringScheduleResponse.page:type_name -> suyori.common.v1.PageResponse
+	60,  // 77: suyori.api.v1.RenderedShelf.items:type_name -> suyori.api.v1.CanonicalMedia
+	111, // 78: suyori.api.v1.RenderedShelf.page:type_name -> suyori.common.v1.PageResponse
+	70,  // 79: suyori.api.v1.GetLayoutResponse.shelves:type_name -> suyori.api.v1.RenderedShelf
+	110, // 80: suyori.api.v1.EvaluateSmartViewRequest.page:type_name -> suyori.common.v1.PageRequest
+	60,  // 81: suyori.api.v1.EvaluateSmartViewResponse.items:type_name -> suyori.api.v1.CanonicalMedia
+	111, // 82: suyori.api.v1.EvaluateSmartViewResponse.page:type_name -> suyori.common.v1.PageResponse
+	119, // 83: suyori.api.v1.RankedStreamOption.availability:type_name -> suyori.plugin.v1.AvailabilityState
+	120, // 84: suyori.api.v1.RankedStreamOption.predicted_mode:type_name -> suyori.common.v1.DeliveryMode
+	121, // 85: suyori.api.v1.RankedStreamOption.hdr_profile:type_name -> suyori.common.v1.HdrProfile
+	122, // 86: suyori.api.v1.RankedStreamOption.dolby_vision_profile:type_name -> suyori.common.v1.DolbyVisionProfile
+	123, // 87: suyori.api.v1.RankedStreamOption.cache_progress:type_name -> suyori.common.v1.CacheProgress
+	75,  // 88: suyori.api.v1.ListPlaybackOptionsResponse.options:type_name -> suyori.api.v1.RankedStreamOption
+	124, // 89: suyori.api.v1.ListPlaybackOptionsResponse.trace:type_name -> suyori.common.v1.FallbackTrace
+	115, // 90: suyori.api.v1.ResolvePlaybackRequest.client:type_name -> suyori.common.v1.ClientCapabilities
+	125, // 91: suyori.api.v1.ResolvePlaybackResponse.primary_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
+	75,  // 92: suyori.api.v1.ResolvePlaybackResponse.fallback_options:type_name -> suyori.api.v1.RankedStreamOption
+	126, // 93: suyori.api.v1.ResolvePlaybackResponse.subtitles:type_name -> suyori.plugin.v1.SubtitleTrack
+	127, // 94: suyori.api.v1.ResolvePlaybackResponse.segments:type_name -> suyori.plugin.v1.MediaSegment
+	128, // 95: suyori.api.v1.ResolvePlaybackResponse.chapters:type_name -> suyori.plugin.v1.ChapterMark
+	129, // 96: suyori.api.v1.ResolvePlaybackResponse.trickplay:type_name -> suyori.plugin.v1.TrickplaySheet
+	124, // 97: suyori.api.v1.ResolvePlaybackResponse.trace:type_name -> suyori.common.v1.FallbackTrace
+	75,  // 98: suyori.api.v1.ResolvePlaybackResponse.alternative_options:type_name -> suyori.api.v1.RankedStreamOption
+	123, // 99: suyori.api.v1.ResolvePlaybackResponse.cache_progress:type_name -> suyori.common.v1.CacheProgress
+	104, // 100: suyori.api.v1.ResolvePlaybackResponse.acquisition_expires_at:type_name -> google.protobuf.Timestamp
+	104, // 101: suyori.api.v1.ReportPlaybackProgressRequest.recorded_at:type_name -> google.protobuf.Timestamp
+	78,  // 102: suyori.api.v1.ReportPlaybackFailureResponse.playback:type_name -> suyori.api.v1.ResolvePlaybackResponse
+	108, // 103: suyori.api.v1.WatchTogetherRoom.media:type_name -> suyori.common.v1.CanonicalRef
+	130, // 104: suyori.api.v1.WatchTogetherRoom.episode:type_name -> suyori.common.v1.EpisodeRef
+	104, // 105: suyori.api.v1.WatchTogetherRoom.state_timestamp:type_name -> google.protobuf.Timestamp
+	86,  // 106: suyori.api.v1.CreateWatchTogetherRoomResponse.room:type_name -> suyori.api.v1.WatchTogetherRoom
+	86,  // 107: suyori.api.v1.JoinWatchTogetherRoomResponse.room:type_name -> suyori.api.v1.WatchTogetherRoom
+	86,  // 108: suyori.api.v1.SyncWatchTogetherStateResponse.room:type_name -> suyori.api.v1.WatchTogetherRoom
+	104, // 109: suyori.api.v1.GetServerTimeResponse.server_time:type_name -> google.protobuf.Timestamp
+	0,   // 110: suyori.api.v1.WatchTogetherSyncEvent.kind:type_name -> suyori.api.v1.WatchTogetherEventKind
+	86,  // 111: suyori.api.v1.WatchTogetherSyncEvent.room:type_name -> suyori.api.v1.WatchTogetherRoom
+	91,  // 112: suyori.api.v1.WatchTogetherEnvelope.sync:type_name -> suyori.api.v1.SyncWatchTogetherStateRequest
+	97,  // 113: suyori.api.v1.WatchTogetherEnvelope.event:type_name -> suyori.api.v1.WatchTogetherSyncEvent
+	1,   // 114: suyori.api.v1.ImportUserDataOptions.merge_policy:type_name -> suyori.api.v1.ImportMergePolicy
+	101, // 115: suyori.api.v1.ImportUserDataRequest.options:type_name -> suyori.api.v1.ImportUserDataOptions
+	3,   // 116: suyori.api.v1.AuthService.ListAuthProviders:input_type -> suyori.api.v1.ListAuthProvidersRequest
+	5,   // 117: suyori.api.v1.AuthService.BeginLogin:input_type -> suyori.api.v1.BeginLoginRequest
+	7,   // 118: suyori.api.v1.AuthService.FinishLogin:input_type -> suyori.api.v1.FinishLoginRequest
+	10,  // 119: suyori.api.v1.AuthService.BeginDeviceLogin:input_type -> suyori.api.v1.BeginDeviceLoginRequest
+	12,  // 120: suyori.api.v1.AuthService.PollDeviceLogin:input_type -> suyori.api.v1.PollDeviceLoginRequest
+	14,  // 121: suyori.api.v1.AuthService.RefreshSession:input_type -> suyori.api.v1.RefreshSessionRequest
+	16,  // 122: suyori.api.v1.AuthService.Logout:input_type -> suyori.api.v1.LogoutRequest
+	18,  // 123: suyori.api.v1.AuthService.GetCurrentUser:input_type -> suyori.api.v1.GetCurrentUserRequest
+	24,  // 124: suyori.api.v1.ProfileService.ListProfiles:input_type -> suyori.api.v1.ListProfilesRequest
+	27,  // 125: suyori.api.v1.ProfileService.CreateProfile:input_type -> suyori.api.v1.CreateProfileRequest
+	29,  // 126: suyori.api.v1.ProfileService.UpdateProfile:input_type -> suyori.api.v1.UpdateProfileRequest
+	31,  // 127: suyori.api.v1.ProfileService.DeleteProfile:input_type -> suyori.api.v1.DeleteProfileRequest
+	33,  // 128: suyori.api.v1.ProfileService.UpdatePlaybackPreferences:input_type -> suyori.api.v1.UpdatePlaybackPreferencesRequest
+	35,  // 129: suyori.api.v1.ProfileService.StartProfileTrackerOAuth:input_type -> suyori.api.v1.StartProfileTrackerOAuthRequest
+	37,  // 130: suyori.api.v1.ProfileService.CompleteProfileTrackerOAuth:input_type -> suyori.api.v1.CompleteProfileTrackerOAuthRequest
+	39,  // 131: suyori.api.v1.ProfileService.UnlinkProfileTracker:input_type -> suyori.api.v1.UnlinkProfileTrackerRequest
+	44,  // 132: suyori.api.v1.LibraryService.GetLibraryEntry:input_type -> suyori.api.v1.GetLibraryEntryRequest
+	46,  // 133: suyori.api.v1.LibraryService.ListLibraryEntries:input_type -> suyori.api.v1.ListLibraryEntriesRequest
+	48,  // 134: suyori.api.v1.LibraryService.UpdateLibraryEntry:input_type -> suyori.api.v1.UpdateLibraryEntryRequest
+	50,  // 135: suyori.api.v1.LibraryService.DeleteLibraryEntry:input_type -> suyori.api.v1.DeleteLibraryEntryRequest
+	52,  // 136: suyori.api.v1.LibraryService.MarkEpisodeWatched:input_type -> suyori.api.v1.MarkEpisodeWatchedRequest
+	54,  // 137: suyori.api.v1.LibraryService.ListSyncConflicts:input_type -> suyori.api.v1.ListSyncConflictsRequest
+	56,  // 138: suyori.api.v1.LibraryService.ResolveSyncConflict:input_type -> suyori.api.v1.ResolveSyncConflictRequest
+	58,  // 139: suyori.api.v1.LibraryService.TriggerLibrarySync:input_type -> suyori.api.v1.TriggerLibrarySyncRequest
+	131, // 140: suyori.api.v1.MediaService.GetAiringSchedule:input_type -> suyori.api.v1.GetAiringScheduleRequest
+	61,  // 141: suyori.api.v1.MediaService.GetMedia:input_type -> suyori.api.v1.GetMediaRequest
+	66,  // 142: suyori.api.v1.MediaService.SearchMedia:input_type -> suyori.api.v1.SearchMediaRequest
+	71,  // 143: suyori.api.v1.ViewService.GetLayout:input_type -> suyori.api.v1.GetLayoutRequest
+	73,  // 144: suyori.api.v1.ViewService.EvaluateSmartView:input_type -> suyori.api.v1.EvaluateSmartViewRequest
+	132, // 145: suyori.api.v1.PlaybackService.ListPlaybackOptions:input_type -> suyori.api.v1.ListPlaybackOptionsRequest
+	133, // 146: suyori.api.v1.PlaybackService.ReportPlaybackFailure:input_type -> suyori.api.v1.ReportPlaybackFailureRequest
+	77,  // 147: suyori.api.v1.PlaybackService.ResolvePlayback:input_type -> suyori.api.v1.ResolvePlaybackRequest
+	79,  // 148: suyori.api.v1.PlaybackService.ReportPlaybackProgress:input_type -> suyori.api.v1.ReportPlaybackProgressRequest
+	81,  // 149: suyori.api.v1.PlaybackService.FetchSubtitle:input_type -> suyori.api.v1.FetchSubtitleRequest
+	83,  // 150: suyori.api.v1.PlaybackService.StopPlaybackSession:input_type -> suyori.api.v1.StopPlaybackSessionRequest
+	95,  // 151: suyori.api.v1.WatchTogetherService.GetServerTime:input_type -> suyori.api.v1.GetServerTimeRequest
+	87,  // 152: suyori.api.v1.WatchTogetherService.CreateWatchTogetherRoom:input_type -> suyori.api.v1.CreateWatchTogetherRoomRequest
+	89,  // 153: suyori.api.v1.WatchTogetherService.JoinWatchTogetherRoom:input_type -> suyori.api.v1.JoinWatchTogetherRoomRequest
+	91,  // 154: suyori.api.v1.WatchTogetherService.SyncWatchTogetherState:input_type -> suyori.api.v1.SyncWatchTogetherStateRequest
+	93,  // 155: suyori.api.v1.WatchTogetherService.LeaveWatchTogetherRoom:input_type -> suyori.api.v1.LeaveWatchTogetherRoomRequest
+	99,  // 156: suyori.api.v1.DataPortabilityService.ExportUserData:input_type -> suyori.api.v1.ExportUserDataRequest
+	102, // 157: suyori.api.v1.DataPortabilityService.ImportUserData:input_type -> suyori.api.v1.ImportUserDataRequest
+	4,   // 158: suyori.api.v1.AuthService.ListAuthProviders:output_type -> suyori.api.v1.ListAuthProvidersResponse
+	6,   // 159: suyori.api.v1.AuthService.BeginLogin:output_type -> suyori.api.v1.BeginLoginResponse
+	9,   // 160: suyori.api.v1.AuthService.FinishLogin:output_type -> suyori.api.v1.FinishLoginResponse
+	11,  // 161: suyori.api.v1.AuthService.BeginDeviceLogin:output_type -> suyori.api.v1.BeginDeviceLoginResponse
+	13,  // 162: suyori.api.v1.AuthService.PollDeviceLogin:output_type -> suyori.api.v1.PollDeviceLoginResponse
+	15,  // 163: suyori.api.v1.AuthService.RefreshSession:output_type -> suyori.api.v1.RefreshSessionResponse
+	17,  // 164: suyori.api.v1.AuthService.Logout:output_type -> suyori.api.v1.LogoutResponse
+	19,  // 165: suyori.api.v1.AuthService.GetCurrentUser:output_type -> suyori.api.v1.GetCurrentUserResponse
+	26,  // 166: suyori.api.v1.ProfileService.ListProfiles:output_type -> suyori.api.v1.ListProfilesResponse
+	28,  // 167: suyori.api.v1.ProfileService.CreateProfile:output_type -> suyori.api.v1.CreateProfileResponse
+	30,  // 168: suyori.api.v1.ProfileService.UpdateProfile:output_type -> suyori.api.v1.UpdateProfileResponse
+	32,  // 169: suyori.api.v1.ProfileService.DeleteProfile:output_type -> suyori.api.v1.DeleteProfileResponse
+	34,  // 170: suyori.api.v1.ProfileService.UpdatePlaybackPreferences:output_type -> suyori.api.v1.UpdatePlaybackPreferencesResponse
+	36,  // 171: suyori.api.v1.ProfileService.StartProfileTrackerOAuth:output_type -> suyori.api.v1.StartProfileTrackerOAuthResponse
+	38,  // 172: suyori.api.v1.ProfileService.CompleteProfileTrackerOAuth:output_type -> suyori.api.v1.CompleteProfileTrackerOAuthResponse
+	40,  // 173: suyori.api.v1.ProfileService.UnlinkProfileTracker:output_type -> suyori.api.v1.UnlinkProfileTrackerResponse
+	45,  // 174: suyori.api.v1.LibraryService.GetLibraryEntry:output_type -> suyori.api.v1.GetLibraryEntryResponse
+	47,  // 175: suyori.api.v1.LibraryService.ListLibraryEntries:output_type -> suyori.api.v1.ListLibraryEntriesResponse
+	49,  // 176: suyori.api.v1.LibraryService.UpdateLibraryEntry:output_type -> suyori.api.v1.UpdateLibraryEntryResponse
+	51,  // 177: suyori.api.v1.LibraryService.DeleteLibraryEntry:output_type -> suyori.api.v1.DeleteLibraryEntryResponse
+	53,  // 178: suyori.api.v1.LibraryService.MarkEpisodeWatched:output_type -> suyori.api.v1.MarkEpisodeWatchedResponse
+	55,  // 179: suyori.api.v1.LibraryService.ListSyncConflicts:output_type -> suyori.api.v1.ListSyncConflictsResponse
+	57,  // 180: suyori.api.v1.LibraryService.ResolveSyncConflict:output_type -> suyori.api.v1.ResolveSyncConflictResponse
+	59,  // 181: suyori.api.v1.LibraryService.TriggerLibrarySync:output_type -> suyori.api.v1.TriggerLibrarySyncResponse
+	69,  // 182: suyori.api.v1.MediaService.GetAiringSchedule:output_type -> suyori.api.v1.GetAiringScheduleResponse
+	65,  // 183: suyori.api.v1.MediaService.GetMedia:output_type -> suyori.api.v1.GetMediaResponse
+	67,  // 184: suyori.api.v1.MediaService.SearchMedia:output_type -> suyori.api.v1.SearchMediaResponse
+	72,  // 185: suyori.api.v1.ViewService.GetLayout:output_type -> suyori.api.v1.GetLayoutResponse
+	74,  // 186: suyori.api.v1.ViewService.EvaluateSmartView:output_type -> suyori.api.v1.EvaluateSmartViewResponse
+	76,  // 187: suyori.api.v1.PlaybackService.ListPlaybackOptions:output_type -> suyori.api.v1.ListPlaybackOptionsResponse
+	85,  // 188: suyori.api.v1.PlaybackService.ReportPlaybackFailure:output_type -> suyori.api.v1.ReportPlaybackFailureResponse
+	78,  // 189: suyori.api.v1.PlaybackService.ResolvePlayback:output_type -> suyori.api.v1.ResolvePlaybackResponse
+	80,  // 190: suyori.api.v1.PlaybackService.ReportPlaybackProgress:output_type -> suyori.api.v1.ReportPlaybackProgressResponse
+	82,  // 191: suyori.api.v1.PlaybackService.FetchSubtitle:output_type -> suyori.api.v1.FetchSubtitleResponse
+	84,  // 192: suyori.api.v1.PlaybackService.StopPlaybackSession:output_type -> suyori.api.v1.StopPlaybackSessionResponse
+	96,  // 193: suyori.api.v1.WatchTogetherService.GetServerTime:output_type -> suyori.api.v1.GetServerTimeResponse
+	88,  // 194: suyori.api.v1.WatchTogetherService.CreateWatchTogetherRoom:output_type -> suyori.api.v1.CreateWatchTogetherRoomResponse
+	90,  // 195: suyori.api.v1.WatchTogetherService.JoinWatchTogetherRoom:output_type -> suyori.api.v1.JoinWatchTogetherRoomResponse
+	92,  // 196: suyori.api.v1.WatchTogetherService.SyncWatchTogetherState:output_type -> suyori.api.v1.SyncWatchTogetherStateResponse
+	94,  // 197: suyori.api.v1.WatchTogetherService.LeaveWatchTogetherRoom:output_type -> suyori.api.v1.LeaveWatchTogetherRoomResponse
+	100, // 198: suyori.api.v1.DataPortabilityService.ExportUserData:output_type -> suyori.api.v1.ExportUserDataResponse
+	103, // 199: suyori.api.v1.DataPortabilityService.ImportUserData:output_type -> suyori.api.v1.ImportUserDataResponse
+	158, // [158:200] is the sub-list for method output_type
+	116, // [116:158] is the sub-list for method input_type
+	116, // [116:116] is the sub-list for extension type_name
+	116, // [116:116] is the sub-list for extension extendee
+	0,   // [0:116] is the sub-list for field type_name
 }
 
 func init() { file_suyori_api_v1_public_proto_init() }
@@ -7635,30 +7738,31 @@ func file_suyori_api_v1_public_proto_init() {
 	file_suyori_api_v1_public_proto_msgTypes[21].OneofWrappers = []any{}
 	file_suyori_api_v1_public_proto_msgTypes[27].OneofWrappers = []any{}
 	file_suyori_api_v1_public_proto_msgTypes[39].OneofWrappers = []any{}
-	file_suyori_api_v1_public_proto_msgTypes[42].OneofWrappers = []any{}
+	file_suyori_api_v1_public_proto_msgTypes[40].OneofWrappers = []any{}
 	file_suyori_api_v1_public_proto_msgTypes[43].OneofWrappers = []any{}
-	file_suyori_api_v1_public_proto_msgTypes[45].OneofWrappers = []any{}
-	file_suyori_api_v1_public_proto_msgTypes[49].OneofWrappers = []any{}
-	file_suyori_api_v1_public_proto_msgTypes[55].OneofWrappers = []any{}
-	file_suyori_api_v1_public_proto_msgTypes[57].OneofWrappers = []any{}
+	file_suyori_api_v1_public_proto_msgTypes[44].OneofWrappers = []any{}
+	file_suyori_api_v1_public_proto_msgTypes[46].OneofWrappers = []any{}
+	file_suyori_api_v1_public_proto_msgTypes[50].OneofWrappers = []any{}
+	file_suyori_api_v1_public_proto_msgTypes[56].OneofWrappers = []any{}
 	file_suyori_api_v1_public_proto_msgTypes[58].OneofWrappers = []any{}
 	file_suyori_api_v1_public_proto_msgTypes[59].OneofWrappers = []any{}
-	file_suyori_api_v1_public_proto_msgTypes[62].OneofWrappers = []any{}
+	file_suyori_api_v1_public_proto_msgTypes[60].OneofWrappers = []any{}
 	file_suyori_api_v1_public_proto_msgTypes[63].OneofWrappers = []any{}
-	file_suyori_api_v1_public_proto_msgTypes[72].OneofWrappers = []any{}
+	file_suyori_api_v1_public_proto_msgTypes[64].OneofWrappers = []any{}
 	file_suyori_api_v1_public_proto_msgTypes[73].OneofWrappers = []any{}
 	file_suyori_api_v1_public_proto_msgTypes[74].OneofWrappers = []any{}
 	file_suyori_api_v1_public_proto_msgTypes[75].OneofWrappers = []any{}
 	file_suyori_api_v1_public_proto_msgTypes[76].OneofWrappers = []any{}
-	file_suyori_api_v1_public_proto_msgTypes[83].OneofWrappers = []any{}
+	file_suyori_api_v1_public_proto_msgTypes[77].OneofWrappers = []any{}
 	file_suyori_api_v1_public_proto_msgTypes[84].OneofWrappers = []any{}
-	file_suyori_api_v1_public_proto_msgTypes[95].OneofWrappers = []any{
+	file_suyori_api_v1_public_proto_msgTypes[85].OneofWrappers = []any{}
+	file_suyori_api_v1_public_proto_msgTypes[96].OneofWrappers = []any{
 		(*WatchTogetherEnvelope_Sync)(nil),
 		(*WatchTogetherEnvelope_Event)(nil),
 	}
-	file_suyori_api_v1_public_proto_msgTypes[96].OneofWrappers = []any{}
-	file_suyori_api_v1_public_proto_msgTypes[98].OneofWrappers = []any{}
-	file_suyori_api_v1_public_proto_msgTypes[99].OneofWrappers = []any{
+	file_suyori_api_v1_public_proto_msgTypes[97].OneofWrappers = []any{}
+	file_suyori_api_v1_public_proto_msgTypes[99].OneofWrappers = []any{}
+	file_suyori_api_v1_public_proto_msgTypes[100].OneofWrappers = []any{
 		(*ImportUserDataRequest_Options)(nil),
 		(*ImportUserDataRequest_ArchiveChunk)(nil),
 	}
@@ -7668,7 +7772,7 @@ func file_suyori_api_v1_public_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_suyori_api_v1_public_proto_rawDesc), len(file_suyori_api_v1_public_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   101,
+			NumMessages:   102,
 			NumExtensions: 0,
 			NumServices:   8,
 		},

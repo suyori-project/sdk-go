@@ -19,6 +19,7 @@ import (
 	commonv1 "github.com/suyori-project/sdk-go/gen/suyori/common/v1"
 	opsv1 "github.com/suyori-project/sdk-go/gen/suyori/ops/v1"
 	"github.com/suyori-project/sdk-go/gen/suyori/ops/v1/opsv1connect"
+	pluginv1 "github.com/suyori-project/sdk-go/gen/suyori/plugin/v1"
 	"github.com/suyori-project/sdk-go/secrets"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
@@ -195,5 +196,117 @@ func TestWireInteropProtoAndJSON(t *testing.T) {
 	slog.New(slog.NewJSONHandler(&logBuf, nil)).Info("client init", "token", token)
 	if strings.Contains(logBuf.String(), token.Expose()) {
 		t.Fatalf("slog leaked bearer token: %s", logBuf.String())
+	}
+}
+
+func TestContractsV1WireFieldsProtoAndJSON(t *testing.T) {
+	t.Parallel()
+
+	mock := &mockPublicHandlers{}
+	ts := newMockPublicServer(t, mock)
+	updatedAt := timestamppb.New(time.Date(2026, 12, 23, 0, 0, 0, 0, time.UTC))
+
+	encodings := []struct {
+		name string
+		opts []connect.ClientOption
+		json bool
+	}{
+		{name: "application/proto"},
+		{name: "application/json", opts: []connect.ClientOption{connect.WithProtoJSON()}, json: true},
+	}
+
+	for _, enc := range encodings {
+		t.Run(enc.name, func(t *testing.T) {
+			pub := client.NewPublicClient(ts.Client(), ts.URL, enc.opts...)
+
+			entryResp, err := pub.Library.GetLibraryEntry(t.Context(), connect.NewRequest(&apiv1.GetLibraryEntryRequest{
+				ProfileId:        "prof-1",
+				CanonicalMediaId: "media-0196",
+			}))
+			if err != nil {
+				t.Fatalf("GetLibraryEntry(%s) error = %v", enc.name, err)
+			}
+			resume := entryResp.Msg.GetEntry().GetResume()
+			if resume == nil || resume.CanonicalEpisodeId == nil || *resume.CanonicalEpisodeId != "ep-0" {
+				t.Fatalf("LibraryEntry.Resume = %+v, want episode ep-0", resume)
+			}
+			if resume.GetPositionSeconds() != 420.5 || resume.GetDurationSeconds() != 1440 {
+				t.Fatalf("LibraryEntry.Resume timing = (%v, %v), want (420.5, 1440)", resume.GetPositionSeconds(), resume.GetDurationSeconds())
+			}
+
+			mediaResp, err := pub.Media.GetMedia(t.Context(), connect.NewRequest(&apiv1.GetMediaRequest{
+				ProfileId:        "prof-1",
+				CanonicalMediaId: "media-0196",
+			}))
+			if err != nil {
+				t.Fatalf("GetMedia(%s) error = %v", enc.name, err)
+			}
+			episodes := mediaResp.Msg.GetEpisodes()
+			if len(episodes) != 2 {
+				t.Fatalf("len(Episodes) = %d, want 2", len(episodes))
+			}
+			epZero := episodes[0].GetEpisodeRef()
+			if epZero.EpisodeNumber == nil || *epZero.EpisodeNumber != 0 || epZero.SeasonNumber == nil || *epZero.SeasonNumber != 0 {
+				t.Fatalf("episode 0 ref = %+v, want explicit SeasonNumber=0 and EpisodeNumber=0", epZero)
+			}
+			epUnset := episodes[1].GetEpisodeRef()
+			if epUnset.EpisodeNumber != nil || epUnset.SeasonNumber != nil {
+				t.Fatalf("unset episode ref = %+v, want nil SeasonNumber and EpisodeNumber", epUnset)
+			}
+
+			progress := mediaResp.Msg.GetEpisodeProgress()
+			if len(progress) != 2 {
+				t.Fatalf("len(EpisodeProgress) = %d, want 2", len(progress))
+			}
+			if progress[0].CanonicalEpisodeId == nil || *progress[0].CanonicalEpisodeId != "ep-0" {
+				t.Fatalf("EpisodeProgress[0] = %+v, want ep-0", progress[0])
+			}
+			if progress[1].CanonicalEpisodeId != nil || progress[1].GetPositionSeconds() != 90 {
+				t.Fatalf("EpisodeProgress[1] = %+v, want title-level resume at 90s", progress[1])
+			}
+
+			remote := &pluginv1.RemoteLibraryEntry{
+				ExternalId: &commonv1.ExternalId{Provider: "tracker", Domain: commonv1.MediaDomain_MEDIA_DOMAIN_ANIME, Value: "42"},
+				Status:     commonv1.WatchStatus_WATCH_STATUS_WATCHING,
+				WatchedEpisodes: []*commonv1.EpisodeRef{
+					{
+						CanonicalEpisodeId: "ep-0",
+						CanonicalMediaId:   "media-0196",
+						Kind:               commonv1.EpisodeKind_EPISODE_KIND_SPECIAL,
+						EpisodeNumber:      proto.Uint32(0),
+					},
+				},
+				UpdatedAt:        updatedAt,
+				ClearScore:       true,
+				ClearNotes:       true,
+				ClearCustomLists: true,
+				ClearStartedAt:   true,
+				ClearCompletedAt: true,
+			}
+			var wire []byte
+			if enc.json {
+				wire, err = protojson.Marshal(remote)
+			} else {
+				wire, err = proto.Marshal(remote)
+			}
+			if err != nil {
+				t.Fatalf("marshal RemoteLibraryEntry(%s): %v", enc.name, err)
+			}
+			var decoded pluginv1.RemoteLibraryEntry
+			if enc.json {
+				err = protojson.Unmarshal(wire, &decoded)
+			} else {
+				err = proto.Unmarshal(wire, &decoded)
+			}
+			if err != nil {
+				t.Fatalf("unmarshal RemoteLibraryEntry(%s): %v", enc.name, err)
+			}
+			if !decoded.GetClearStartedAt() || !decoded.GetClearCompletedAt() || !decoded.GetClearScore() || !decoded.GetClearNotes() || !decoded.GetClearCustomLists() {
+				t.Fatalf("decoded RemoteLibraryEntry clear flags = %+v, want all true", &decoded)
+			}
+			if len(decoded.GetWatchedEpisodes()) != 1 || decoded.GetWatchedEpisodes()[0].EpisodeNumber == nil || *decoded.GetWatchedEpisodes()[0].EpisodeNumber != 0 {
+				t.Fatalf("decoded WatchedEpisodes = %+v, want explicit EpisodeNumber=0", decoded.GetWatchedEpisodes())
+			}
+		})
 	}
 }

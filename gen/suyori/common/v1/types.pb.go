@@ -1094,11 +1094,12 @@ type EpisodeRef struct {
 	CanonicalMediaId   string                 `protobuf:"bytes,2,opt,name=canonical_media_id,json=canonicalMediaId,proto3" json:"canonical_media_id,omitempty"`
 	Kind               EpisodeKind            `protobuf:"varint,3,opt,name=kind,proto3,enum=suyori.common.v1.EpisodeKind" json:"kind,omitempty"`
 	SeasonNumber       *uint32                `protobuf:"varint,4,opt,name=season_number,json=seasonNumber,proto3,oneof" json:"season_number,omitempty"`
-	EpisodeNumber      uint32                 `protobuf:"varint,5,opt,name=episode_number,json=episodeNumber,proto3" json:"episode_number,omitempty"`
-	AbsoluteNumber     *uint32                `protobuf:"varint,6,opt,name=absolute_number,json=absoluteNumber,proto3,oneof" json:"absolute_number,omitempty"`
-	ExternalIds        []*ExternalId          `protobuf:"bytes,7,rep,name=external_ids,json=externalIds,proto3" json:"external_ids,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// Explicit presence distinguishes Episode 0 (specials/prologues) from unset.
+	EpisodeNumber  *uint32       `protobuf:"varint,5,opt,name=episode_number,json=episodeNumber,proto3,oneof" json:"episode_number,omitempty"`
+	AbsoluteNumber *uint32       `protobuf:"varint,6,opt,name=absolute_number,json=absoluteNumber,proto3,oneof" json:"absolute_number,omitempty"`
+	ExternalIds    []*ExternalId `protobuf:"bytes,7,rep,name=external_ids,json=externalIds,proto3" json:"external_ids,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *EpisodeRef) Reset() {
@@ -1160,8 +1161,8 @@ func (x *EpisodeRef) GetSeasonNumber() uint32 {
 }
 
 func (x *EpisodeRef) GetEpisodeNumber() uint32 {
-	if x != nil {
-		return x.EpisodeNumber
+	if x != nil && x.EpisodeNumber != nil {
+		return *x.EpisodeNumber
 	}
 	return 0
 }
@@ -1750,17 +1751,18 @@ const file_suyori_common_v1_types_proto_rawDesc = "" +
 	"\fCanonicalRef\x12!\n" +
 	"\fcanonical_id\x18\x01 \x01(\tR\vcanonicalId\x125\n" +
 	"\x06domain\x18\x02 \x01(\x0e2\x1d.suyori.common.v1.MediaDomainR\x06domain\x12?\n" +
-	"\fexternal_ids\x18\x03 \x03(\v2\x1c.suyori.common.v1.ExternalIdR\vexternalIds\"\x85\x03\n" +
+	"\fexternal_ids\x18\x03 \x03(\v2\x1c.suyori.common.v1.ExternalIdR\vexternalIds\"\x9d\x03\n" +
 	"\n" +
 	"EpisodeRef\x120\n" +
 	"\x14canonical_episode_id\x18\x01 \x01(\tR\x12canonicalEpisodeId\x12,\n" +
 	"\x12canonical_media_id\x18\x02 \x01(\tR\x10canonicalMediaId\x121\n" +
 	"\x04kind\x18\x03 \x01(\x0e2\x1d.suyori.common.v1.EpisodeKindR\x04kind\x12(\n" +
-	"\rseason_number\x18\x04 \x01(\rH\x00R\fseasonNumber\x88\x01\x01\x12%\n" +
-	"\x0eepisode_number\x18\x05 \x01(\rR\repisodeNumber\x12,\n" +
-	"\x0fabsolute_number\x18\x06 \x01(\rH\x01R\x0eabsoluteNumber\x88\x01\x01\x12?\n" +
+	"\rseason_number\x18\x04 \x01(\rH\x00R\fseasonNumber\x88\x01\x01\x12*\n" +
+	"\x0eepisode_number\x18\x05 \x01(\rH\x01R\repisodeNumber\x88\x01\x01\x12,\n" +
+	"\x0fabsolute_number\x18\x06 \x01(\rH\x02R\x0eabsoluteNumber\x88\x01\x01\x12?\n" +
 	"\fexternal_ids\x18\a \x03(\v2\x1c.suyori.common.v1.ExternalIdR\vexternalIdsB\x10\n" +
-	"\x0e_season_numberB\x12\n" +
+	"\x0e_season_numberB\x11\n" +
+	"\x0f_episode_numberB\x12\n" +
 	"\x10_absolute_number\"A\n" +
 	"\rLocalizedText\x12\x1a\n" +
 	"\blanguage\x18\x01 \x01(\tR\blanguage\x12\x14\n" +
