@@ -40,8 +40,13 @@ type LibraryCapabilities struct {
 	SupportsOauthLinking       bool                   `protobuf:"varint,13,opt,name=supports_oauth_linking,json=supportsOauthLinking,proto3" json:"supports_oauth_linking,omitempty"`
 	ScoreMax                   uint32                 `protobuf:"varint,14,opt,name=score_max,json=scoreMax,proto3" json:"score_max,omitempty"`
 	ScoreStep                  float32                `protobuf:"fixed32,15,opt,name=score_step,json=scoreStep,proto3" json:"score_step,omitempty"`
-	unknownFields              protoimpl.UnknownFields
-	sizeCache                  protoimpl.SizeCache
+	// Canonical external ID namespace natively emitted and preferred by this tracker.
+	NativeIdProvider string `protobuf:"bytes,16,opt,name=native_id_provider,json=nativeIdProvider,proto3" json:"native_id_provider,omitempty"`
+	// External ID namespaces accepted by this tracker, ordered by preference.
+	// Any provider-specific aliases are owned and normalized by the plugin.
+	SupportedIdProviders []string `protobuf:"bytes,17,rep,name=supported_id_providers,json=supportedIdProviders,proto3" json:"supported_id_providers,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *LibraryCapabilities) Reset() {
@@ -177,6 +182,20 @@ func (x *LibraryCapabilities) GetScoreStep() float32 {
 		return x.ScoreStep
 	}
 	return 0
+}
+
+func (x *LibraryCapabilities) GetNativeIdProvider() string {
+	if x != nil {
+		return x.NativeIdProvider
+	}
+	return ""
+}
+
+func (x *LibraryCapabilities) GetSupportedIdProviders() []string {
+	if x != nil {
+		return x.SupportedIdProviders
+	}
+	return nil
 }
 
 type TrackerAuthContext struct {
@@ -1391,7 +1410,7 @@ var File_suyori_plugin_v1_library_proto protoreflect.FileDescriptor
 
 const file_suyori_plugin_v1_library_proto_rawDesc = "" +
 	"\n" +
-	"\x1esuyori/plugin/v1/library.proto\x12\x10suyori.plugin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1csuyori/common/v1/types.proto\"\x8f\x06\n" +
+	"\x1esuyori/plugin/v1/library.proto\x12\x10suyori.plugin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1csuyori/common/v1/types.proto\"\xf3\x06\n" +
 	"\x13LibraryCapabilities\x12J\n" +
 	"\x11supported_domains\x18\x01 \x03(\x0e2\x1d.suyori.common.v1.MediaDomainR\x10supportedDomains\x12L\n" +
 	"\x12supported_statuses\x18\x02 \x03(\x0e2\x1d.suyori.common.v1.WatchStatusR\x11supportedStatuses\x12#\n" +
@@ -1409,7 +1428,9 @@ const file_suyori_plugin_v1_library_proto_rawDesc = "" +
 	"\x16supports_oauth_linking\x18\r \x01(\bR\x14supportsOauthLinking\x12\x1b\n" +
 	"\tscore_max\x18\x0e \x01(\rR\bscoreMax\x12\x1d\n" +
 	"\n" +
-	"score_step\x18\x0f \x01(\x02R\tscoreStep\"\xbe\x01\n" +
+	"score_step\x18\x0f \x01(\x02R\tscoreStep\x12,\n" +
+	"\x12native_id_provider\x18\x10 \x01(\tR\x10nativeIdProvider\x124\n" +
+	"\x16supported_id_providers\x18\x11 \x03(\tR\x14supportedIdProviders\"\xbe\x01\n" +
 	"\x12TrackerAuthContext\x12%\n" +
 	"\x0eaccount_handle\x18\x01 \x01(\tR\raccountHandle\x12!\n" +
 	"\faccess_token\x18\x02 \x01(\tR\vaccessToken\x12#\n" +

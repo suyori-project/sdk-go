@@ -90,8 +90,11 @@ type SubtitleCapabilities struct {
 	SupportsReleaseTitleSearch    bool                   `protobuf:"varint,4,opt,name=supports_release_title_search,json=supportsReleaseTitleSearch,proto3" json:"supports_release_title_search,omitempty"`
 	SupportsHearingImpairedFilter bool                   `protobuf:"varint,5,opt,name=supports_hearing_impaired_filter,json=supportsHearingImpairedFilter,proto3" json:"supports_hearing_impaired_filter,omitempty"`
 	SupportsForcedFilter          bool                   `protobuf:"varint,6,opt,name=supports_forced_filter,json=supportsForcedFilter,proto3" json:"supports_forced_filter,omitempty"`
-	unknownFields                 protoimpl.UnknownFields
-	sizeCache                     protoimpl.SizeCache
+	// Normalized file hash algorithm identifiers supported by this plugin
+	// (intersected with StorageCapabilities.hash_algorithms by Core).
+	SupportedHashAlgorithms []string `protobuf:"bytes,7,rep,name=supported_hash_algorithms,json=supportedHashAlgorithms,proto3" json:"supported_hash_algorithms,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *SubtitleCapabilities) Reset() {
@@ -164,6 +167,13 @@ func (x *SubtitleCapabilities) GetSupportsForcedFilter() bool {
 		return x.SupportsForcedFilter
 	}
 	return false
+}
+
+func (x *SubtitleCapabilities) GetSupportedHashAlgorithms() []string {
+	if x != nil {
+		return x.SupportedHashAlgorithms
+	}
+	return nil
 }
 
 type GetSubtitleCapabilitiesRequest struct {
@@ -369,11 +379,14 @@ type SearchSubtitlesRequest struct {
 	Media     *v1.CanonicalRef       `protobuf:"bytes,1,opt,name=media,proto3" json:"media,omitempty"`
 	Episode   *v1.EpisodeRef         `protobuf:"bytes,2,opt,name=episode,proto3,oneof" json:"episode,omitempty"`
 	Languages []string               `protobuf:"bytes,3,rep,name=languages,proto3" json:"languages,omitempty"`
-	// OpenSubtitles moviehash for the selected file. Empty if unknown.
+	// Legacy single file hash retained for v1.0 compatibility. Prefer file_hashes.
 	FileHash     string `protobuf:"bytes,4,opt,name=file_hash,json=fileHash,proto3" json:"file_hash,omitempty"`
 	ReleaseTitle string `protobuf:"bytes,5,opt,name=release_title,json=releaseTitle,proto3" json:"release_title,omitempty"`
 	// Optional base filename for matching. Never include a directory or URL.
-	FileName      *string `protobuf:"bytes,6,opt,name=file_name,json=fileName,proto3,oneof" json:"file_name,omitempty"`
+	FileName *string `protobuf:"bytes,6,opt,name=file_name,json=fileName,proto3,oneof" json:"file_name,omitempty"`
+	// File digests keyed by normalized hash algorithm name matching
+	// SubtitleCapabilities.supported_hash_algorithms.
+	FileHashes    map[string]string `protobuf:"bytes,7,rep,name=file_hashes,json=fileHashes,proto3" json:"file_hashes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -448,6 +461,13 @@ func (x *SearchSubtitlesRequest) GetFileName() string {
 		return *x.FileName
 	}
 	return ""
+}
+
+func (x *SearchSubtitlesRequest) GetFileHashes() map[string]string {
+	if x != nil {
+		return x.FileHashes
+	}
+	return nil
 }
 
 type SearchSubtitlesResponse struct {
@@ -2491,14 +2511,15 @@ var File_suyori_plugin_v1_playback_proto protoreflect.FileDescriptor
 
 const file_suyori_plugin_v1_playback_proto_rawDesc = "" +
 	"\n" +
-	"\x1fsuyori/plugin/v1/playback.proto\x12\x10suyori.plugin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1csuyori/common/v1/types.proto\x1a\x1dsuyori/plugin/v1/source.proto\"\x8c\x03\n" +
+	"\x1fsuyori/plugin/v1/playback.proto\x12\x10suyori.plugin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1csuyori/common/v1/types.proto\x1a\x1dsuyori/plugin/v1/source.proto\"\xc8\x03\n" +
 	"\x14SubtitleCapabilities\x12J\n" +
 	"\x11supported_domains\x18\x01 \x03(\x0e2\x1d.suyori.common.v1.MediaDomainR\x10supportedDomains\x12+\n" +
 	"\x11supported_formats\x18\x02 \x03(\tR\x10supportedFormats\x129\n" +
 	"\x19supports_file_hash_search\x18\x03 \x01(\bR\x16supportsFileHashSearch\x12A\n" +
 	"\x1dsupports_release_title_search\x18\x04 \x01(\bR\x1asupportsReleaseTitleSearch\x12G\n" +
 	" supports_hearing_impaired_filter\x18\x05 \x01(\bR\x1dsupportsHearingImpairedFilter\x124\n" +
-	"\x16supports_forced_filter\x18\x06 \x01(\bR\x14supportsForcedFilter\" \n" +
+	"\x16supports_forced_filter\x18\x06 \x01(\bR\x14supportsForcedFilter\x12:\n" +
+	"\x19supported_hash_algorithms\x18\a \x03(\tR\x17supportedHashAlgorithms\" \n" +
 	"\x1eGetSubtitleCapabilitiesRequest\"m\n" +
 	"\x1fGetSubtitleCapabilitiesResponse\x12J\n" +
 	"\fcapabilities\x18\x01 \x01(\v2&.suyori.plugin.v1.SubtitleCapabilitiesR\fcapabilities\"\xe2\x02\n" +
@@ -2515,14 +2536,19 @@ const file_suyori_plugin_v1_playback_proto_rawDesc = "" +
 	"\x03url\x18\n" +
 	" \x01(\tH\x01R\x03url\x88\x01\x01B\x13\n" +
 	"\x11_match_confidenceB\x06\n" +
-	"\x04_url\"\xa7\x02\n" +
+	"\x04_url\"\xc1\x03\n" +
 	"\x16SearchSubtitlesRequest\x124\n" +
 	"\x05media\x18\x01 \x01(\v2\x1e.suyori.common.v1.CanonicalRefR\x05media\x12;\n" +
 	"\aepisode\x18\x02 \x01(\v2\x1c.suyori.common.v1.EpisodeRefH\x00R\aepisode\x88\x01\x01\x12\x1c\n" +
 	"\tlanguages\x18\x03 \x03(\tR\tlanguages\x12\x1b\n" +
 	"\tfile_hash\x18\x04 \x01(\tR\bfileHash\x12#\n" +
 	"\rrelease_title\x18\x05 \x01(\tR\freleaseTitle\x12 \n" +
-	"\tfile_name\x18\x06 \x01(\tH\x01R\bfileName\x88\x01\x01B\n" +
+	"\tfile_name\x18\x06 \x01(\tH\x01R\bfileName\x88\x01\x01\x12Y\n" +
+	"\vfile_hashes\x18\a \x03(\v28.suyori.plugin.v1.SearchSubtitlesRequest.FileHashesEntryR\n" +
+	"fileHashes\x1a=\n" +
+	"\x0fFileHashesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\n" +
 	"\n" +
 	"\b_episodeB\f\n" +
 	"\n" +
@@ -2761,7 +2787,7 @@ func file_suyori_plugin_v1_playback_proto_rawDescGZIP() []byte {
 }
 
 var file_suyori_plugin_v1_playback_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_suyori_plugin_v1_playback_proto_msgTypes = make([]protoimpl.MessageInfo, 39)
+var file_suyori_plugin_v1_playback_proto_msgTypes = make([]protoimpl.MessageInfo, 40)
 var file_suyori_plugin_v1_playback_proto_goTypes = []any{
 	(MediaSegmentKind)(0),                     // 0: suyori.plugin.v1.MediaSegmentKind
 	(*SubtitleCapabilities)(nil),              // 1: suyori.plugin.v1.SubtitleCapabilities
@@ -2800,97 +2826,99 @@ var file_suyori_plugin_v1_playback_proto_goTypes = []any{
 	(*GenerateTrickplayResponse)(nil),         // 34: suyori.plugin.v1.GenerateTrickplayResponse
 	(*StopTransformSessionRequest)(nil),       // 35: suyori.plugin.v1.StopTransformSessionRequest
 	(*StopTransformSessionResponse)(nil),      // 36: suyori.plugin.v1.StopTransformSessionResponse
-	nil,                                       // 37: suyori.plugin.v1.GetChaptersRequest.RequiredHeadersEntry
-	nil,                                       // 38: suyori.plugin.v1.GetTrickplayRequest.RequiredHeadersEntry
-	nil,                                       // 39: suyori.plugin.v1.StartTransformSessionResponse.HeadersEntry
-	(v1.MediaDomain)(0),                       // 40: suyori.common.v1.MediaDomain
-	(*v1.CanonicalRef)(nil),                   // 41: suyori.common.v1.CanonicalRef
-	(*v1.EpisodeRef)(nil),                     // 42: suyori.common.v1.EpisodeRef
-	(v1.DeliveryMode)(0),                      // 43: suyori.common.v1.DeliveryMode
-	(v1.HardwareAccelKind)(0),                 // 44: suyori.common.v1.HardwareAccelKind
-	(*MediaStreamDescriptor)(nil),             // 45: suyori.plugin.v1.MediaStreamDescriptor
-	(*v1.ClientCapabilities)(nil),             // 46: suyori.common.v1.ClientCapabilities
-	(v1.HdrProfile)(0),                        // 47: suyori.common.v1.HdrProfile
-	(v1.DolbyVisionProfile)(0),                // 48: suyori.common.v1.DolbyVisionProfile
-	(*timestamppb.Timestamp)(nil),             // 49: google.protobuf.Timestamp
+	nil,                                       // 37: suyori.plugin.v1.SearchSubtitlesRequest.FileHashesEntry
+	nil,                                       // 38: suyori.plugin.v1.GetChaptersRequest.RequiredHeadersEntry
+	nil,                                       // 39: suyori.plugin.v1.GetTrickplayRequest.RequiredHeadersEntry
+	nil,                                       // 40: suyori.plugin.v1.StartTransformSessionResponse.HeadersEntry
+	(v1.MediaDomain)(0),                       // 41: suyori.common.v1.MediaDomain
+	(*v1.CanonicalRef)(nil),                   // 42: suyori.common.v1.CanonicalRef
+	(*v1.EpisodeRef)(nil),                     // 43: suyori.common.v1.EpisodeRef
+	(v1.DeliveryMode)(0),                      // 44: suyori.common.v1.DeliveryMode
+	(v1.HardwareAccelKind)(0),                 // 45: suyori.common.v1.HardwareAccelKind
+	(*MediaStreamDescriptor)(nil),             // 46: suyori.plugin.v1.MediaStreamDescriptor
+	(*v1.ClientCapabilities)(nil),             // 47: suyori.common.v1.ClientCapabilities
+	(v1.HdrProfile)(0),                        // 48: suyori.common.v1.HdrProfile
+	(v1.DolbyVisionProfile)(0),                // 49: suyori.common.v1.DolbyVisionProfile
+	(*timestamppb.Timestamp)(nil),             // 50: google.protobuf.Timestamp
 }
 var file_suyori_plugin_v1_playback_proto_depIdxs = []int32{
-	40, // 0: suyori.plugin.v1.SubtitleCapabilities.supported_domains:type_name -> suyori.common.v1.MediaDomain
+	41, // 0: suyori.plugin.v1.SubtitleCapabilities.supported_domains:type_name -> suyori.common.v1.MediaDomain
 	1,  // 1: suyori.plugin.v1.GetSubtitleCapabilitiesResponse.capabilities:type_name -> suyori.plugin.v1.SubtitleCapabilities
-	41, // 2: suyori.plugin.v1.SearchSubtitlesRequest.media:type_name -> suyori.common.v1.CanonicalRef
-	42, // 3: suyori.plugin.v1.SearchSubtitlesRequest.episode:type_name -> suyori.common.v1.EpisodeRef
-	4,  // 4: suyori.plugin.v1.SearchSubtitlesResponse.tracks:type_name -> suyori.plugin.v1.SubtitleTrack
-	40, // 5: suyori.plugin.v1.EnrichmentCapabilities.supported_domains:type_name -> suyori.common.v1.MediaDomain
-	0,  // 6: suyori.plugin.v1.EnrichmentCapabilities.supported_segment_kinds:type_name -> suyori.plugin.v1.MediaSegmentKind
-	9,  // 7: suyori.plugin.v1.GetEnrichmentCapabilitiesResponse.capabilities:type_name -> suyori.plugin.v1.EnrichmentCapabilities
-	0,  // 8: suyori.plugin.v1.MediaSegment.kind:type_name -> suyori.plugin.v1.MediaSegmentKind
-	41, // 9: suyori.plugin.v1.GetPlaybackSegmentsRequest.media:type_name -> suyori.common.v1.CanonicalRef
-	42, // 10: suyori.plugin.v1.GetPlaybackSegmentsRequest.episode:type_name -> suyori.common.v1.EpisodeRef
-	12, // 11: suyori.plugin.v1.GetPlaybackSegmentsResponse.segments:type_name -> suyori.plugin.v1.MediaSegment
-	41, // 12: suyori.plugin.v1.GetChaptersRequest.media:type_name -> suyori.common.v1.CanonicalRef
-	42, // 13: suyori.plugin.v1.GetChaptersRequest.episode:type_name -> suyori.common.v1.EpisodeRef
-	37, // 14: suyori.plugin.v1.GetChaptersRequest.required_headers:type_name -> suyori.plugin.v1.GetChaptersRequest.RequiredHeadersEntry
-	13, // 15: suyori.plugin.v1.GetChaptersResponse.chapters:type_name -> suyori.plugin.v1.ChapterMark
-	41, // 16: suyori.plugin.v1.GetTrickplayRequest.media:type_name -> suyori.common.v1.CanonicalRef
-	42, // 17: suyori.plugin.v1.GetTrickplayRequest.episode:type_name -> suyori.common.v1.EpisodeRef
-	38, // 18: suyori.plugin.v1.GetTrickplayRequest.required_headers:type_name -> suyori.plugin.v1.GetTrickplayRequest.RequiredHeadersEntry
-	14, // 19: suyori.plugin.v1.GetTrickplayResponse.sheet:type_name -> suyori.plugin.v1.TrickplaySheet
-	43, // 20: suyori.plugin.v1.TransformCapabilities.supported_modes:type_name -> suyori.common.v1.DeliveryMode
-	44, // 21: suyori.plugin.v1.TransformCapabilities.hardware_accel:type_name -> suyori.common.v1.HardwareAccelKind
-	21, // 22: suyori.plugin.v1.GetTransformCapabilitiesResponse.capabilities:type_name -> suyori.plugin.v1.TransformCapabilities
-	45, // 23: suyori.plugin.v1.PlanTransformRequest.source_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
-	46, // 24: suyori.plugin.v1.PlanTransformRequest.client:type_name -> suyori.common.v1.ClientCapabilities
-	22, // 25: suyori.plugin.v1.PlanTransformRequest.limits:type_name -> suyori.plugin.v1.TransformPolicyLimits
-	43, // 26: suyori.plugin.v1.PlanTransformResponse.planned_mode:type_name -> suyori.common.v1.DeliveryMode
-	44, // 27: suyori.plugin.v1.PlanTransformResponse.planned_hw_accel:type_name -> suyori.common.v1.HardwareAccelKind
-	45, // 28: suyori.plugin.v1.StartTransformSessionRequest.source_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
-	46, // 29: suyori.plugin.v1.StartTransformSessionRequest.client:type_name -> suyori.common.v1.ClientCapabilities
-	22, // 30: suyori.plugin.v1.StartTransformSessionRequest.limits:type_name -> suyori.plugin.v1.TransformPolicyLimits
-	43, // 31: suyori.plugin.v1.StartTransformSessionResponse.active_mode:type_name -> suyori.common.v1.DeliveryMode
-	39, // 32: suyori.plugin.v1.StartTransformSessionResponse.headers:type_name -> suyori.plugin.v1.StartTransformSessionResponse.HeadersEntry
-	4,  // 33: suyori.plugin.v1.StartTransformSessionResponse.embedded_subtitles:type_name -> suyori.plugin.v1.SubtitleTrack
-	13, // 34: suyori.plugin.v1.StartTransformSessionResponse.chapters:type_name -> suyori.plugin.v1.ChapterMark
-	14, // 35: suyori.plugin.v1.StartTransformSessionResponse.trickplay:type_name -> suyori.plugin.v1.TrickplaySheet
-	45, // 36: suyori.plugin.v1.StartTransformSessionResponse.output_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
-	45, // 37: suyori.plugin.v1.ProbeMediaRequest.source_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
-	47, // 38: suyori.plugin.v1.ProbeMediaResponse.hdr_profile:type_name -> suyori.common.v1.HdrProfile
-	48, // 39: suyori.plugin.v1.ProbeMediaResponse.dolby_vision_profile:type_name -> suyori.common.v1.DolbyVisionProfile
-	30, // 40: suyori.plugin.v1.ProbeMediaResponse.audio_tracks:type_name -> suyori.plugin.v1.ProbedAudioTrack
-	31, // 41: suyori.plugin.v1.ProbeMediaResponse.subtitle_tracks:type_name -> suyori.plugin.v1.ProbedSubtitleTrack
-	45, // 42: suyori.plugin.v1.GenerateTrickplayRequest.source_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
-	14, // 43: suyori.plugin.v1.GenerateTrickplayResponse.trickplay:type_name -> suyori.plugin.v1.TrickplaySheet
-	49, // 44: suyori.plugin.v1.GenerateTrickplayResponse.expires_at:type_name -> google.protobuf.Timestamp
-	2,  // 45: suyori.plugin.v1.SubtitlesPluginService.GetSubtitleCapabilities:input_type -> suyori.plugin.v1.GetSubtitleCapabilitiesRequest
-	5,  // 46: suyori.plugin.v1.SubtitlesPluginService.SearchSubtitles:input_type -> suyori.plugin.v1.SearchSubtitlesRequest
-	7,  // 47: suyori.plugin.v1.SubtitlesPluginService.FetchSubtitle:input_type -> suyori.plugin.v1.FetchSubtitleRequest
-	10, // 48: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetEnrichmentCapabilities:input_type -> suyori.plugin.v1.GetEnrichmentCapabilitiesRequest
-	15, // 49: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetPlaybackSegments:input_type -> suyori.plugin.v1.GetPlaybackSegmentsRequest
-	17, // 50: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetChapters:input_type -> suyori.plugin.v1.GetChaptersRequest
-	19, // 51: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetTrickplay:input_type -> suyori.plugin.v1.GetTrickplayRequest
-	29, // 52: suyori.plugin.v1.PlaybackTransformPluginService.ProbeMedia:input_type -> suyori.plugin.v1.ProbeMediaRequest
-	33, // 53: suyori.plugin.v1.PlaybackTransformPluginService.GenerateTrickplay:input_type -> suyori.plugin.v1.GenerateTrickplayRequest
-	23, // 54: suyori.plugin.v1.PlaybackTransformPluginService.GetTransformCapabilities:input_type -> suyori.plugin.v1.GetTransformCapabilitiesRequest
-	25, // 55: suyori.plugin.v1.PlaybackTransformPluginService.PlanTransform:input_type -> suyori.plugin.v1.PlanTransformRequest
-	27, // 56: suyori.plugin.v1.PlaybackTransformPluginService.StartTransformSession:input_type -> suyori.plugin.v1.StartTransformSessionRequest
-	35, // 57: suyori.plugin.v1.PlaybackTransformPluginService.StopTransformSession:input_type -> suyori.plugin.v1.StopTransformSessionRequest
-	3,  // 58: suyori.plugin.v1.SubtitlesPluginService.GetSubtitleCapabilities:output_type -> suyori.plugin.v1.GetSubtitleCapabilitiesResponse
-	6,  // 59: suyori.plugin.v1.SubtitlesPluginService.SearchSubtitles:output_type -> suyori.plugin.v1.SearchSubtitlesResponse
-	8,  // 60: suyori.plugin.v1.SubtitlesPluginService.FetchSubtitle:output_type -> suyori.plugin.v1.FetchSubtitleResponse
-	11, // 61: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetEnrichmentCapabilities:output_type -> suyori.plugin.v1.GetEnrichmentCapabilitiesResponse
-	16, // 62: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetPlaybackSegments:output_type -> suyori.plugin.v1.GetPlaybackSegmentsResponse
-	18, // 63: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetChapters:output_type -> suyori.plugin.v1.GetChaptersResponse
-	20, // 64: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetTrickplay:output_type -> suyori.plugin.v1.GetTrickplayResponse
-	32, // 65: suyori.plugin.v1.PlaybackTransformPluginService.ProbeMedia:output_type -> suyori.plugin.v1.ProbeMediaResponse
-	34, // 66: suyori.plugin.v1.PlaybackTransformPluginService.GenerateTrickplay:output_type -> suyori.plugin.v1.GenerateTrickplayResponse
-	24, // 67: suyori.plugin.v1.PlaybackTransformPluginService.GetTransformCapabilities:output_type -> suyori.plugin.v1.GetTransformCapabilitiesResponse
-	26, // 68: suyori.plugin.v1.PlaybackTransformPluginService.PlanTransform:output_type -> suyori.plugin.v1.PlanTransformResponse
-	28, // 69: suyori.plugin.v1.PlaybackTransformPluginService.StartTransformSession:output_type -> suyori.plugin.v1.StartTransformSessionResponse
-	36, // 70: suyori.plugin.v1.PlaybackTransformPluginService.StopTransformSession:output_type -> suyori.plugin.v1.StopTransformSessionResponse
-	58, // [58:71] is the sub-list for method output_type
-	45, // [45:58] is the sub-list for method input_type
-	45, // [45:45] is the sub-list for extension type_name
-	45, // [45:45] is the sub-list for extension extendee
-	0,  // [0:45] is the sub-list for field type_name
+	42, // 2: suyori.plugin.v1.SearchSubtitlesRequest.media:type_name -> suyori.common.v1.CanonicalRef
+	43, // 3: suyori.plugin.v1.SearchSubtitlesRequest.episode:type_name -> suyori.common.v1.EpisodeRef
+	37, // 4: suyori.plugin.v1.SearchSubtitlesRequest.file_hashes:type_name -> suyori.plugin.v1.SearchSubtitlesRequest.FileHashesEntry
+	4,  // 5: suyori.plugin.v1.SearchSubtitlesResponse.tracks:type_name -> suyori.plugin.v1.SubtitleTrack
+	41, // 6: suyori.plugin.v1.EnrichmentCapabilities.supported_domains:type_name -> suyori.common.v1.MediaDomain
+	0,  // 7: suyori.plugin.v1.EnrichmentCapabilities.supported_segment_kinds:type_name -> suyori.plugin.v1.MediaSegmentKind
+	9,  // 8: suyori.plugin.v1.GetEnrichmentCapabilitiesResponse.capabilities:type_name -> suyori.plugin.v1.EnrichmentCapabilities
+	0,  // 9: suyori.plugin.v1.MediaSegment.kind:type_name -> suyori.plugin.v1.MediaSegmentKind
+	42, // 10: suyori.plugin.v1.GetPlaybackSegmentsRequest.media:type_name -> suyori.common.v1.CanonicalRef
+	43, // 11: suyori.plugin.v1.GetPlaybackSegmentsRequest.episode:type_name -> suyori.common.v1.EpisodeRef
+	12, // 12: suyori.plugin.v1.GetPlaybackSegmentsResponse.segments:type_name -> suyori.plugin.v1.MediaSegment
+	42, // 13: suyori.plugin.v1.GetChaptersRequest.media:type_name -> suyori.common.v1.CanonicalRef
+	43, // 14: suyori.plugin.v1.GetChaptersRequest.episode:type_name -> suyori.common.v1.EpisodeRef
+	38, // 15: suyori.plugin.v1.GetChaptersRequest.required_headers:type_name -> suyori.plugin.v1.GetChaptersRequest.RequiredHeadersEntry
+	13, // 16: suyori.plugin.v1.GetChaptersResponse.chapters:type_name -> suyori.plugin.v1.ChapterMark
+	42, // 17: suyori.plugin.v1.GetTrickplayRequest.media:type_name -> suyori.common.v1.CanonicalRef
+	43, // 18: suyori.plugin.v1.GetTrickplayRequest.episode:type_name -> suyori.common.v1.EpisodeRef
+	39, // 19: suyori.plugin.v1.GetTrickplayRequest.required_headers:type_name -> suyori.plugin.v1.GetTrickplayRequest.RequiredHeadersEntry
+	14, // 20: suyori.plugin.v1.GetTrickplayResponse.sheet:type_name -> suyori.plugin.v1.TrickplaySheet
+	44, // 21: suyori.plugin.v1.TransformCapabilities.supported_modes:type_name -> suyori.common.v1.DeliveryMode
+	45, // 22: suyori.plugin.v1.TransformCapabilities.hardware_accel:type_name -> suyori.common.v1.HardwareAccelKind
+	21, // 23: suyori.plugin.v1.GetTransformCapabilitiesResponse.capabilities:type_name -> suyori.plugin.v1.TransformCapabilities
+	46, // 24: suyori.plugin.v1.PlanTransformRequest.source_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
+	47, // 25: suyori.plugin.v1.PlanTransformRequest.client:type_name -> suyori.common.v1.ClientCapabilities
+	22, // 26: suyori.plugin.v1.PlanTransformRequest.limits:type_name -> suyori.plugin.v1.TransformPolicyLimits
+	44, // 27: suyori.plugin.v1.PlanTransformResponse.planned_mode:type_name -> suyori.common.v1.DeliveryMode
+	45, // 28: suyori.plugin.v1.PlanTransformResponse.planned_hw_accel:type_name -> suyori.common.v1.HardwareAccelKind
+	46, // 29: suyori.plugin.v1.StartTransformSessionRequest.source_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
+	47, // 30: suyori.plugin.v1.StartTransformSessionRequest.client:type_name -> suyori.common.v1.ClientCapabilities
+	22, // 31: suyori.plugin.v1.StartTransformSessionRequest.limits:type_name -> suyori.plugin.v1.TransformPolicyLimits
+	44, // 32: suyori.plugin.v1.StartTransformSessionResponse.active_mode:type_name -> suyori.common.v1.DeliveryMode
+	40, // 33: suyori.plugin.v1.StartTransformSessionResponse.headers:type_name -> suyori.plugin.v1.StartTransformSessionResponse.HeadersEntry
+	4,  // 34: suyori.plugin.v1.StartTransformSessionResponse.embedded_subtitles:type_name -> suyori.plugin.v1.SubtitleTrack
+	13, // 35: suyori.plugin.v1.StartTransformSessionResponse.chapters:type_name -> suyori.plugin.v1.ChapterMark
+	14, // 36: suyori.plugin.v1.StartTransformSessionResponse.trickplay:type_name -> suyori.plugin.v1.TrickplaySheet
+	46, // 37: suyori.plugin.v1.StartTransformSessionResponse.output_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
+	46, // 38: suyori.plugin.v1.ProbeMediaRequest.source_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
+	48, // 39: suyori.plugin.v1.ProbeMediaResponse.hdr_profile:type_name -> suyori.common.v1.HdrProfile
+	49, // 40: suyori.plugin.v1.ProbeMediaResponse.dolby_vision_profile:type_name -> suyori.common.v1.DolbyVisionProfile
+	30, // 41: suyori.plugin.v1.ProbeMediaResponse.audio_tracks:type_name -> suyori.plugin.v1.ProbedAudioTrack
+	31, // 42: suyori.plugin.v1.ProbeMediaResponse.subtitle_tracks:type_name -> suyori.plugin.v1.ProbedSubtitleTrack
+	46, // 43: suyori.plugin.v1.GenerateTrickplayRequest.source_stream:type_name -> suyori.plugin.v1.MediaStreamDescriptor
+	14, // 44: suyori.plugin.v1.GenerateTrickplayResponse.trickplay:type_name -> suyori.plugin.v1.TrickplaySheet
+	50, // 45: suyori.plugin.v1.GenerateTrickplayResponse.expires_at:type_name -> google.protobuf.Timestamp
+	2,  // 46: suyori.plugin.v1.SubtitlesPluginService.GetSubtitleCapabilities:input_type -> suyori.plugin.v1.GetSubtitleCapabilitiesRequest
+	5,  // 47: suyori.plugin.v1.SubtitlesPluginService.SearchSubtitles:input_type -> suyori.plugin.v1.SearchSubtitlesRequest
+	7,  // 48: suyori.plugin.v1.SubtitlesPluginService.FetchSubtitle:input_type -> suyori.plugin.v1.FetchSubtitleRequest
+	10, // 49: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetEnrichmentCapabilities:input_type -> suyori.plugin.v1.GetEnrichmentCapabilitiesRequest
+	15, // 50: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetPlaybackSegments:input_type -> suyori.plugin.v1.GetPlaybackSegmentsRequest
+	17, // 51: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetChapters:input_type -> suyori.plugin.v1.GetChaptersRequest
+	19, // 52: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetTrickplay:input_type -> suyori.plugin.v1.GetTrickplayRequest
+	29, // 53: suyori.plugin.v1.PlaybackTransformPluginService.ProbeMedia:input_type -> suyori.plugin.v1.ProbeMediaRequest
+	33, // 54: suyori.plugin.v1.PlaybackTransformPluginService.GenerateTrickplay:input_type -> suyori.plugin.v1.GenerateTrickplayRequest
+	23, // 55: suyori.plugin.v1.PlaybackTransformPluginService.GetTransformCapabilities:input_type -> suyori.plugin.v1.GetTransformCapabilitiesRequest
+	25, // 56: suyori.plugin.v1.PlaybackTransformPluginService.PlanTransform:input_type -> suyori.plugin.v1.PlanTransformRequest
+	27, // 57: suyori.plugin.v1.PlaybackTransformPluginService.StartTransformSession:input_type -> suyori.plugin.v1.StartTransformSessionRequest
+	35, // 58: suyori.plugin.v1.PlaybackTransformPluginService.StopTransformSession:input_type -> suyori.plugin.v1.StopTransformSessionRequest
+	3,  // 59: suyori.plugin.v1.SubtitlesPluginService.GetSubtitleCapabilities:output_type -> suyori.plugin.v1.GetSubtitleCapabilitiesResponse
+	6,  // 60: suyori.plugin.v1.SubtitlesPluginService.SearchSubtitles:output_type -> suyori.plugin.v1.SearchSubtitlesResponse
+	8,  // 61: suyori.plugin.v1.SubtitlesPluginService.FetchSubtitle:output_type -> suyori.plugin.v1.FetchSubtitleResponse
+	11, // 62: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetEnrichmentCapabilities:output_type -> suyori.plugin.v1.GetEnrichmentCapabilitiesResponse
+	16, // 63: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetPlaybackSegments:output_type -> suyori.plugin.v1.GetPlaybackSegmentsResponse
+	18, // 64: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetChapters:output_type -> suyori.plugin.v1.GetChaptersResponse
+	20, // 65: suyori.plugin.v1.PlaybackEnrichmentPluginService.GetTrickplay:output_type -> suyori.plugin.v1.GetTrickplayResponse
+	32, // 66: suyori.plugin.v1.PlaybackTransformPluginService.ProbeMedia:output_type -> suyori.plugin.v1.ProbeMediaResponse
+	34, // 67: suyori.plugin.v1.PlaybackTransformPluginService.GenerateTrickplay:output_type -> suyori.plugin.v1.GenerateTrickplayResponse
+	24, // 68: suyori.plugin.v1.PlaybackTransformPluginService.GetTransformCapabilities:output_type -> suyori.plugin.v1.GetTransformCapabilitiesResponse
+	26, // 69: suyori.plugin.v1.PlaybackTransformPluginService.PlanTransform:output_type -> suyori.plugin.v1.PlanTransformResponse
+	28, // 70: suyori.plugin.v1.PlaybackTransformPluginService.StartTransformSession:output_type -> suyori.plugin.v1.StartTransformSessionResponse
+	36, // 71: suyori.plugin.v1.PlaybackTransformPluginService.StopTransformSession:output_type -> suyori.plugin.v1.StopTransformSessionResponse
+	59, // [59:72] is the sub-list for method output_type
+	46, // [46:59] is the sub-list for method input_type
+	46, // [46:46] is the sub-list for extension type_name
+	46, // [46:46] is the sub-list for extension extendee
+	0,  // [0:46] is the sub-list for field type_name
 }
 
 func init() { file_suyori_plugin_v1_playback_proto_init() }
@@ -2918,7 +2946,7 @@ func file_suyori_plugin_v1_playback_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_suyori_plugin_v1_playback_proto_rawDesc), len(file_suyori_plugin_v1_playback_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   39,
+			NumMessages:   40,
 			NumExtensions: 0,
 			NumServices:   3,
 		},

@@ -1275,8 +1275,10 @@ type TrackerLinkSummary struct {
 	Domains              []v1.MediaDomain       `protobuf:"varint,4,rep,packed,name=domains,proto3,enum=suyori.common.v1.MediaDomain" json:"domains,omitempty"`
 	DeclarativelyManaged bool                   `protobuf:"varint,5,opt,name=declaratively_managed,json=declarativelyManaged,proto3" json:"declaratively_managed,omitempty"`
 	LastSyncedAt         *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=last_synced_at,json=lastSyncedAt,proto3,oneof" json:"last_synced_at,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Human-readable plugin display name sourced from PluginManifest.name.
+	PluginDisplayName string `protobuf:"bytes,7,opt,name=plugin_display_name,json=pluginDisplayName,proto3" json:"plugin_display_name,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *TrackerLinkSummary) Reset() {
@@ -1349,6 +1351,13 @@ func (x *TrackerLinkSummary) GetLastSyncedAt() *timestamppb.Timestamp {
 		return x.LastSyncedAt
 	}
 	return nil
+}
+
+func (x *TrackerLinkSummary) GetPluginDisplayName() string {
+	if x != nil {
+		return x.PluginDisplayName
+	}
+	return ""
 }
 
 type Profile struct {
@@ -2537,17 +2546,19 @@ func (x *LibraryEntry) GetResume() *PlaybackResumeState {
 }
 
 type SyncConflict struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	ConflictId    string                 `protobuf:"bytes,1,opt,name=conflict_id,json=conflictId,proto3" json:"conflict_id,omitempty"`
-	ProfileId     string                 `protobuf:"bytes,2,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
-	Media         *v1.CanonicalRef       `protobuf:"bytes,3,opt,name=media,proto3" json:"media,omitempty"`
-	PluginId      string                 `protobuf:"bytes,4,opt,name=plugin_id,json=pluginId,proto3" json:"plugin_id,omitempty"`
-	FieldName     string                 `protobuf:"bytes,5,opt,name=field_name,json=fieldName,proto3" json:"field_name,omitempty"`
-	LocalValue    string                 `protobuf:"bytes,6,opt,name=local_value,json=localValue,proto3" json:"local_value,omitempty"`
-	RemoteValue   string                 `protobuf:"bytes,7,opt,name=remote_value,json=remoteValue,proto3" json:"remote_value,omitempty"`
-	DetectedAt    *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=detected_at,json=detectedAt,proto3" json:"detected_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	ConflictId  string                 `protobuf:"bytes,1,opt,name=conflict_id,json=conflictId,proto3" json:"conflict_id,omitempty"`
+	ProfileId   string                 `protobuf:"bytes,2,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`
+	Media       *v1.CanonicalRef       `protobuf:"bytes,3,opt,name=media,proto3" json:"media,omitempty"`
+	PluginId    string                 `protobuf:"bytes,4,opt,name=plugin_id,json=pluginId,proto3" json:"plugin_id,omitempty"`
+	FieldName   string                 `protobuf:"bytes,5,opt,name=field_name,json=fieldName,proto3" json:"field_name,omitempty"`
+	LocalValue  string                 `protobuf:"bytes,6,opt,name=local_value,json=localValue,proto3" json:"local_value,omitempty"`
+	RemoteValue string                 `protobuf:"bytes,7,opt,name=remote_value,json=remoteValue,proto3" json:"remote_value,omitempty"`
+	DetectedAt  *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=detected_at,json=detectedAt,proto3" json:"detected_at,omitempty"`
+	// Human-readable plugin display name sourced from PluginManifest.name.
+	PluginDisplayName string `protobuf:"bytes,9,opt,name=plugin_display_name,json=pluginDisplayName,proto3" json:"plugin_display_name,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *SyncConflict) Reset() {
@@ -2634,6 +2645,13 @@ func (x *SyncConflict) GetDetectedAt() *timestamppb.Timestamp {
 		return x.DetectedAt
 	}
 	return nil
+}
+
+func (x *SyncConflict) GetPluginDisplayName() string {
+	if x != nil {
+		return x.PluginDisplayName
+	}
+	return ""
 }
 
 type GetLibraryEntryRequest struct {
@@ -6795,14 +6813,15 @@ const file_suyori_api_v1_public_proto_rawDesc = "" +
 	"\x12presence_plugin_id\x18\x06 \x01(\tH\x00R\x10presencePluginId\x88\x01\x01\x12[\n" +
 	"\x15stream_selection_mode\x18\a \x01(\x0e2\".suyori.api.v1.StreamSelectionModeH\x01R\x13streamSelectionMode\x88\x01\x01B\x15\n" +
 	"\x13_presence_plugin_idB\x18\n" +
-	"\x16_stream_selection_mode\"\xd9\x02\n" +
+	"\x16_stream_selection_mode\"\x89\x03\n" +
 	"\x12TrackerLinkSummary\x12\x1b\n" +
 	"\tplugin_id\x18\x01 \x01(\tR\bpluginId\x12%\n" +
 	"\x0eaccount_handle\x18\x02 \x01(\tR\raccountHandle\x127\n" +
 	"\tsync_role\x18\x03 \x01(\x0e2\x1a.suyori.common.v1.SyncRoleR\bsyncRole\x127\n" +
 	"\adomains\x18\x04 \x03(\x0e2\x1d.suyori.common.v1.MediaDomainR\adomains\x123\n" +
 	"\x15declaratively_managed\x18\x05 \x01(\bR\x14declarativelyManaged\x12E\n" +
-	"\x0elast_synced_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\flastSyncedAt\x88\x01\x01B\x11\n" +
+	"\x0elast_synced_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\flastSyncedAt\x88\x01\x01\x12.\n" +
+	"\x13plugin_display_name\x18\a \x01(\tR\x11pluginDisplayNameB\x11\n" +
 	"\x0f_last_synced_at\"\xb4\x03\n" +
 	"\aProfile\x12\x1d\n" +
 	"\n" +
@@ -6902,7 +6921,7 @@ const file_suyori_api_v1_public_proto_rawDesc = "" +
 	"\x11_score_normalizedB\r\n" +
 	"\v_started_atB\x0f\n" +
 	"\r_completed_atB\t\n" +
-	"\a_resume\"\xc1\x02\n" +
+	"\a_resume\"\xf1\x02\n" +
 	"\fSyncConflict\x12\x1f\n" +
 	"\vconflict_id\x18\x01 \x01(\tR\n" +
 	"conflictId\x12\x1d\n" +
@@ -6916,7 +6935,8 @@ const file_suyori_api_v1_public_proto_rawDesc = "" +
 	"localValue\x12!\n" +
 	"\fremote_value\x18\a \x01(\tR\vremoteValue\x12;\n" +
 	"\vdetected_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"detectedAt\"e\n" +
+	"detectedAt\x12.\n" +
+	"\x13plugin_display_name\x18\t \x01(\tR\x11pluginDisplayName\"e\n" +
 	"\x16GetLibraryEntryRequest\x12\x1d\n" +
 	"\n" +
 	"profile_id\x18\x01 \x01(\tR\tprofileId\x12,\n" +

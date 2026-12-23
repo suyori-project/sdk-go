@@ -79,13 +79,16 @@ func (AvailabilityState) EnumDescriptor() ([]byte, []int) {
 }
 
 type SourceCapabilities struct {
-	state                       protoimpl.MessageState `protogen:"open.v1"`
-	SupportedProtocols          []ReleaseProtocol      `protobuf:"varint,1,rep,packed,name=supported_protocols,json=supportedProtocols,proto3,enum=suyori.plugin.v1.ReleaseProtocol" json:"supported_protocols,omitempty"`
-	SupportsInstantCacheCheck   bool                   `protobuf:"varint,2,opt,name=supports_instant_cache_check,json=supportsInstantCacheCheck,proto3" json:"supports_instant_cache_check,omitempty"`
-	SupportsDirectRedirect      bool                   `protobuf:"varint,3,opt,name=supports_direct_redirect,json=supportsDirectRedirect,proto3" json:"supports_direct_redirect,omitempty"`
-	SupportsByteRangeStream     bool                   `protobuf:"varint,4,opt,name=supports_byte_range_stream,json=supportsByteRangeStream,proto3" json:"supports_byte_range_stream,omitempty"`
-	SupportsUncachedAcquisition bool                   `protobuf:"varint,5,opt,name=supports_uncached_acquisition,json=supportsUncachedAcquisition,proto3" json:"supports_uncached_acquisition,omitempty"`
-	SupportsPrewarm             bool                   `protobuf:"varint,6,opt,name=supports_prewarm,json=supportsPrewarm,proto3" json:"supports_prewarm,omitempty"`
+	state                     protoimpl.MessageState `protogen:"open.v1"`
+	SupportedProtocols        []ReleaseProtocol      `protobuf:"varint,1,rep,packed,name=supported_protocols,json=supportedProtocols,proto3,enum=suyori.plugin.v1.ReleaseProtocol" json:"supported_protocols,omitempty"`
+	SupportsInstantCacheCheck bool                   `protobuf:"varint,2,opt,name=supports_instant_cache_check,json=supportsInstantCacheCheck,proto3" json:"supports_instant_cache_check,omitempty"`
+	// Deprecated: Core mediates all client delivery through /media/ relay.
+	//
+	// Deprecated: Marked as deprecated in suyori/plugin/v1/source.proto.
+	SupportsDirectRedirect      bool `protobuf:"varint,3,opt,name=supports_direct_redirect,json=supportsDirectRedirect,proto3" json:"supports_direct_redirect,omitempty"`
+	SupportsByteRangeStream     bool `protobuf:"varint,4,opt,name=supports_byte_range_stream,json=supportsByteRangeStream,proto3" json:"supports_byte_range_stream,omitempty"`
+	SupportsUncachedAcquisition bool `protobuf:"varint,5,opt,name=supports_uncached_acquisition,json=supportsUncachedAcquisition,proto3" json:"supports_uncached_acquisition,omitempty"`
+	SupportsPrewarm             bool `protobuf:"varint,6,opt,name=supports_prewarm,json=supportsPrewarm,proto3" json:"supports_prewarm,omitempty"`
 	// Supports idempotent, non-blocking ResolveStream acquisition and polling.
 	// Requires supports_uncached_acquisition. False preserves synchronous behavior.
 	SupportsAsyncAcquisition bool `protobuf:"varint,7,opt,name=supports_async_acquisition,json=supportsAsyncAcquisition,proto3" json:"supports_async_acquisition,omitempty"`
@@ -137,6 +140,7 @@ func (x *SourceCapabilities) GetSupportsInstantCacheCheck() bool {
 	return false
 }
 
+// Deprecated: Marked as deprecated in suyori/plugin/v1/source.proto.
 func (x *SourceCapabilities) GetSupportsDirectRedirect() bool {
 	if x != nil {
 		return x.SupportsDirectRedirect
@@ -702,12 +706,15 @@ func (x *PrewarmCandidateResponse) GetExpiresAt() *timestamppb.Timestamp {
 }
 
 type ResolveStreamRequest struct {
-	state                protoimpl.MessageState `protogen:"open.v1"`
-	Candidate            *ReleaseCandidate      `protobuf:"bytes,1,opt,name=candidate,proto3" json:"candidate,omitempty"`
-	Episode              *v1.EpisodeRef         `protobuf:"bytes,2,opt,name=episode,proto3,oneof" json:"episode,omitempty"`
-	AllowUncached        bool                   `protobuf:"varint,3,opt,name=allow_uncached,json=allowUncached,proto3" json:"allow_uncached,omitempty"`
-	PreferDirectRedirect bool                   `protobuf:"varint,4,opt,name=prefer_direct_redirect,json=preferDirectRedirect,proto3" json:"prefer_direct_redirect,omitempty"`
-	RawPayload           []byte                 `protobuf:"bytes,5,opt,name=raw_payload,json=rawPayload,proto3" json:"raw_payload,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Candidate     *ReleaseCandidate      `protobuf:"bytes,1,opt,name=candidate,proto3" json:"candidate,omitempty"`
+	Episode       *v1.EpisodeRef         `protobuf:"bytes,2,opt,name=episode,proto3,oneof" json:"episode,omitempty"`
+	AllowUncached bool                   `protobuf:"varint,3,opt,name=allow_uncached,json=allowUncached,proto3" json:"allow_uncached,omitempty"`
+	// Deprecated: Core mediates all client delivery through /media/ relay.
+	//
+	// Deprecated: Marked as deprecated in suyori/plugin/v1/source.proto.
+	PreferDirectRedirect bool   `protobuf:"varint,4,opt,name=prefer_direct_redirect,json=preferDirectRedirect,proto3" json:"prefer_direct_redirect,omitempty"`
+	RawPayload           []byte `protobuf:"bytes,5,opt,name=raw_payload,json=rawPayload,proto3" json:"raw_payload,omitempty"`
 	// Opaque idempotency key for one asynchronous operation. Requires
 	// allow_uncached and both acquisition capabilities. Omit for synchronous
 	// resolution. Reuse on retry without allocating a second slot.
@@ -770,6 +777,7 @@ func (x *ResolveStreamRequest) GetAllowUncached() bool {
 	return false
 }
 
+// Deprecated: Marked as deprecated in suyori/plugin/v1/source.proto.
 func (x *ResolveStreamRequest) GetPreferDirectRedirect() bool {
 	if x != nil {
 		return x.PreferDirectRedirect
@@ -1491,11 +1499,11 @@ var File_suyori_plugin_v1_source_proto protoreflect.FileDescriptor
 
 const file_suyori_plugin_v1_source_proto_rawDesc = "" +
 	"\n" +
-	"\x1dsuyori/plugin/v1/source.proto\x12\x10suyori.plugin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1csuyori/common/v1/types.proto\x1a\x1esuyori/plugin/v1/indexer.proto\"\xcd\x03\n" +
+	"\x1dsuyori/plugin/v1/source.proto\x12\x10suyori.plugin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1csuyori/common/v1/types.proto\x1a\x1esuyori/plugin/v1/indexer.proto\"\xd1\x03\n" +
 	"\x12SourceCapabilities\x12R\n" +
 	"\x13supported_protocols\x18\x01 \x03(\x0e2!.suyori.plugin.v1.ReleaseProtocolR\x12supportedProtocols\x12?\n" +
-	"\x1csupports_instant_cache_check\x18\x02 \x01(\bR\x19supportsInstantCacheCheck\x128\n" +
-	"\x18supports_direct_redirect\x18\x03 \x01(\bR\x16supportsDirectRedirect\x12;\n" +
+	"\x1csupports_instant_cache_check\x18\x02 \x01(\bR\x19supportsInstantCacheCheck\x12<\n" +
+	"\x18supports_direct_redirect\x18\x03 \x01(\bB\x02\x18\x01R\x16supportsDirectRedirect\x12;\n" +
 	"\x1asupports_byte_range_stream\x18\x04 \x01(\bR\x17supportsByteRangeStream\x12B\n" +
 	"\x1dsupports_uncached_acquisition\x18\x05 \x01(\bR\x1bsupportsUncachedAcquisition\x12)\n" +
 	"\x10supports_prewarm\x18\x06 \x01(\bR\x0fsupportsPrewarm\x12<\n" +
@@ -1561,12 +1569,12 @@ const file_suyori_plugin_v1_source_proto_rawDesc = "" +
 	"\n" +
 	"expires_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\texpiresAt\x88\x01\x01B\r\n" +
 	"\v_session_idB\r\n" +
-	"\v_expires_at\"\xb7\x03\n" +
+	"\v_expires_at\"\xbb\x03\n" +
 	"\x14ResolveStreamRequest\x12@\n" +
 	"\tcandidate\x18\x01 \x01(\v2\".suyori.plugin.v1.ReleaseCandidateR\tcandidate\x12;\n" +
 	"\aepisode\x18\x02 \x01(\v2\x1c.suyori.common.v1.EpisodeRefH\x00R\aepisode\x88\x01\x01\x12%\n" +
-	"\x0eallow_uncached\x18\x03 \x01(\bR\rallowUncached\x124\n" +
-	"\x16prefer_direct_redirect\x18\x04 \x01(\bR\x14preferDirectRedirect\x12\x1f\n" +
+	"\x0eallow_uncached\x18\x03 \x01(\bR\rallowUncached\x128\n" +
+	"\x16prefer_direct_redirect\x18\x04 \x01(\bB\x02\x18\x01R\x14preferDirectRedirect\x12\x1f\n" +
 	"\vraw_payload\x18\x05 \x01(\fR\n" +
 	"rawPayload\x12,\n" +
 	"\x0facquisition_key\x18\x06 \x01(\tH\x01R\x0eacquisitionKey\x88\x01\x01\x129\n" +

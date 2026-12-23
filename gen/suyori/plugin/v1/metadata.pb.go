@@ -32,8 +32,10 @@ type MetadataCapabilities struct {
 	SupportsArtwork      bool                   `protobuf:"varint,5,opt,name=supports_artwork,json=supportsArtwork,proto3" json:"supports_artwork,omitempty"`
 	SupportsSearch       bool                   `protobuf:"varint,6,opt,name=supports_search,json=supportsSearch,proto3" json:"supports_search,omitempty"`
 	MaxBatchSize         uint32                 `protobuf:"varint,7,opt,name=max_batch_size,json=maxBatchSize,proto3" json:"max_batch_size,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Canonical external ID namespace natively owned and preferred by this metadata provider.
+	NativeIdProvider string `protobuf:"bytes,8,opt,name=native_id_provider,json=nativeIdProvider,proto3" json:"native_id_provider,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *MetadataCapabilities) Reset() {
@@ -113,6 +115,13 @@ func (x *MetadataCapabilities) GetMaxBatchSize() uint32 {
 		return x.MaxBatchSize
 	}
 	return 0
+}
+
+func (x *MetadataCapabilities) GetNativeIdProvider() string {
+	if x != nil {
+		return x.NativeIdProvider
+	}
+	return ""
 }
 
 type MediaRelation struct {
@@ -988,7 +997,7 @@ var File_suyori_plugin_v1_metadata_proto protoreflect.FileDescriptor
 
 const file_suyori_plugin_v1_metadata_proto_rawDesc = "" +
 	"\n" +
-	"\x1fsuyori/plugin/v1/metadata.proto\x12\x10suyori.plugin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1csuyori/common/v1/types.proto\"\xee\x02\n" +
+	"\x1fsuyori/plugin/v1/metadata.proto\x12\x10suyori.plugin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1csuyori/common/v1/types.proto\"\x9c\x03\n" +
 	"\x14MetadataCapabilities\x12J\n" +
 	"\x11supported_domains\x18\x01 \x03(\x0e2\x1d.suyori.common.v1.MediaDomainR\x10supportedDomains\x124\n" +
 	"\x16supported_id_providers\x18\x02 \x03(\tR\x14supportedIdProviders\x12+\n" +
@@ -996,7 +1005,8 @@ const file_suyori_plugin_v1_metadata_proto_rawDesc = "" +
 	"\x12supports_relations\x18\x04 \x01(\bR\x11supportsRelations\x12)\n" +
 	"\x10supports_artwork\x18\x05 \x01(\bR\x0fsupportsArtwork\x12'\n" +
 	"\x0fsupports_search\x18\x06 \x01(\bR\x0esupportsSearch\x12$\n" +
-	"\x0emax_batch_size\x18\a \x01(\rR\fmaxBatchSize\"\xa0\x01\n" +
+	"\x0emax_batch_size\x18\a \x01(\rR\fmaxBatchSize\x12,\n" +
+	"\x12native_id_provider\x18\b \x01(\tR\x10nativeIdProvider\"\xa0\x01\n" +
 	"\rMediaRelation\x12C\n" +
 	"\rrelation_type\x18\x01 \x01(\x0e2\x1e.suyori.common.v1.RelationTypeR\frelationType\x12J\n" +
 	"\x12target_external_id\x18\x02 \x01(\v2\x1c.suyori.common.v1.ExternalIdR\x10targetExternalId\"\x93\x04\n" +

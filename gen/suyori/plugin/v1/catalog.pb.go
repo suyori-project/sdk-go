@@ -355,8 +355,10 @@ type RecommendationCapabilities struct {
 	SupportedDomains       []v1.MediaDomain       `protobuf:"varint,1,rep,packed,name=supported_domains,json=supportedDomains,proto3,enum=suyori.common.v1.MediaDomain" json:"supported_domains,omitempty"`
 	SupportsSeedMedia      bool                   `protobuf:"varint,2,opt,name=supports_seed_media,json=supportsSeedMedia,proto3" json:"supports_seed_media,omitempty"`
 	SupportsProfileHistory bool                   `protobuf:"varint,3,opt,name=supports_profile_history,json=supportsProfileHistory,proto3" json:"supports_profile_history,omitempty"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	// External ID namespaces accepted in RecommendationSeed.external_id, ordered by preference.
+	SupportedSeedIdProviders []string `protobuf:"bytes,4,rep,name=supported_seed_id_providers,json=supportedSeedIdProviders,proto3" json:"supported_seed_id_providers,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
 }
 
 func (x *RecommendationCapabilities) Reset() {
@@ -408,6 +410,13 @@ func (x *RecommendationCapabilities) GetSupportsProfileHistory() bool {
 		return x.SupportsProfileHistory
 	}
 	return false
+}
+
+func (x *RecommendationCapabilities) GetSupportedSeedIdProviders() []string {
+	if x != nil {
+		return x.SupportedSeedIdProviders
+	}
+	return nil
 }
 
 type RecommendationSeed struct {
@@ -695,11 +704,12 @@ const file_suyori_plugin_v1_catalog_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x84\x01\n" +
 	"\x14FetchCatalogResponse\x128\n" +
 	"\aentries\x18\x01 \x03(\v2\x1e.suyori.plugin.v1.CatalogEntryR\aentries\x122\n" +
-	"\x04page\x18\x02 \x01(\v2\x1e.suyori.common.v1.PageResponseR\x04page\"\xd2\x01\n" +
+	"\x04page\x18\x02 \x01(\v2\x1e.suyori.common.v1.PageResponseR\x04page\"\x91\x02\n" +
 	"\x1aRecommendationCapabilities\x12J\n" +
 	"\x11supported_domains\x18\x01 \x03(\x0e2\x1d.suyori.common.v1.MediaDomainR\x10supportedDomains\x12.\n" +
 	"\x13supports_seed_media\x18\x02 \x01(\bR\x11supportsSeedMedia\x128\n" +
-	"\x18supports_profile_history\x18\x03 \x01(\bR\x16supportsProfileHistory\"\xcf\x01\n" +
+	"\x18supports_profile_history\x18\x03 \x01(\bR\x16supportsProfileHistory\x12=\n" +
+	"\x1bsupported_seed_id_providers\x18\x04 \x03(\tR\x18supportedSeedIdProviders\"\xcf\x01\n" +
 	"\x12RecommendationSeed\x12=\n" +
 	"\vexternal_id\x18\x01 \x01(\v2\x1c.suyori.common.v1.ExternalIdR\n" +
 	"externalId\x12.\n" +
