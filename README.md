@@ -1,6 +1,6 @@
 # Suyori Go SDK
 
-> **Status:** Pre-alpha SDK (`0.x`, contracts unfrozen). Generated ConnectRPC/Protobuf v1 bindings, streaming auth error propagation, 16-category conformance probes, and binary Protobuf + ProtoJSON wire tests are verified locally and in CI. Live end-to-end integration against `suyori-core` is tracked on the [Suyori Roadmap](https://github.com/orgs/suyori-project/projects/1).
+> **Status:** Pre-alpha SDK (`0.x`, targeting frozen `suyori-project/contracts` `v1.0.0`). Generated ConnectRPC/Protobuf v1 bindings, streaming auth error propagation, 16-category conformance probes, and binary Protobuf + ProtoJSON wire tests are verified locally and in CI. Live end-to-end integration against `suyori-core` is tracked on the [Suyori Roadmap](https://github.com/orgs/suyori-project/projects/1).
 
 Official Go bindings, plugin runtime helpers, conformance harness, and API client facades for [Suyori](https://github.com/suyori-project), dual-licensed under `MIT OR Apache-2.0`.
 
@@ -17,7 +17,7 @@ Generated Protobuf and ConnectRPC v1 bindings from [`suyori-project/contracts`](
 - `gen/suyori/...` — Pre-generated `google.golang.org/protobuf` messages and `connectrpc.com/connect` v1 clients/handlers (`commonv1`, `apiv1`/`apiv1connect`, `opsv1`/`opsv1connect`, `pluginv1`/`pluginv1connect`), pinned in `contracts.lock`.
 - `secrets` — Redacted `SecretString` (`String`, `GoString`, `MarshalJSON`, `MarshalText`, `LogValue`) and `ReadSecretFile` supporting `file://` URIs and local paths.
 - `plugin` — Validated `ManifestBuilder`, `Lifecycle` interface + `NewLifecycleHandler` implementing `PluginServiceHandler`, and `Server` hosting `PluginService` plus category handlers over HTTP/1.1 and HTTP/2 (`h2c`) with graceful `Shutdown`.
-- `conformance` — Live `httptest.Server` ConnectRPC conformance harness (`AssertPluginConformance`, `CheckPluginConformance`, `CheckPluginConformanceURL`, `CheckWireSemantics`) verifying all 4 base `PluginService` RPCs, declared category capability/existence probes across all 16 `PluginCategory` values, `CodeUnimplemented` on undeclared categories, and ConnectRPC `application/proto` + `application/json` + HTTP 404/415 wire semantics.
+- `conformance` — Live `httptest.Server` ConnectRPC conformance harness (`AssertPluginConformance`, `CheckPluginConformance`, `CheckPluginConformanceURL`, `CheckWireSemantics`) verifying all 4 base `PluginService` RPCs, declared category capability/list probes across all 16 `PluginCategory` values, `CodeUnimplemented` on undeclared categories, and ConnectRPC `application/proto` + `application/json` + HTTP 404/415 wire semantics.
 - `client` — Typed `NewPublicClient` facade covering all 8 Public API services (`Auth`, `Profile`, `Library`, `Media`, `View`, `Playback`, `WatchTogether`, `DataPortability`), read-only `NewOpsClient`, bearer-token interceptors (propagating `tokenFn` errors cleanly on both unary and streaming RPCs without sending unauthenticated requests or leaking secrets), and RFC 7636 PKCE S256 helpers (`GeneratePKCE`, `DerivePKCEChallenge`).
 
 ## Quickstart

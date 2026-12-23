@@ -265,6 +265,8 @@ type RemoteLibraryEntry struct {
 	ClearScore       bool                   `protobuf:"varint,14,opt,name=clear_score,json=clearScore,proto3" json:"clear_score,omitempty"`
 	ClearNotes       bool                   `protobuf:"varint,15,opt,name=clear_notes,json=clearNotes,proto3" json:"clear_notes,omitempty"`
 	ClearCustomLists bool                   `protobuf:"varint,16,opt,name=clear_custom_lists,json=clearCustomLists,proto3" json:"clear_custom_lists,omitempty"`
+	ClearStartedAt   bool                   `protobuf:"varint,17,opt,name=clear_started_at,json=clearStartedAt,proto3" json:"clear_started_at,omitempty"`
+	ClearCompletedAt bool                   `protobuf:"varint,18,opt,name=clear_completed_at,json=clearCompletedAt,proto3" json:"clear_completed_at,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -407,6 +409,20 @@ func (x *RemoteLibraryEntry) GetClearNotes() bool {
 func (x *RemoteLibraryEntry) GetClearCustomLists() bool {
 	if x != nil {
 		return x.ClearCustomLists
+	}
+	return false
+}
+
+func (x *RemoteLibraryEntry) GetClearStartedAt() bool {
+	if x != nil {
+		return x.ClearStartedAt
+	}
+	return false
+}
+
+func (x *RemoteLibraryEntry) GetClearCompletedAt() bool {
+	if x != nil {
+		return x.ClearCompletedAt
 	}
 	return false
 }
@@ -1399,7 +1415,7 @@ const file_suyori_plugin_v1_library_proto_rawDesc = "" +
 	"\faccess_token\x18\x02 \x01(\tR\vaccessToken\x12#\n" +
 	"\rrefresh_token\x18\x03 \x01(\tR\frefreshToken\x129\n" +
 	"\n" +
-	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"\xc7\x06\n" +
+	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"\x9f\a\n" +
 	"\x12RemoteLibraryEntry\x12=\n" +
 	"\vexternal_id\x18\x01 \x01(\v2\x1c.suyori.common.v1.ExternalIdR\n" +
 	"externalId\x125\n" +
@@ -1423,7 +1439,9 @@ const file_suyori_plugin_v1_library_proto_rawDesc = "" +
 	"clearScore\x12\x1f\n" +
 	"\vclear_notes\x18\x0f \x01(\bR\n" +
 	"clearNotes\x12,\n" +
-	"\x12clear_custom_lists\x18\x10 \x01(\bR\x10clearCustomListsB\x13\n" +
+	"\x12clear_custom_lists\x18\x10 \x01(\bR\x10clearCustomLists\x12(\n" +
+	"\x10clear_started_at\x18\x11 \x01(\bR\x0eclearStartedAt\x12,\n" +
+	"\x12clear_completed_at\x18\x12 \x01(\bR\x10clearCompletedAtB\x13\n" +
 	"\x11_score_normalizedB\r\n" +
 	"\v_started_atB\x0f\n" +
 	"\r_completed_atB\r\n" +

@@ -39,12 +39,18 @@ const (
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
+	// SubtitlesPluginServiceGetSubtitleCapabilitiesProcedure is the fully-qualified name of the
+	// SubtitlesPluginService's GetSubtitleCapabilities RPC.
+	SubtitlesPluginServiceGetSubtitleCapabilitiesProcedure = "/suyori.plugin.v1.SubtitlesPluginService/GetSubtitleCapabilities"
 	// SubtitlesPluginServiceSearchSubtitlesProcedure is the fully-qualified name of the
 	// SubtitlesPluginService's SearchSubtitles RPC.
 	SubtitlesPluginServiceSearchSubtitlesProcedure = "/suyori.plugin.v1.SubtitlesPluginService/SearchSubtitles"
 	// SubtitlesPluginServiceFetchSubtitleProcedure is the fully-qualified name of the
 	// SubtitlesPluginService's FetchSubtitle RPC.
 	SubtitlesPluginServiceFetchSubtitleProcedure = "/suyori.plugin.v1.SubtitlesPluginService/FetchSubtitle"
+	// PlaybackEnrichmentPluginServiceGetEnrichmentCapabilitiesProcedure is the fully-qualified name of
+	// the PlaybackEnrichmentPluginService's GetEnrichmentCapabilities RPC.
+	PlaybackEnrichmentPluginServiceGetEnrichmentCapabilitiesProcedure = "/suyori.plugin.v1.PlaybackEnrichmentPluginService/GetEnrichmentCapabilities"
 	// PlaybackEnrichmentPluginServiceGetPlaybackSegmentsProcedure is the fully-qualified name of the
 	// PlaybackEnrichmentPluginService's GetPlaybackSegments RPC.
 	PlaybackEnrichmentPluginServiceGetPlaybackSegmentsProcedure = "/suyori.plugin.v1.PlaybackEnrichmentPluginService/GetPlaybackSegments"
@@ -76,6 +82,7 @@ const (
 
 // SubtitlesPluginServiceClient is a client for the suyori.plugin.v1.SubtitlesPluginService service.
 type SubtitlesPluginServiceClient interface {
+	GetSubtitleCapabilities(context.Context, *connect.Request[v1.GetSubtitleCapabilitiesRequest]) (*connect.Response[v1.GetSubtitleCapabilitiesResponse], error)
 	SearchSubtitles(context.Context, *connect.Request[v1.SearchSubtitlesRequest]) (*connect.Response[v1.SearchSubtitlesResponse], error)
 	FetchSubtitle(context.Context, *connect.Request[v1.FetchSubtitleRequest]) (*connect.Response[v1.FetchSubtitleResponse], error)
 }
@@ -91,6 +98,12 @@ func NewSubtitlesPluginServiceClient(httpClient connect.HTTPClient, baseURL stri
 	baseURL = strings.TrimRight(baseURL, "/")
 	subtitlesPluginServiceMethods := v1.File_suyori_plugin_v1_playback_proto.Services().ByName("SubtitlesPluginService").Methods()
 	return &subtitlesPluginServiceClient{
+		getSubtitleCapabilities: connect.NewClient[v1.GetSubtitleCapabilitiesRequest, v1.GetSubtitleCapabilitiesResponse](
+			httpClient,
+			baseURL+SubtitlesPluginServiceGetSubtitleCapabilitiesProcedure,
+			connect.WithSchema(subtitlesPluginServiceMethods.ByName("GetSubtitleCapabilities")),
+			connect.WithClientOptions(opts...),
+		),
 		searchSubtitles: connect.NewClient[v1.SearchSubtitlesRequest, v1.SearchSubtitlesResponse](
 			httpClient,
 			baseURL+SubtitlesPluginServiceSearchSubtitlesProcedure,
@@ -108,8 +121,14 @@ func NewSubtitlesPluginServiceClient(httpClient connect.HTTPClient, baseURL stri
 
 // subtitlesPluginServiceClient implements SubtitlesPluginServiceClient.
 type subtitlesPluginServiceClient struct {
-	searchSubtitles *connect.Client[v1.SearchSubtitlesRequest, v1.SearchSubtitlesResponse]
-	fetchSubtitle   *connect.Client[v1.FetchSubtitleRequest, v1.FetchSubtitleResponse]
+	getSubtitleCapabilities *connect.Client[v1.GetSubtitleCapabilitiesRequest, v1.GetSubtitleCapabilitiesResponse]
+	searchSubtitles         *connect.Client[v1.SearchSubtitlesRequest, v1.SearchSubtitlesResponse]
+	fetchSubtitle           *connect.Client[v1.FetchSubtitleRequest, v1.FetchSubtitleResponse]
+}
+
+// GetSubtitleCapabilities calls suyori.plugin.v1.SubtitlesPluginService.GetSubtitleCapabilities.
+func (c *subtitlesPluginServiceClient) GetSubtitleCapabilities(ctx context.Context, req *connect.Request[v1.GetSubtitleCapabilitiesRequest]) (*connect.Response[v1.GetSubtitleCapabilitiesResponse], error) {
+	return c.getSubtitleCapabilities.CallUnary(ctx, req)
 }
 
 // SearchSubtitles calls suyori.plugin.v1.SubtitlesPluginService.SearchSubtitles.
@@ -125,6 +144,7 @@ func (c *subtitlesPluginServiceClient) FetchSubtitle(ctx context.Context, req *c
 // SubtitlesPluginServiceHandler is an implementation of the suyori.plugin.v1.SubtitlesPluginService
 // service.
 type SubtitlesPluginServiceHandler interface {
+	GetSubtitleCapabilities(context.Context, *connect.Request[v1.GetSubtitleCapabilitiesRequest]) (*connect.Response[v1.GetSubtitleCapabilitiesResponse], error)
 	SearchSubtitles(context.Context, *connect.Request[v1.SearchSubtitlesRequest]) (*connect.Response[v1.SearchSubtitlesResponse], error)
 	FetchSubtitle(context.Context, *connect.Request[v1.FetchSubtitleRequest]) (*connect.Response[v1.FetchSubtitleResponse], error)
 }
@@ -136,6 +156,12 @@ type SubtitlesPluginServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewSubtitlesPluginServiceHandler(svc SubtitlesPluginServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	subtitlesPluginServiceMethods := v1.File_suyori_plugin_v1_playback_proto.Services().ByName("SubtitlesPluginService").Methods()
+	subtitlesPluginServiceGetSubtitleCapabilitiesHandler := connect.NewUnaryHandler(
+		SubtitlesPluginServiceGetSubtitleCapabilitiesProcedure,
+		svc.GetSubtitleCapabilities,
+		connect.WithSchema(subtitlesPluginServiceMethods.ByName("GetSubtitleCapabilities")),
+		connect.WithHandlerOptions(opts...),
+	)
 	subtitlesPluginServiceSearchSubtitlesHandler := connect.NewUnaryHandler(
 		SubtitlesPluginServiceSearchSubtitlesProcedure,
 		svc.SearchSubtitles,
@@ -150,6 +176,8 @@ func NewSubtitlesPluginServiceHandler(svc SubtitlesPluginServiceHandler, opts ..
 	)
 	return "/suyori.plugin.v1.SubtitlesPluginService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
+		case SubtitlesPluginServiceGetSubtitleCapabilitiesProcedure:
+			subtitlesPluginServiceGetSubtitleCapabilitiesHandler.ServeHTTP(w, r)
 		case SubtitlesPluginServiceSearchSubtitlesProcedure:
 			subtitlesPluginServiceSearchSubtitlesHandler.ServeHTTP(w, r)
 		case SubtitlesPluginServiceFetchSubtitleProcedure:
@@ -163,6 +191,10 @@ func NewSubtitlesPluginServiceHandler(svc SubtitlesPluginServiceHandler, opts ..
 // UnimplementedSubtitlesPluginServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedSubtitlesPluginServiceHandler struct{}
 
+func (UnimplementedSubtitlesPluginServiceHandler) GetSubtitleCapabilities(context.Context, *connect.Request[v1.GetSubtitleCapabilitiesRequest]) (*connect.Response[v1.GetSubtitleCapabilitiesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.plugin.v1.SubtitlesPluginService.GetSubtitleCapabilities is not implemented"))
+}
+
 func (UnimplementedSubtitlesPluginServiceHandler) SearchSubtitles(context.Context, *connect.Request[v1.SearchSubtitlesRequest]) (*connect.Response[v1.SearchSubtitlesResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.plugin.v1.SubtitlesPluginService.SearchSubtitles is not implemented"))
 }
@@ -174,6 +206,7 @@ func (UnimplementedSubtitlesPluginServiceHandler) FetchSubtitle(context.Context,
 // PlaybackEnrichmentPluginServiceClient is a client for the
 // suyori.plugin.v1.PlaybackEnrichmentPluginService service.
 type PlaybackEnrichmentPluginServiceClient interface {
+	GetEnrichmentCapabilities(context.Context, *connect.Request[v1.GetEnrichmentCapabilitiesRequest]) (*connect.Response[v1.GetEnrichmentCapabilitiesResponse], error)
 	GetPlaybackSegments(context.Context, *connect.Request[v1.GetPlaybackSegmentsRequest]) (*connect.Response[v1.GetPlaybackSegmentsResponse], error)
 	GetChapters(context.Context, *connect.Request[v1.GetChaptersRequest]) (*connect.Response[v1.GetChaptersResponse], error)
 	GetTrickplay(context.Context, *connect.Request[v1.GetTrickplayRequest]) (*connect.Response[v1.GetTrickplayResponse], error)
@@ -191,6 +224,12 @@ func NewPlaybackEnrichmentPluginServiceClient(httpClient connect.HTTPClient, bas
 	baseURL = strings.TrimRight(baseURL, "/")
 	playbackEnrichmentPluginServiceMethods := v1.File_suyori_plugin_v1_playback_proto.Services().ByName("PlaybackEnrichmentPluginService").Methods()
 	return &playbackEnrichmentPluginServiceClient{
+		getEnrichmentCapabilities: connect.NewClient[v1.GetEnrichmentCapabilitiesRequest, v1.GetEnrichmentCapabilitiesResponse](
+			httpClient,
+			baseURL+PlaybackEnrichmentPluginServiceGetEnrichmentCapabilitiesProcedure,
+			connect.WithSchema(playbackEnrichmentPluginServiceMethods.ByName("GetEnrichmentCapabilities")),
+			connect.WithClientOptions(opts...),
+		),
 		getPlaybackSegments: connect.NewClient[v1.GetPlaybackSegmentsRequest, v1.GetPlaybackSegmentsResponse](
 			httpClient,
 			baseURL+PlaybackEnrichmentPluginServiceGetPlaybackSegmentsProcedure,
@@ -214,9 +253,16 @@ func NewPlaybackEnrichmentPluginServiceClient(httpClient connect.HTTPClient, bas
 
 // playbackEnrichmentPluginServiceClient implements PlaybackEnrichmentPluginServiceClient.
 type playbackEnrichmentPluginServiceClient struct {
-	getPlaybackSegments *connect.Client[v1.GetPlaybackSegmentsRequest, v1.GetPlaybackSegmentsResponse]
-	getChapters         *connect.Client[v1.GetChaptersRequest, v1.GetChaptersResponse]
-	getTrickplay        *connect.Client[v1.GetTrickplayRequest, v1.GetTrickplayResponse]
+	getEnrichmentCapabilities *connect.Client[v1.GetEnrichmentCapabilitiesRequest, v1.GetEnrichmentCapabilitiesResponse]
+	getPlaybackSegments       *connect.Client[v1.GetPlaybackSegmentsRequest, v1.GetPlaybackSegmentsResponse]
+	getChapters               *connect.Client[v1.GetChaptersRequest, v1.GetChaptersResponse]
+	getTrickplay              *connect.Client[v1.GetTrickplayRequest, v1.GetTrickplayResponse]
+}
+
+// GetEnrichmentCapabilities calls
+// suyori.plugin.v1.PlaybackEnrichmentPluginService.GetEnrichmentCapabilities.
+func (c *playbackEnrichmentPluginServiceClient) GetEnrichmentCapabilities(ctx context.Context, req *connect.Request[v1.GetEnrichmentCapabilitiesRequest]) (*connect.Response[v1.GetEnrichmentCapabilitiesResponse], error) {
+	return c.getEnrichmentCapabilities.CallUnary(ctx, req)
 }
 
 // GetPlaybackSegments calls suyori.plugin.v1.PlaybackEnrichmentPluginService.GetPlaybackSegments.
@@ -237,6 +283,7 @@ func (c *playbackEnrichmentPluginServiceClient) GetTrickplay(ctx context.Context
 // PlaybackEnrichmentPluginServiceHandler is an implementation of the
 // suyori.plugin.v1.PlaybackEnrichmentPluginService service.
 type PlaybackEnrichmentPluginServiceHandler interface {
+	GetEnrichmentCapabilities(context.Context, *connect.Request[v1.GetEnrichmentCapabilitiesRequest]) (*connect.Response[v1.GetEnrichmentCapabilitiesResponse], error)
 	GetPlaybackSegments(context.Context, *connect.Request[v1.GetPlaybackSegmentsRequest]) (*connect.Response[v1.GetPlaybackSegmentsResponse], error)
 	GetChapters(context.Context, *connect.Request[v1.GetChaptersRequest]) (*connect.Response[v1.GetChaptersResponse], error)
 	GetTrickplay(context.Context, *connect.Request[v1.GetTrickplayRequest]) (*connect.Response[v1.GetTrickplayResponse], error)
@@ -249,6 +296,12 @@ type PlaybackEnrichmentPluginServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewPlaybackEnrichmentPluginServiceHandler(svc PlaybackEnrichmentPluginServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	playbackEnrichmentPluginServiceMethods := v1.File_suyori_plugin_v1_playback_proto.Services().ByName("PlaybackEnrichmentPluginService").Methods()
+	playbackEnrichmentPluginServiceGetEnrichmentCapabilitiesHandler := connect.NewUnaryHandler(
+		PlaybackEnrichmentPluginServiceGetEnrichmentCapabilitiesProcedure,
+		svc.GetEnrichmentCapabilities,
+		connect.WithSchema(playbackEnrichmentPluginServiceMethods.ByName("GetEnrichmentCapabilities")),
+		connect.WithHandlerOptions(opts...),
+	)
 	playbackEnrichmentPluginServiceGetPlaybackSegmentsHandler := connect.NewUnaryHandler(
 		PlaybackEnrichmentPluginServiceGetPlaybackSegmentsProcedure,
 		svc.GetPlaybackSegments,
@@ -269,6 +322,8 @@ func NewPlaybackEnrichmentPluginServiceHandler(svc PlaybackEnrichmentPluginServi
 	)
 	return "/suyori.plugin.v1.PlaybackEnrichmentPluginService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
+		case PlaybackEnrichmentPluginServiceGetEnrichmentCapabilitiesProcedure:
+			playbackEnrichmentPluginServiceGetEnrichmentCapabilitiesHandler.ServeHTTP(w, r)
 		case PlaybackEnrichmentPluginServiceGetPlaybackSegmentsProcedure:
 			playbackEnrichmentPluginServiceGetPlaybackSegmentsHandler.ServeHTTP(w, r)
 		case PlaybackEnrichmentPluginServiceGetChaptersProcedure:
@@ -283,6 +338,10 @@ func NewPlaybackEnrichmentPluginServiceHandler(svc PlaybackEnrichmentPluginServi
 
 // UnimplementedPlaybackEnrichmentPluginServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedPlaybackEnrichmentPluginServiceHandler struct{}
+
+func (UnimplementedPlaybackEnrichmentPluginServiceHandler) GetEnrichmentCapabilities(context.Context, *connect.Request[v1.GetEnrichmentCapabilitiesRequest]) (*connect.Response[v1.GetEnrichmentCapabilitiesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.plugin.v1.PlaybackEnrichmentPluginService.GetEnrichmentCapabilities is not implemented"))
+}
 
 func (UnimplementedPlaybackEnrichmentPluginServiceHandler) GetPlaybackSegments(context.Context, *connect.Request[v1.GetPlaybackSegmentsRequest]) (*connect.Response[v1.GetPlaybackSegmentsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("suyori.plugin.v1.PlaybackEnrichmentPluginService.GetPlaybackSegments is not implemented"))

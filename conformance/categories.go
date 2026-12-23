@@ -7,7 +7,6 @@ import (
 	"slices"
 
 	"connectrpc.com/connect"
-	commonv1 "github.com/suyori-project/sdk-go/gen/suyori/common/v1"
 	pluginv1 "github.com/suyori-project/sdk-go/gen/suyori/plugin/v1"
 	"github.com/suyori-project/sdk-go/gen/suyori/plugin/v1/pluginv1connect"
 )
@@ -23,18 +22,10 @@ type CategoryCheckResult struct {
 type categoryProbe struct {
 	category  pluginv1.PluginCategory
 	procedure string
-	// probe executes the category's capability or existence RPC.
-	// When declared is true, it validates the success response (or, for categories
-	// without a dedicated capability RPC, rejects CodeUnimplemented).
+	// probe executes the category's capability or catalog-list RPC.
+	// When declared is true, it validates the success response.
 	// When declared is false, the caller asserts connect.CodeOf(err) == connect.CodeUnimplemented.
 	probe func(ctx context.Context, httpClient connect.HTTPClient, baseURL string, opts []connect.ClientOption, declared bool) error
-}
-
-func probeRef() *commonv1.CanonicalRef {
-	return &commonv1.CanonicalRef{
-		CanonicalId: "conformance-probe",
-		Domain:      commonv1.MediaDomain_MEDIA_DOMAIN_MOVIE,
-	}
 }
 
 // checkCapabilitiesProbe handles categories with a dedicated Get*Capabilities RPC
@@ -48,24 +39,6 @@ func checkCapabilitiesProbe(err error, hasCaps bool, declared bool, proc string)
 	}
 	if !hasCaps {
 		return fmt.Errorf("declared category RPC %s returned nil capabilities", proc)
-	}
-	return nil
-}
-
-// checkRouteOnlyProbe handles categories without a zero-arg capability RPC:
-// any response other than CodeUnimplemented proves the service handler is wired.
-func checkRouteOnlyProbe(err error, declared bool, proc string) error {
-	if !declared {
-		return err
-	}
-	if err != nil && connect.CodeOf(err) == connect.CodeUnimplemented {
-		return fmt.Errorf("declared category RPC %s returned CodeUnimplemented", proc)
-	}
-	if err != nil {
-		code := connect.CodeOf(err)
-		if code != connect.CodeInvalidArgument && code != connect.CodeNotFound {
-			return fmt.Errorf("declared category RPC %s failed with unexpected error: %w", proc, err)
-		}
 	}
 	return nil
 }
@@ -177,20 +150,22 @@ func allCategoryProbes() []categoryProbe {
 		},
 		{
 			category:  pluginv1.PluginCategory_PLUGIN_CATEGORY_SUBTITLES,
-			procedure: pluginv1connect.SubtitlesPluginServiceSearchSubtitlesProcedure,
+			procedure: pluginv1connect.SubtitlesPluginServiceGetSubtitleCapabilitiesProcedure,
 			probe: func(ctx context.Context, c connect.HTTPClient, u string, opts []connect.ClientOption, declared bool) error {
-				_, err := pluginv1connect.NewSubtitlesPluginServiceClient(c, u, opts...).
-					SearchSubtitles(ctx, connect.NewRequest(&pluginv1.SearchSubtitlesRequest{Media: probeRef()}))
-				return checkRouteOnlyProbe(err, declared, pluginv1connect.SubtitlesPluginServiceSearchSubtitlesProcedure)
+				resp, err := pluginv1connect.NewSubtitlesPluginServiceClient(c, u, opts...).
+					GetSubtitleCapabilities(ctx, connect.NewRequest(&pluginv1.GetSubtitleCapabilitiesRequest{}))
+				return checkCapabilitiesProbe(err, resp != nil && resp.Msg.GetCapabilities() != nil, declared,
+					pluginv1connect.SubtitlesPluginServiceGetSubtitleCapabilitiesProcedure)
 			},
 		},
 		{
 			category:  pluginv1.PluginCategory_PLUGIN_CATEGORY_PLAYBACK_ENRICHMENT,
-			procedure: pluginv1connect.PlaybackEnrichmentPluginServiceGetPlaybackSegmentsProcedure,
+			procedure: pluginv1connect.PlaybackEnrichmentPluginServiceGetEnrichmentCapabilitiesProcedure,
 			probe: func(ctx context.Context, c connect.HTTPClient, u string, opts []connect.ClientOption, declared bool) error {
-				_, err := pluginv1connect.NewPlaybackEnrichmentPluginServiceClient(c, u, opts...).
-					GetPlaybackSegments(ctx, connect.NewRequest(&pluginv1.GetPlaybackSegmentsRequest{Media: probeRef()}))
-				return checkRouteOnlyProbe(err, declared, pluginv1connect.PlaybackEnrichmentPluginServiceGetPlaybackSegmentsProcedure)
+				resp, err := pluginv1connect.NewPlaybackEnrichmentPluginServiceClient(c, u, opts...).
+					GetEnrichmentCapabilities(ctx, connect.NewRequest(&pluginv1.GetEnrichmentCapabilitiesRequest{}))
+				return checkCapabilitiesProbe(err, resp != nil && resp.Msg.GetCapabilities() != nil, declared,
+					pluginv1connect.PlaybackEnrichmentPluginServiceGetEnrichmentCapabilitiesProcedure)
 			},
 		},
 		{

@@ -15,7 +15,9 @@ import (
 	commonv1 "github.com/suyori-project/sdk-go/gen/suyori/common/v1"
 	opsv1 "github.com/suyori-project/sdk-go/gen/suyori/ops/v1"
 	"github.com/suyori-project/sdk-go/gen/suyori/ops/v1/opsv1connect"
+	pluginv1 "github.com/suyori-project/sdk-go/gen/suyori/plugin/v1"
 	"github.com/suyori-project/sdk-go/secrets"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -133,7 +135,37 @@ func (m *mockPublicHandlers) ListProfiles(_ context.Context, req *connect.Reques
 func (m *mockPublicHandlers) GetLibraryEntry(_ context.Context, req *connect.Request[apiv1.GetLibraryEntryRequest]) (*connect.Response[apiv1.GetLibraryEntryResponse], error) {
 	m.recordAuth(req.Header())
 	return connect.NewResponse(&apiv1.GetLibraryEntryResponse{
-		Entry: &apiv1.LibraryEntry{ProfileId: req.Msg.GetProfileId(), Status: commonv1.WatchStatus_WATCH_STATUS_WATCHING},
+		Entry: &apiv1.LibraryEntry{
+			ProfileId: req.Msg.GetProfileId(),
+			Status:    commonv1.WatchStatus_WATCH_STATUS_WATCHING,
+			Resume: &apiv1.PlaybackResumeState{
+				CanonicalEpisodeId: proto.String("ep-0"),
+				PositionSeconds:    420.5,
+				DurationSeconds:    1440,
+				UpdatedAt:          timestamppb.Now(),
+			},
+		},
+	}), nil
+}
+
+func (m *mockPublicHandlers) GetMedia(_ context.Context, req *connect.Request[apiv1.GetMediaRequest]) (*connect.Response[apiv1.GetMediaResponse], error) {
+	m.recordAuth(req.Header())
+	mediaID := req.Msg.GetCanonicalMediaId()
+	return connect.NewResponse(&apiv1.GetMediaResponse{
+		Media: &apiv1.CanonicalMedia{Ref: &commonv1.CanonicalRef{CanonicalId: mediaID, Domain: commonv1.MediaDomain_MEDIA_DOMAIN_ANIME}},
+		Episodes: []*pluginv1.EpisodeMetadata{
+			{EpisodeRef: &commonv1.EpisodeRef{
+				CanonicalEpisodeId: "ep-0", CanonicalMediaId: mediaID, Kind: commonv1.EpisodeKind_EPISODE_KIND_SPECIAL,
+				SeasonNumber: proto.Uint32(0), EpisodeNumber: proto.Uint32(0),
+			}},
+			{EpisodeRef: &commonv1.EpisodeRef{
+				CanonicalEpisodeId: "ep-unset", CanonicalMediaId: mediaID, Kind: commonv1.EpisodeKind_EPISODE_KIND_SPECIAL,
+			}},
+		},
+		EpisodeProgress: []*apiv1.PlaybackResumeState{
+			{CanonicalEpisodeId: proto.String("ep-0"), PositionSeconds: 420.5, DurationSeconds: 1440},
+			{PositionSeconds: 90, DurationSeconds: 5400},
+		},
 	}), nil
 }
 
